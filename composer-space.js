@@ -1,0 +1,33 @@
+(() => {
+'use strict';
+
+// The room the composer takes at the bottom of a chat, told to the chat as `--composer-space` whenever the composer
+// changes height. The property does not pass down by itself (styles.css): only the few elements that stand clear of the
+// composer take it, so a composer growing by a line, frame after frame, no longer has every message of a long chat
+// styled anew.
+const NAME = '--composer-space';
+
+function watch(main, composer) {
+ const tell = () => {
+  const gap = parseFloat(getComputedStyle(main).getPropertyValue('--composer-bottom-gap')) || 0;
+  const roster = composer.querySelector('.multi-roster');
+  const extra = roster && !roster.hidden && roster.offsetHeight > 0 ? roster.offsetHeight + 10 : 0;
+  main.style.setProperty(NAME, `${Math.ceil(composer.offsetHeight + extra + gap)}px`);
+  main.dispatchEvent(new Event('composer-space'));
+ };
+ const size = new ResizeObserver(tell);
+ size.observe(composer);
+ const seen = new WeakSet([composer]);
+ const attach = () => {
+  const roster = composer.querySelector('.multi-roster');
+  if (roster && !seen.has(roster)) { seen.add(roster); size.observe(roster); }
+ };
+ attach();
+ const mut = new MutationObserver(() => { attach(); tell(); });
+ mut.observe(composer, { childList: true });
+ composer.__updateSpace = tell;
+ return { disconnect() { size.disconnect(); mut.disconnect(); } };
+}
+
+window.ComposerSpace = { watch };
+})();

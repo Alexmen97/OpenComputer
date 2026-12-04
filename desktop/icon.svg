@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">OpenComputer</title>
+  <desc id="desc">Un monitor arrotondato e sorridente con occhi brillanti, guance rosate e antenna con pallina luminosa.</desc>
+  <defs><clipPath id="t"><rect width="1024" height="1024" rx="228"/></clipPath></defs>
+  <rect width="1024" height="1024" rx="228" fill="#111a24"/>
+  <g clip-path="url(#t)"><circle cx="512" cy="528" r="388" fill="#152536" opacity=".7"/></g>
+  <g transform="translate(71.68 164.26) scale(0.86)"><path fill="#34495b" d="M462 680h100v112H462z"/>
+  <path fill="#34495b" d="M405 780h214q32 0 50 24l45 72H310l45-72q18-24 50-24z"/>
+  <path fill="#58d9f5" d="M337 850h350l26 26H311z"/>
+  <g transform="translate(126 122) scale(7.28302) translate(-7 -8)">
+    <path d="M82 5L88.0 -9.0" fill="none" stroke="#9ea3bf" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="88.4" cy="-12.6" r="5.4" fill="#a5b4ff"/>
+    <circle cx="86.60" cy="-14.50" r="1.50" fill="#fff" opacity=".8"/>
+    <rect x="75.5" y="2.4" width="13" height="7" rx="3.5" fill="#1b2733" stroke="#58d9f5" stroke-width="2.3"/>
+  </g>
+  <rect x="126" y="122" width="772" height="590" rx="158" fill="#1b2733" stroke="#58d9f5" stroke-width="20"/>
+  <rect x="170" y="166" width="684" height="486" rx="112" fill="#e7f8fc"/>
+  <path fill="#fff" opacity=".55" d="M245 199h236a24 24 0 0 1 0 48H245a24 24 0 0 1 0-48z"/>
+  <g fill="#fff"><ellipse cx="386" cy="390" rx="75" ry="88"/><ellipse cx="638" cy="390" rx="75" ry="88"/></g>
+  <g fill="#182633"><ellipse cx="386" cy="390" rx="41" ry="56"/><ellipse cx="638" cy="390" rx="41" ry="56"/></g>
+  <g fill="#fff"><circle cx="401" cy="371" r="15"/><circle cx="380" cy="402" r="6" opacity=".8"/><circle cx="653" cy="371" r="15"/><circle cx="632" cy="402" r="6" opacity=".8"/></g>
+  <g fill="#eb8497" opacity=".42"><ellipse cx="276" cy="502" rx="34" ry="18"/><ellipse cx="748" cy="502" rx="34" ry="18"/></g>
+  <path fill="none" stroke="#182633" stroke-width="29" stroke-linecap="round" d="M450 520q62 62 124 0"/>
+  <circle cx="801" cy="692" r="16" fill="#64d8ac"/></g>
+</svg>

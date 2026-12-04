@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -24 120 144" role="img" aria-labelledby="title desc">
+  <title id="title">OpenComputer, computer sorridente con antenna</title>
+  <desc id="desc">Monitor arrotondato con occhi brillanti, guance rosate, sorriso, base e antenna con pallina luminosa.</desc>
+  <ellipse fill="rgba(14,25,38,.16)" cx="60" cy="109" rx="29" ry="3.4"/>
+  <g>
+    <g>
+      <path fill="none" stroke="#9EA3BF" stroke-width="3" stroke-linecap="round" d="M82 5L88 -9"/>
+      <circle fill="#A5B4FF" cx="88.4" cy="-12.6" r="5.4"/>
+      <circle fill="#FFFFFF" opacity=".8" cx="86.6" cy="-14.5" r="1.5"/>
+    </g>
+    <rect fill="#0A0A0D" stroke="#58D9F5" stroke-width="1.6" x="75.5" y="2.4" width="13" height="7" rx="3.5"/>
+    <path fill="#4A4A55" d="M54 84h12v13.5H54z"/>
+    <path fill="#4A4A55" d="M48 95h24q4 0 6 3l5 8H37l5-8q2-3 6-3z"/>
+    <path fill="#58D9F5" d="M40 103h40l3 3H37z"/>
+    <rect fill="#0A0A0D" stroke="#58D9F5" stroke-width="1.8" x="7" y="8" width="106" height="80" rx="22"/>
+    <rect fill="#E9E7E1" x="13" y="14" width="94" height="66" rx="16"/>
+    <path fill="rgba(255,255,255,.52)" d="M25 18h30a3.5 3.5 0 0 1 0 7H25a3.5 3.5 0 0 1 0-7z"/>
+    <g fill="#fff"><ellipse cx="40" cy="42" rx="9.2" ry="11.2"/><ellipse cx="80" cy="42" rx="9.2" ry="11.2"/></g>
+    <g fill="#1A1A1F"><ellipse cx="40" cy="42" rx="5" ry="7.1"/><ellipse cx="80" cy="42" rx="5" ry="7.1"/></g>
+    <g fill="#fff"><circle cx="41.8" cy="39.5" r="1.8"/><circle cx="38.6" cy="43.7" r=".72" opacity=".8"/><circle cx="81.8" cy="39.5" r="1.8"/><circle cx="78.6" cy="43.7" r=".72" opacity=".8"/></g>
+    <g fill="#C9867C" opacity=".28"><ellipse cx="26" cy="56" rx="4.2" ry="2.25"/><ellipse cx="94" cy="56" rx="4.2" ry="2.25"/></g>
+    <path fill="none" stroke="#1A1A1F" stroke-width="2.8" stroke-linecap="round" d="M51 60Q60 69 69 60"/>
+    <circle fill="#64D8AC" cx="99" cy="84" r="2.2"/>
+  </g>
+</svg>

@@ -1,0 +1,118 @@
+'use strict';
+
+// Requests to OpenAI, Anthropic, OpenRouter and a local server run here in the main process: the Codex backend, the ChatGPT sign-in and the
+// user's own computer are out of reach of the page.
+// The page starts a run by id and gets its deltas, then the result or the error, back as events.
+const { app, ipcMain } = require('electron');
+const OpenAI = require('./openai');
+const Claude = require('./anthropic');
+const ChatGPT = require('./chatgpt');
+const OpenRouter = require('./openrouter');
+const OpenCode = require('./opencode');
+const Copilot = require('./copilot');
+const Local = require('./local');
+const Prices = require('./prices');
+
+const runs = new Map();
+const ENGINES = { openai: OpenAI, chatgpt: OpenAI, anthropic: Claude, openrouter: OpenRouter, 'opencode-go': OpenCode, opencode: OpenCode, copilot: Copilot, local: Local, custom: Local };
+const PROVIDERS = new Set(Object.keys(ENGINES));
+
+const engine = provider => ENGINES[provider];
+
+async function start(sender, id, request) {
+ const controller = new AbortController();
+ controller.sender = sender;
+ runs.set(id, controller);
+ const send = data => { if (!sender.isDestroyed()) sender.send('llm:event', { id, ...data }); };
+ try {
+  if (!PROVIDERS.has(request?.provider)) throw new Error('Unknown provider');
+  const result = await engine(request.provider).stream(request, {
+   signal: controller.signal,
+   onEvent: send,
+   chatgpt: ChatGPT.credentials,
+   version: app.getVersion(),
+  });
+  send({ type: 'done', result });
+ } catch (error) {
+  const aborted = controller.signal.aborted || error.name === 'AbortError';
+  send({ type: 'error', aborted, status: error.status || 0, code: error.code || '', message: aborted ? '' : error.message });
+ } finally {
+  runs.delete(id);
+ }
+}
+
+function register(fromApp) {
+ ipcMain.on('llm:start', (event, id, request) => { if (fromApp(event)) start(event.sender, id, request); });
+ ipcMain.on('llm:abort', (event, id) => { if (fromApp(event)) runs.get(id)?.abort(); });
+ // `extra`: what a provider needs besides its key: the address of a service, the names of models written in by hand.
+ ipcMain.handle('llm:models', async (event, provider, key, extra) => {
+  if (!fromApp(event) || !PROVIDERS.has(provider)) return { models: [] };
+  const address = typeof extra?.address === 'string' ? extra.address : '', names = Array.isArray(extra?.names) ? extra.names.filter(name => typeof name === 'string' && name).slice(0, 50) : [];
+  try {
+   return { models: await engine(provider).models({ provider, key, address, names }, { chatgpt: ChatGPT.credentials, version: app.getVersion() }) };
+  } catch (error) {
+   return { error: { status: error.status || 0, code: error.code || '', message: error.message } };
+  }
+ });
+ // A selected model's service tiers, without generating tokens or enumerating the whole catalogue's endpoints.
+ ipcMain.handle('llm:speed', async (event, provider, key, model) => {
+  if (!fromApp(event) || !PROVIDERS.has(provider) || typeof model !== 'string' || !model || model.length > 512 || typeof engine(provider)?.speed !== 'function') return { fast: false };
+  try { return await engine(provider).speed({ key: typeof key === 'string' ? key : '', model }); }
+  catch (error) { return { error: { status: error.status || 0, message: error.message } }; }
+ });
+ // What a provider tells of the account behind a key, where it tells anything.
+ ipcMain.handle('llm:account', async (event, provider, key) => {
+  if (!fromApp(event) || typeof engine(provider)?.account !== 'function') return null;
+  try {
+   return { account: await engine(provider).account({ provider, key }) };
+  } catch (error) {
+   return { error: error.message, status: error.status || 0 };
+  }
+ });
+ const auth = action => async event => {
+  if (!fromApp(event)) return { connected: false };
+  try {
+   return await action();
+  } catch (error) {
+   return { ...(await ChatGPT.status()), error: error.message };
+  }
+ };
+ // Where models start to cost more for a long request (prices.js): asked for only while a chat saves that way.
+ ipcMain.handle('llm:steps', async event => fromApp(event) ? Prices.steps() : { at: 0, models: {} });
+ ipcMain.handle('auth:login', auth(() => ChatGPT.login()));
+ ipcMain.handle('auth:logout', auth(() => ChatGPT.logout()));
+ ipcMain.handle('auth:status', auth(() => ChatGPT.status()));
+ ipcMain.handle('auth:cancel', auth(async () => { ChatGPT.cancel(); return ChatGPT.status(); }));
+ ipcMain.handle('auth:limits', async event => {
+  if (!fromApp(event)) return null;
+  try {
+   return { limits: await ChatGPT.limits() };
+  } catch (error) {
+   return { error: error.message, status: error.status || 0 };
+  }
+ });
+ ipcMain.handle('copilot:status', async (event, extra) => {
+  if (!fromApp(event)) return { connected: false };
+  const key = typeof extra?.key === 'string' ? extra.key : '';
+  const address = typeof extra?.address === 'string' ? extra.address : '';
+  return Copilot.status({ key, address }, { version: app.getVersion() });
+ });
+ ipcMain.handle('copilot:disconnect', async event => {
+  if (!fromApp(event)) return { connected: false };
+  await Copilot.stop().catch(() => {});
+  return { connected: false };
+ });
+}
+
+function cancelAll() {
+ for (const controller of runs.values()) controller.abort();
+ ChatGPT.cancel();
+ Copilot.stop().catch(() => {});
+}
+
+// Stops what one window asked for, when that window is gone and another goes on working.
+function cancelFrom(sender) {
+ for (const controller of runs.values()) if (controller.sender === sender) controller.abort();
+}
+
+module.exports = { register, cancelAll, cancelFrom };
