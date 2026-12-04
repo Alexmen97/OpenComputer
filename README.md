@@ -15,7 +15,13 @@ Novità di questa versione:
 - Il browser dentro la chat: quando l'agente lavora nel browser con il pannello chiuso, una finestra dal vivo nella chat mostra pagina, puntatore e clic; il browser si può prendere in mano e restituire.
 - Correzioni: il menu di selezione si chiude con un clic accanto al testo; i widget non escono più dalle schede strette.
 
-Gli installer per macOS e Windows saranno pubblicati nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases); finché non ci sono, l'app si compila dai sorgenti (vedi in fondo).
+[Windows versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-Setup.exe)
+
+[Windows ARM versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-arm64-Setup.exe)
+
+[macOS versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-mac.dmg)
+
+Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.0.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/SHA256SUMS-1.6.0.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
 
 OpenComputer è un agente desktop per Windows, macOS e Linux. Esegue comandi, modifica file, usa git e lavora sul web in un browser tutto suo. E mostra quello che spiega: grafici, schemi, foto e video stanno accanto al testo.
 
