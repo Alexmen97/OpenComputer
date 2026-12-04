@@ -400,7 +400,7 @@ function dress() {
  }
  if (!host.trayIcon) return;
  if (!tray) {
-  // On macOS the sign stands in the menu bar, at the top on the right: the ghost in one colour on clear (trayTemplate.png
+  // On macOS the sign stands in the menu bar, at the top on the right: the computer in one colour on clear (trayTemplate.png
   // and its @2x), a template image the system tints for a light or a dark menu bar, as the system's own signs are.
   // Windows takes its icon as it is; Linux the app's icon made small.
   const image = nativeImage.createFromPath(host.trayIcon);
