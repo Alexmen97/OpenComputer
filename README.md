@@ -35,9 +35,9 @@ In Chat, da due a quattro modelli rispondono alla stessa domanda affiancati. Ogn
 
 ![Due modelli che rispondono alla stessa domanda, affiancati](images/readme-models.png)
 
-## Scritto da zero
+## Come funziona OpenComputer
 
-Niente dentro OpenComputer è montato da pezzi pronti. Non c'è un framework per l'interfaccia, né una libreria Markdown, né Mermaid, né una libreria di grafici, né un framework per agenti. Ogni parte è codice nostro:
+L'app è costruita direttamente in JavaScript e CSS senza framework per l'interfaccia, librerie Markdown, Mermaid, librerie di grafici o framework esterni per agenti:
 
 - **L'agente.** Il ciclo, gli strumenti (comandi, file, git, ricerca sul web, pagine, PDF, fotogrammi video), le schede di approvazione e le tre modalità di permesso.
 - **Il motore dei disegni.** Legge quello che scrive un modello, lo dispone e lo disegna: schemi di flusso, curve, mappe, ricette, giornate di pasti, itinerari. Un disegno è vivo: risponde al puntatore e si può modificare dove sta.
