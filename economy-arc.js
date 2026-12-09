@@ -10,7 +10,7 @@
 //
 // The sizes on the arc are the chat model's own: none past its window, and none past a price step it has (prices.js):
 // Claude Haiku 5.5 with its own key has "All" and "under 100K" only, since staying under its step is the saving.
-// Above "All" stand Ghost Max and Ghost Max+, the other way: more memory, fuller summaries, for work where the agent
+// Above "All" stand OpenComputer Max and OpenComputer Max+, the other way: more memory, fuller summaries, for work where the agent
 // must miss nothing; each only where it fits the model's window. The track fills from "All" toward the knob: down in
 // amber turning green, up in violet.
 
@@ -53,7 +53,7 @@ const rad = deg => deg * Math.PI / 180;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The colour at a place of the arc, `origin` being where "All" stands: '' at it.
 function tintAt(share, origin = 0) {
- // The theme's own tokens, read by readTints: saving sizes warm → green, Ghost Max/Max+ violet → accent.
+ // The theme's own tokens, read by readTints: saving sizes warm → green, OpenComputer Max/Max+ violet → accent.
  if (share > origin + 0.001) {
   const a = (share - origin) / (1 - origin || 1);
   return `color-mix(in oklab, ${TINTS.saveFrom} ${Math.round((1 - a) * 100)}%, ${TINTS.saveTo})`;
@@ -173,8 +173,8 @@ class EconomyArc {
   const kept = step && step < full && under - base >= E.stepRoom;
   const top = kept ? under : full;
   const sizes = E.stops.filter(value => value && value < top && value >= base + E.room);
-  // Ghost Max, as -1 and -2, where the level fits this model's window with what every request of this chat carries.
-  // Plain Chat mode keeps no private agent record, so Ghost Max is omitted there.
+  // OpenComputer Max, as -1 and -2, where the level fits this model's window with what every request of this chat carries.
+  // Plain Chat mode keeps no private agent record, so OpenComputer Max is omitted there.
   const ghosts = this.chat.isPlainChat?.(this.conv) ? [] : [2, 1].filter(level => E.ghostFits(level, size, base, this.conv?.brief?.length || 0)).map(level => -level);
   return [...ghosts, 0, ...(kept ? [step] : []), ...sizes];
  }
@@ -182,7 +182,7 @@ class EconomyArc {
  // Where "All" stands on the arc, as an index and as a share of it.
  get origin() { return Math.max(0, this.stops.indexOf(0)); }
 
- // The stop the chat stands at: its Ghost Max, or its size, or "All".
+ // The stop the chat stands at: its OpenComputer Max, or its size, or "All".
  placeOf() {
   const ghost = this.chat.ghostOf?.(this.conv) || 0;
   if (ghost) { const at = this.stops.indexOf(-ghost); return at >= 0 ? at : this.origin; }
@@ -523,7 +523,7 @@ class EconomyArc {
   let title, about;
   const plan = E?.limit(model, Math.max(0, value), size, base);
   if (value < 0) {
-   // Ghost Max: what the memory holds, and what it costs once full.
+   // OpenComputer Max: what the memory holds, and what it costs once full.
    const level = -value, g = E.ghost(level);
    title = I18n.t(level === 1 ? 'economy.ghost' : 'economy.ghostplus');
    about = I18n.t('economy.ghost.about', { chars: number(g.record, 0), pages: pages(E.recordTokens(g.record)) });
