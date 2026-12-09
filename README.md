@@ -4,24 +4,25 @@
 
 # OpenComputer
 
-![Versione](https://img.shields.io/badge/versione-1.6.0-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione](https://img.shields.io/badge/versione-1.6.1-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.0 beta**
+**v1.6.1 beta**
 
 Novità di questa versione:
-- Più modelli insieme in Chat: da due a quattro rispondono alla stessa domanda affiancati, ognuno con il proprio impegno e la propria finestra di contesto; si sceglie la risposta migliore e le altre spariscono.
-- Unisci il meglio: un modello compone una sola risposta dalle parti più forti di tutte, disegni, grafici e widget compresi. Si possono marcare dei passaggi e la risposta si costruisce attorno a quelli.
-- Confronta con…: sotto una risposta si chiede la stessa domanda a un altro modello e si tiene la risposta migliore.
-- Il browser dentro la chat: quando l'agente lavora nel browser con il pannello chiuso, una finestra dal vivo nella chat mostra pagina, puntatore e clic; il browser si può prendere in mano e restituire.
-- Correzioni: il menu di selezione si chiude con un clic accanto al testo; i widget non escono più dalle schede strette.
+- Il pulsante IA nel campo di testo: un tocco corregge o riscrive quello che hai scritto, con i tuoi modi salvati; l'originale resta a portata di mano.
+- I file si aprono nell'app: PDF, tabelle, documenti, presentazioni, codice, Markdown, audio e video si leggono accanto al messaggio, con le frecce per sfogliarli.
+- Ucraino: l'app parla ucraino e il calendario capisce le frasi in ucraino.
+- Schede di confronto: le risposte affiancate scorrono dentro la propria scheda.
+- Il browser dell'agente: il puntatore non clicca più su un punto che si è spostato dopo l'istantanea.
+- Correzioni: checklist e ricette restano dentro le schede, e altre piccole cose.
 
-[Windows versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-Setup.exe)
+[Windows versione 1.6.1](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.1/OpenComputer-1.6.1-Setup.exe)
 
-[Windows ARM versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-arm64-Setup.exe)
+[Windows ARM versione 1.6.1](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.1/OpenComputer-1.6.1-arm64-Setup.exe)
 
-[macOS versione 1.6.0](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/OpenComputer-1.6.0-mac.dmg)
+[macOS versione 1.6.1](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.1/OpenComputer-1.6.1-mac.dmg)
 
-Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.0.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.0/SHA256SUMS-1.6.0.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
+Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.1.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.1/SHA256SUMS-1.6.1.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
 
 OpenComputer è un agente desktop per Windows, macOS e Linux. Esegue comandi, modifica file, usa git e lavora sul web in un browser tutto suo. E mostra quello che spiega: grafici, schemi, foto e video stanno accanto al testo.
 
@@ -34,6 +35,18 @@ OpenComputer è un agente fatto per visualizzare. Quando una cosa si capisce meg
 In Chat, da due a quattro modelli rispondono alla stessa domanda affiancati. Ognuno ha il proprio impegno e la propria finestra di contesto, e ognuno compatta la conversazione per conto suo. Si sceglie la risposta da tenere e le altre spariscono; oppure si uniscono le parti migliori in una sola risposta, anche partendo dai passaggi che hai marcato. Sotto una risposta di una chat a modello singolo, «Confronta con…» chiede la stessa cosa a un altro modello.
 
 ![Due modelli che rispondono alla stessa domanda, affiancati](images/readme-models.png)
+
+## Il pulsante IA nel campo di testo
+
+Sopra il campo del messaggio c'è un pulsante che lavora sul testo scritto: corregge ortografia, punteggiatura e frasi rotte, oppure riscrive la richiesta perché sia chiara. Si sceglie il modo dall'elenco, si può dettare una regola propria, e con un clic si torna al testo di prima. Il modello che riscrive è quello della chat, o uno più piccolo se lo preferisci.
+
+![Il menu del pulsante IA sopra il campo del messaggio](images/readme-improve.png)
+
+## I file si aprono nell'app
+
+Un file arrivato in chat si apre dentro OpenComputer: PDF, tabelle e documenti con le pagine, codice e Markdown con la formattazione, audio e video con i comandi. Le frecce passano da un file all'altro senza tornare al messaggio.
+
+![Una tabella aperta nel visualizzatore dell'app](images/readme-files.png)
 
 ## Come funziona OpenComputer
 
