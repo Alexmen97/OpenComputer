@@ -1391,6 +1391,8 @@ window.I18nMore.pt = {
  'media.video': 'Vídeo {n} de {count}',
  'media.prev': 'Foto anterior',
  'media.next': 'Próxima foto',
+ 'viewer.prevFile': 'Ficheiro anterior',
+ 'viewer.nextFile': 'Próximo ficheiro',
  'media.picture': 'Imagem',
  'media.show': 'Mostrar imagem de {host}',
  'viewer.label': 'Foto',

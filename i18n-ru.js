@@ -1409,6 +1409,8 @@
  'media.video': 'Видео {n} из {count}',
  'media.prev': 'Предыдущее фото',
  'media.next': 'Следующее фото',
+ 'viewer.prevFile': 'Предыдущий файл',
+ 'viewer.nextFile': 'Следующий файл',
  'media.picture': 'Картинка',
  'media.show': 'Показать картинку с {host}',
  'viewer.label': 'Фото',

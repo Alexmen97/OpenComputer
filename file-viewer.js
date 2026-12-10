@@ -126,7 +126,7 @@ class FileViewer {
     <div class="viewer-head file-viewer-head"><span class="file-viewer-icon"></span><span class="file-viewer-title"><span class="file-viewer-name"></span><span class="file-viewer-meta"></span></span></div>
     <div class="file-viewer-body"></div>
     <div class="viewer-foot">
-     <span class="viewer-leaf">${many ? `<button type="button" class="viewer-arrow is-prev" aria-label="${escapeHtml(t('media.prev'))}">${CHEVRON}</button>` : ''}<span class="viewer-count"></span>${many ? `<button type="button" class="viewer-arrow is-next" aria-label="${escapeHtml(t('media.next'))}">${CHEVRON}</button>` : ''}</span>
+     <span class="viewer-leaf">${many ? `<button type="button" class="viewer-arrow is-prev" aria-label="${escapeHtml(t('viewer.prevFile'))}">${CHEVRON}</button>` : ''}<span class="viewer-count"></span>${many ? `<button type="button" class="viewer-arrow is-next" aria-label="${escapeHtml(t('viewer.nextFile'))}">${CHEVRON}</button>` : ''}</span>
      <span class="viewer-source"><button type="button" class="file-viewer-open">${OUT}<span>${escapeHtml(t('viewer.openApp'))}</span></button></span>
      <button type="button" class="viewer-close">${escapeHtml(t('viewer.close'))}</button>
     </div>

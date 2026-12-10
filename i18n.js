@@ -1390,6 +1390,8 @@ const STRINGS = {
   'media.video': 'Video {n} of {count}',
   'media.prev': 'Previous photo',
   'media.next': 'Next photo',
+  'viewer.prevFile': 'Previous file',
+  'viewer.nextFile': 'Next file',
   'media.picture': 'Picture',
   'media.show': 'Show the picture from {host}',
   'viewer.label': 'Photo',

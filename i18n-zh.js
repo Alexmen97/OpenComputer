@@ -1390,6 +1390,8 @@
  'media.video': '第 {n} / {count} 个视频',
  'media.prev': '上一张',
  'media.next': '下一张',
+ 'viewer.prevFile': '上一个文件',
+ 'viewer.nextFile': '下一个文件',
  'media.picture': '图片',
  'media.show': '显示来自 {host} 的图片',
  'viewer.label': '照片',

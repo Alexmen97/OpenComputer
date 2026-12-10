@@ -1385,6 +1385,8 @@
  'media.video': 'Vidéo {n} sur {count}',
  'media.prev': 'Photo précédente',
  'media.next': 'Photo suivante',
+ 'viewer.prevFile': 'Fichier précédent',
+ 'viewer.nextFile': 'Fichier suivant',
  'media.picture': 'Image',
  'media.show': 'Afficher l’image de {host}',
  'viewer.label': 'Photo',
