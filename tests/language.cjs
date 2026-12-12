@@ -58,6 +58,15 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  check('Ukrainian words have no Russian-only letters', Object.keys(uk).filter(key => /[ыэъё]/i.test(uk[key])), []);
 }
 
+// The generic names of file kinds speak the app's language; a format's own name stays as it is.
+{
+ const context = { window: {}, localStorage: { length: 1, getItem: () => 'uk', setItem() {} }, navigator: { languages: ['uk'] }, document: { querySelectorAll: () => [], documentElement: {} } };
+ vm.createContext(context);
+ for (const file of ['i18n-uk.js', 'i18n.js', 'file-kinds.js']) vm.runInContext(read(file), context);
+ check('A table is named in Ukrainian', context.window.FileKinds.title({ name: 'Table', nameKey: 'table' }), 'Таблиця');
+ check('A format’s own name stays as it is', context.window.FileKinds.title({ name: 'Python' }), 'Python');
+}
+
 const failed = results.filter(item => !item.pass);
 for (const item of results) console.log(`${item.pass ? 'ok  ' : 'FAIL'} ${item.name}${item.pass ? '' : `\n     got      ${JSON.stringify(item.actual)}\n     expected ${JSON.stringify(item.expected)}`}`);
 console.log(`\n${results.length - failed.length} of ${results.length} passed`);

@@ -66,7 +66,7 @@ const COMPACT = {
  // Haiku 5.5 and no answer at a low limit). Past this the turn goes on over the limit, and the agent is told once.
  perTurn: 3,
  overflow: 'This note comes from the app, not from the user. The work of this task does not fit the economy limit the user set: it has been summarized three times in this turn and the files it needs did not stay. From now on nothing more is summarized in this turn. Do not read again what you already read; finish the task with what you have now, as briefly as it allows, and say in your answer that the task was too large for the economy limit, so the user can raise it or turn economy off.',
- // Ghost Max (economy.js): the summary is written fuller.
+ // OpenComputer Max (economy.js): the summary is written fuller.
  ghost: words => `This chat keeps a fuller memory: write a thorough summary, as long as everything below takes, about ${words} words where there is that much to keep, and never cut short for brevity. Keep every goal, decision and constraint in the user's own terms, every file path, command and result that still matters, names, numbers and code identifiers exactly, what was tried and why it was left, and the exact state of the work and its next steps. Lose no detail the work may need later.`,
  tail: 'This message comes from the app, not from the user. The summary above covers the whole conversation so far. The latest steps of the task under way follow here once more, word for word, with their full tool results, so nothing of them has to be looked up again.',
  // A summary that drops much of the exact data the summary before it carried (names, codes, numbers, paths) is asked
@@ -380,7 +380,7 @@ const RECORD = {
  big: (n, most = RECORD.chars) => `Error: that record would be ${n} characters, and the file holds ${most} at most. Take out what is no longer true, shorten the rest, and write it again.`,
  saved: n => `Saved at ${RECORD.stamp()} by this computer's clock. The record is ${n} characters. The next step is shown it, so there is no need to repeat it in the reply.`,
  cleared: 'The record is empty now.',
- // How the agent's instructions and the record tool name its size (agent-prompt.js, agent-tools.js): a Ghost Max chat
+ // How the agent's instructions and the record tool name its size (agent-prompt.js, agent-tools.js): a OpenComputer Max chat
  // says its own number in their place.
  rule: n => `Stay under ${n} characters.`,
  most: n => `At most ${n} characters.`,
@@ -4864,7 +4864,7 @@ class Chat {
   // In economy, a summary made while the agent works keeps the task's latest steps word for word (`tail`).
   // They take no more than leaves the next request under the limit, with what every request carries, the summary just
   // written and the turns kept as text counted in.
-  // In Ghost Max more stays: more turns, and the task's latest steps, within the level's room.
+  // In OpenComputer Max more stays: more turns, and the task's latest steps, within the level's room.
   const own = messages[at - 1], size = Number(turn.config.window) || this.settings.windowOf(turn.config.id);
   const keptRoom = ghost ? Math.min(Math.floor(size * ghost.kept), ghost.keptMost) : Math.floor((plan.on ? plan.room : size) * COMPACT.keptShare);
   const fit = plan.on ? Math.floor(plan.limit - (conv.base || 0) - estimate([{ content: summary }]) - plan.room * COMPACT.keptShare - COMPACT.spare) : ghost ? Math.floor(plan.limit - (conv.base || 0) - estimate([{ content: summary }]) - keptRoom - COMPACT.spare) : 0;
@@ -5395,17 +5395,17 @@ class Chat {
   return AgentTools.schemas.map(tool => tool.function.name !== 'record' ? tool : { ...tool, function: { ...tool.function, description: tool.function.description.replace(RECORD.most(RECORD.chars), RECORD.most(most)) } });
  }
 
- // ---- Ghost Max (economy.js)
+ // ---- OpenComputer Max (economy.js)
 
- // The chat's level of Ghost Max: 0, 1 or 2. A chat keeps the level it was given; one not sent yet has the level new
- // chats get. Plain Chat mode keeps no private agent record, so Ghost Max is never active there.
+ // The chat's level of OpenComputer Max: 0, 1 or 2. A chat keeps the level it was given; one not sent yet has the level new
+ // chats get. Plain Chat mode keeps no private agent record, so OpenComputer Max is never active there.
  ghostOf(conv = this.active) {
   if (this.isPlainChat(conv)) return 0;
   const own = conv?.record ? conv.record.ghost : conv?.ghost ?? window.Economy?.ghostLevel;
   return window.Economy?.ghost(own) ? own : 0;
  }
 
- // The chat on screen goes to Ghost Max at `level` (0: back to none); it saves nothing meanwhile, and new chats will too.
+ // The chat on screen goes to OpenComputer Max at `level` (0: back to none); it saves nothing meanwhile, and new chats will too.
  setGhost(level) {
   const conv = this.active, ghost = window.Economy?.ghost(level) ? level : 0;
   if (!conv || conv.locked || this.isPlainChat(conv)) return false;
@@ -5655,7 +5655,7 @@ class Chat {
   conv.keeping = true;
   try {
    if (conv.brief == null) conv.brief = (await this.library.record(conv.id).catch(() => '')) || '';
-   // The record as large as this chat keeps it (a Ghost Max chat holds more), so that nothing in it is written twice.
+   // The record as large as this chat keeps it (a OpenComputer Max chat holds more), so that nothing in it is written twice.
    const owner = this instanceof SideChat ? this.origin : conv, most = this.recordLimit(owner);
    const reply = conv.messages.findLast(entry => entry.role === 'assistant' && entry.turn === turn.id);
    let cost = null, saved = false;
@@ -6303,7 +6303,7 @@ class Chat {
   const meta = document.createElement('div');
   meta.className = 'file-card-meta';
   meta.textContent = item.pasted ? Attachments.pastedLabel(item.pasted, item.size)
-   : [item.info.name, Attachments.pagesLabel(item.payload?.pages || item.pdf?.pages || 0), item.duration ? FileKinds.formatDuration(item.duration) : '', FileKinds.formatSize(item.size)].filter(Boolean).join(' · ');
+   : [FileKinds.title(item.info), Attachments.pagesLabel(item.payload?.pages || item.pdf?.pages || 0), item.duration ? FileKinds.formatDuration(item.duration) : '', FileKinds.formatSize(item.size)].filter(Boolean).join(' · ');
   text.append(name, meta);
   if (item.note) {
    const note = document.createElement('div');

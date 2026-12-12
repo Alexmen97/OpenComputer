@@ -40,7 +40,7 @@ const SESSION = { steps: 300, system: 18000, adds: 3000, writes: 1000, summary: 
 const LIMIT_WEIGHTS = { in: 1, hit: 0.05, write: 1, out: 5, over: [] };
 // A model whose prices nobody lists is weighed as most are priced.
 const USUAL_WEIGHTS = { in: 1, hit: 0.1, write: 1, out: 4, over: [] };
-// Ghost Max: the other way from economy, for work where the agent must miss nothing. The chat's private record holds
+// OpenComputer Max: the other way from economy, for work where the agent must miss nothing. The chat's private record holds
 // more (`record` characters instead of 40,000), a summary is written fuller (up to about `words` words), and more of
 // the chat stays word for word after it: the last `turns` messages and replies (within `kept` of the window, at most
 // `keptMost` tokens) and the task's latest steps with their tool results (at most `tail` tokens).
@@ -61,7 +61,7 @@ class Economy {
  constructor(store, bridge) {
   this.store = store;
   this.bridge = bridge;
-  // The size new chats get, and their Ghost Max: the last ones picked.
+  // The size new chats get, and their OpenComputer Max: the last ones picked.
   this.value = 0;
   this.ghostLevel = 0;
   this.listed = {};
@@ -93,7 +93,7 @@ class Economy {
   for (const listener of this.listeners) listener();
  }
 
- // The size new chats get (and their Ghost Max, which takes the place of any size); written a moment later, so a drag
+ // The size new chats get (and their OpenComputer Max, which takes the place of any size); written a moment later, so a drag
  // along the arc is one write.
  set(value, ghost = 0) {
   this.value = size(value);
@@ -164,7 +164,7 @@ class Economy {
   return out;
  }
 
- // ---- Ghost Max
+ // ---- OpenComputer Max
 
  ghost(level) { return GHOST[level] || null; }
  get recordChars() { return RECORD_CHARS; }

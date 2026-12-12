@@ -2,7 +2,7 @@
 'use strict';
 
 // The composer's button for economy (economy.js): a leaf, as an ECO mode is drawn, with its midrib and stalk. Without
-// economy it is in the button's own colour; with a size or Ghost Max picked it takes the colour the arc gives that
+// economy it is in the button's own colour; with a size or OpenComputer Max picked it takes the colour the arc gives that
 // place (economy-arc.js), and the arc's knob flies out of it when the menu opens and back into it when it closes.
 // Drawn in the button's 60-unit box, the line of the plus and the shield; the midrib quieter than the leaf.
 const LEAF = 'M42 78C37.4 54.4 56.4 35.4 80 40C84.6 63.6 65.6 82.6 42 78Z';

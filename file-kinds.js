@@ -44,6 +44,14 @@ const KIND_NAMES = {
  pdf: 'PDF', image: 'Image', audio: 'Audio', video: 'Video', archive: 'Archive', font: 'Font', binary: 'App', book: 'Book',
 };
 
+// The generic names a file's kind is shown with: the ones translated (i18n.js, fileKind.*). A language name or a
+// format's own name (Python, JavaScript, PDF) stays as it is.
+const KIND_KEYS = {
+ Table: 'table', Text: 'text', Document: 'document', Spreadsheet: 'spreadsheet', Presentation: 'presentation',
+ PDF: 'pdf', Book: 'book', Image: 'image', Audio: 'audio', Video: 'video', Archive: 'archive', Design: 'design',
+ Font: 'font', App: 'app', Code: 'code', Data: 'data', Script: 'script',
+};
+
 const TYPES = {};
 const define = (list, tone, glyph, name) => { for (const ext of list.split(' ')) TYPES[ext] = { tone, glyph, name }; };
 define('py pyw pyi', 'blue', 'code', 'Python');
@@ -147,7 +155,15 @@ function describe(name, mime = '') {
   type = guess ? TYPES[guess[1]] : { tone: 'gray', glyph: 'text', name: '' };
  }
  label = label.toUpperCase().slice(0, 5) || (type.glyph === 'image' ? 'IMG' : 'FILE');
- return { ext, label, glyph: type.glyph, tone: TONES[type.tone], name: type.name || (ext ? `${ext.toUpperCase()} file` : KIND_NAMES[type.glyph] || 'File') };
+ const shown = type.name || (ext ? `${ext.toUpperCase()} file` : KIND_NAMES[type.glyph] || 'File');
+ return { ext, label, glyph: type.glyph, tone: TONES[type.tone], name: shown, nameKey: KIND_KEYS[shown] };
+}
+
+// The name of a file's kind in the app's language. A name with no translation (Python, JavaScript) is the same
+// everywhere and comes back as it is.
+function title(info) {
+ if (!info) return '';
+ return info.nameKey && window.I18n ? window.I18n.t(`fileKind.${info.nameKey}`) : info.name;
 }
 
 function icon(info) {
@@ -174,5 +190,5 @@ function formatDuration(seconds) {
  return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
 }
 
-window.FileKinds = { describe, icon, formatSize, formatDuration, tones: TONES };
+window.FileKinds = { describe, icon, title, formatSize, formatDuration, tones: TONES };
 })();

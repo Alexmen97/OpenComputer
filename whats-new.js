@@ -97,9 +97,19 @@ function element(tag, className, text) {
  return el;
 }
 
+// Versions in order, counted as numbers: 1.6.10 comes after 1.6.9.
+function versionOrder(a, b) {
+ const left = String(a).split('.').map(Number), right = String(b).split('.').map(Number);
+ for (let k = 0; k < Math.max(left.length, right.length); k++) {
+  const step = (left[k] || 0) - (right[k] || 0);
+  if (step) return step;
+ }
+ return 0;
+}
+
 class WhatsNew {
- // On the first start of a version that has an entry here, once. A first start of the app at all only counts the
- // version as seen.
+ // On the first start after an update, once for each entry the update passed. A first start of the app at all only
+ // counts the version as seen.
  static async start({ library, onDone } = {}) {
   try {
    // Whether the welcome cards were ever seen is read first, before they could count themselves seen on this very start
@@ -110,10 +120,25 @@ class WhatsNew {
    if (seen?.version === version) return;
    await library.ready;
    const fresh = !seen && !library.chats.length && !tour?.seen;
-   ChatStore.write(KEY, { version, at: Date.now() });
-   if (fresh || !RELEASES[version]) return;
+   if (fresh) { ChatStore.write(KEY, { version, at: Date.now() }); return; }
+   // Every entry after the version seen last, up to this one: someone who jumped over a release sees what it brought
+   // instead of losing it. The oldest are left out when the jump was very long (three windows at most). With no
+   // version seen there is no history to walk, so only this version's own entry is shown.
+   const from = seen?.version || '0.0.0';
+   const queue = (seen
+    ? Object.keys(RELEASES).filter(v => versionOrder(v, from) > 0 && versionOrder(v, version) <= 0)
+    : (RELEASES[version] ? [version] : []))
+    .sort(versionOrder)
+    .slice(-3);
+   if (!queue.length) { ChatStore.write(KEY, { version, at: Date.now() }); return; }
    if (document.documentElement.classList.contains('is-splash')) await new Promise(resolve => window.addEventListener('splashend', resolve, { once: true }));
-   new WhatsNew(version, { onDone }).open();
+   // Each window closed counts its own release as seen, so closing the app halfway through the queue keeps the rest
+   // for the next start.
+   const show = k => {
+    if (k >= queue.length) { ChatStore.write(KEY, { version, at: Date.now() }); onDone?.(); return; }
+    new WhatsNew(queue[k], { onDone: () => { ChatStore.write(KEY, { version: queue[k], at: Date.now() }); show(k + 1); } }).open();
+   };
+   show(0);
   } catch {}
  }
 
@@ -124,8 +149,9 @@ class WhatsNew {
   this.onDone = onDone;
   const release = RELEASES[version], t = key => I18n.t(`news.${key}`), item = (key, part) => I18n.t(`news.${version}.${key}.${part}`);
   // A picture in each theme, the theme's own showing (styles.css), so a theme changed while the window is open is
-  // followed; with its words in the app's language (English for one it has no pictures in).
+  // followed; with its words in the app's language. A language with no captures of its own falls back to English.
   const lang = ['ru', 'it', 'fr', 'pt', 'zh'].includes(I18n.lang) ? I18n.lang : 'en';
+  const shot = (v, feature, theme, code) => `whats-new/${v}/${feature}-${theme}-${code}.png`;
   const dialog = this.el = element('dialog', 'news');
   dialog.setAttribute('closedby', 'any');
   dialog.setAttribute('aria-labelledby', 'news-title');
@@ -146,12 +172,19 @@ class WhatsNew {
    const picture = element('span', 'news-picture');
    for (const theme of ['dark', 'light']) {
     const img = element('img', `news-shot is-${theme}`);
-    img.src = `whats-new/${version}/${feature.picture}-${theme}-${lang}.png`;
+    img.src = shot(version, feature.picture, theme, lang);
     img.alt = '';
     img.draggable = false;
-    // The pictures are the upstream ghost's own: Redesign's are still to come (Design), and until they do a row stands
-    // without a picture rather than with an empty plate.
-    img.addEventListener('error', () => row.classList.add('is-text-only'), { once: true });
+    // A missing capture in this language is tried in English once; if that is missing too the row stands without
+    // a picture rather than with an empty plate.
+    img.addEventListener('error', () => {
+     if (lang !== 'en' && !img.dataset.fallback) {
+      img.dataset.fallback = '1';
+      img.src = shot(version, feature.picture, theme, 'en');
+      return;
+     }
+     row.classList.add('is-text-only');
+    });
     picture.append(img);
    }
    const words = element('div', 'news-words');
