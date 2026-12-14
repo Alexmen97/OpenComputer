@@ -5,7 +5,7 @@ const FOLLOW_DISTANCE = 48;
 // How long a user scroll gesture (wheel, touch, scrollbar drag, PageUp) stays armed so layout-shrink clamps during
 // streaming cannot be mistaken for the user scrolling up.
 const USER_SCROLL_TIME = 700;
-// The least time between two thoughts beside the ghost while the model thinks (Chat.think), in ms.
+// The least time between two thoughts beside the mascot while the model thinks (Chat.think), in ms.
 const THINK = 2500;
 const FOLLOW_SPRING = [130, 23];
 const BOTTOM_SHOW = 120;
@@ -13,13 +13,13 @@ const JUMP = { base: 420, perPixel: 0.05, max: 950 };
 const COPIED_TIME = 1600;
 const FINISH_NOTES = ['length', 'content_filter', 'insufficient_system_resource'];
 const LEAVE = { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' };
-// A line beside a reply's ghost comes and goes like the name of the mode when it changes (mode-picker.js).
+// A line beside a reply's mascot comes and goes like the name of the mode when it changes (mode-picker.js).
 const LINE = { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 const SWITCH = { duration: 280, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 const PIN_TIME = 2000;
 // A chat opened for the first time is laid out out of sight and shown once it stands still: `calm` frames in a row
 // with its height unchanged and its pictures in, or after `most` at the latest. A wait that lasts longer than `wait`
-// (the chat still being read from the disk, or still settling) shows the ghost in the meantime.
+// (the chat still being read from the disk, or still settling) shows the mascot in the meantime.
 const HOLD = { calm: 3, most: 1500, wait: 220 };
 // A long chat opens with its last screens drawn. An older reply waits as its bare words, put aside (thread-window.js)
 // at a height guessed from them, and is drawn when the chat is scrolled near it. `screens`: how much of the end is
@@ -1839,7 +1839,7 @@ class Chat {
   });
  }
 
- // The ghost in the middle of the chat while a chat is on its way; what is on screen meanwhile steps back.
+ // The mascot in the middle of the chat while a chat is on its way; what is on screen meanwhile steps back.
  showWait(on) {
   if (on === !!this.waitEl) return;
   this.main.classList.toggle('is-waiting', on);
@@ -2585,7 +2585,7 @@ class Chat {
   // Under it: send it now, or take it back into the field, words, quotes and files, to send later or put another way.
   QueuedRing.put(bubble, { now: () => this.sendNow(conv, bubble), remove: () => this.withdraw(conv, bubble, true) });
   this.dismissGhost(turn.part.view);
-  // The ghost waits under the message now, and still says what the agent does: the message is read once that is done.
+  // The mascot waits under the message now, and still says what the agent does: the message is read once that is done.
   if (turn.deed && !turn.writing) this.say(turn, turn.next, turn.deed);
   for (const pending of turn.approvals) pending.card.settle(TOOL_NOTES.message);
   conv.ask?.settle(ASK.message);
@@ -2593,7 +2593,7 @@ class Chat {
  }
 
  // A message still waiting has not been read by the agent, so the user can take it away, or take it back into the field
- // to rewrite it (`back`). The place kept under it for the reply stays where it is, with the ghost in it: the reply moves
+ // to rewrite it (`back`). The place kept under it for the reply stays where it is, with the mascot in it: the reply moves
  // on into it at its next step (see loop), so nothing in the chat has to change places.
  withdraw(conv, bubble, back = false) {
   const turn = conv.turn, at = turn ? turn.queue.findIndex(item => item.bubble === bubble) : -1;
@@ -4025,13 +4025,13 @@ class Chat {
     signal: this.stepSignal(turn),
     session: this.session(conv),
     retryBudget: turn.retryBudget ||= { used: 0 },
-    // The model thinks before it acts: said beside the ghost, where the last step's words would stay otherwise, with
+    // The model thinks before it acts: said beside the mascot, where the last step's words would stay otherwise, with
     // what it thinks about (agent-line.js).
     onReasoning: (delta, stream) => this.think(turn, view, stream.reasoning),
     onContent: (delta, stream) => {
      if (!stream.content.trim()) return;
      turn.text = true;
-     // While words are coming the ghost stays away, also from a place kept for a message that was then taken back.
+     // While words are coming the mascot stays away, also from a place kept for a message that was then taken back.
      turn.writing = true;
      part.entry.content = join(base, stream.content);
      this.dismissGhost(view);
@@ -4420,7 +4420,7 @@ class Chat {
   if (turn.controller.signal.aborted) return TOOL_NOTES.cancelled;
   if (name === 'skill') return this.useSkill(conv, turn, view, args);
   if (name === 'show_pictures') return this.usePictures(conv, turn, view, args, { cwd, apart });
-  // What the step does, in the line beside the ghost; the next step's words take its place (agent-line.js).
+  // What the step does, in the line beside the mascot; the next step's words take its place (agent-line.js).
   this.say(turn, view, AgentLine.deed(name, args, cwd, apart));
   const panel = name.startsWith('browser_') ? browserPanel : null;
   // While the user has the browser the agent waits for it: the note to answer with if the wait ended some other way
@@ -4488,7 +4488,7 @@ class Chat {
     const running = AgentTools.run(name, args, { id, cwd, apart, panel });
     const done = await Promise.race([running, stopped]);
     if (done === TOOL_NOTES.cut && name === AgentTools.shell) return this.keepRunning(conv, { id, args, running });
-    // A change made to a file is shown a moment under the ghost's line, then folds away (agent-line.js).
+    // A change made to a file is shown a moment under the mascot's line, then folds away (agent-line.js).
     if (name === 'edit_file' && typeof done === 'string' && done.startsWith('Edited ')) this.glanceEdit(turn.next || view, args);
     // Take control in the middle of the step: the step was cut, and the agent waits for the browser as above.
     if (!panel?.took(id) || done === TOOL_NOTES.cancelled || done === TOOL_NOTES.cut) {
@@ -6181,8 +6181,8 @@ class Chat {
   }
  }
 
- // What the agent does now, in the line beside its ghost: under the reply, or under the user's message that waits for
- // it. Kept with the turn, so the line goes along when the ghost moves under a message the user sends meanwhile.
+ // What the agent does now, in the line beside its mascot: under the reply, or under the user's message that waits for
+ // it. Kept with the turn, so the line goes along when the mascot moves under a message the user sends meanwhile.
  say(turn, view, words) {
   const place = turn.next || view;
   this.showGhost(place);
@@ -6191,7 +6191,7 @@ class Chat {
   AgentLine.show(place.status, words);
  }
 
- // What the model thinks about, from its thinking so far (agent-line.js), in the line beside the ghost where a step's
+ // What the model thinks about, from its thinking so far (agent-line.js), in the line beside the mascot where a step's
  // words stand: a new thought rolls in at a calm pace, at most one every THINK ms, so a model that thinks aloud does not
  // make the line flicker; the latest one waits its turn. Until there is a thought to tell, the line stays as it is.
  think(turn, view, text) {
@@ -6221,7 +6221,7 @@ class Chat {
 
  showGhost(view) {
   const current = view.status;
-  // The ghost stands under the reply's words and over a change to a file still shown at its end (agent-line.js).
+  // The mascot stands under the reply's words and over a change to a file still shown at its end (agent-line.js).
   const glance = view.el.querySelector(':scope > .edit-glance');
   if (current?.isConnected && !current.classList.contains('is-leaving')) {
    if (current.nextElementSibling !== glance && view.content.hasChildNodes()) view.el.insertBefore(current, glance);
@@ -6236,14 +6236,14 @@ class Chat {
   if (view.el.closest('.thread-list') === this.active?.list) this.followBottom();
  }
 
- // A dropped connection is being asked again. The line sits with the ghost and leaves with it, when words arrive or the
+ // A dropped connection is being asked again. The line sits with the mascot and leaves with it, when words arrive or the
  // turn ends.
  showRetry(view) {
   if (!view.status?.querySelector('.message-retry')) this.showLine(view, I18n.t('chat.reconnecting'));
  }
 
- // A quiet line beside the ghost of a reply: what the agent is waiting for. It comes in the way the mode's name does when
- // the mode changes, out of a blur, and goes the same way, or with the ghost.
+ // A quiet line beside the mascot of a reply: what the agent is waiting for. It comes in the way the mode's name does when
+ // the mode changes, out of a blur, and goes the same way, or with the mascot.
  showLine(view, text) {
   this.showGhost(view);
   const status = view.status, ghost = status?.querySelector('computer-thinking');
@@ -6258,7 +6258,7 @@ class Chat {
   return line;
  }
 
- // A change the agent made to a file, at the end of the reply under its ghost. It goes away by itself (agent-line.js).
+ // A change the agent made to a file, at the end of the reply under its mascot. It goes away by itself (agent-line.js).
  glanceEdit(view, args) {
   const shown = AgentLine.glance(view.el, { path: args.path, was: String(args.old_string ?? ''), now: String(args.new_string ?? '') });
   if (shown && view.el.closest('.thread-list') === this.active?.list) this.followBottom();
