@@ -301,7 +301,7 @@ function check(name, value) {
    let tid = 0;
    const bpCtx = {
     window: {
-     openghost: { browser: { onEvent() {}, shown() {} }, tools: { cancel() {} } },
+     opencomputer: { browser: { onEvent() {}, shown() {} }, tools: { cancel() {} } },
      matchMedia: () => ({ matches: reduced }),
     },
     getComputedStyle: () => ({ getPropertyValue: k => (k === '--motion-duration' ? '0.6s' : k === '--chat-gap' ? '8' : '') }),

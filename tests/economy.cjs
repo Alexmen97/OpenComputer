@@ -346,9 +346,9 @@ async function chats() {
  check('Something that is no size is refused', f.chat.setEconomy('cheap') === false);
 }
 
-// ---- Ghost Max
+// ---- OpenComputer Max
 async function ghost() {
- check('Ghost Max fits a 1M window at both levels', Economy.ghostFits(1, 1000000, 21000) && Economy.ghostFits(2, 1000000, 21000));
+ check('OpenComputer Max fits a 1M window at both levels', Economy.ghostFits(1, 1000000, 21000) && Economy.ghostFits(2, 1000000, 21000));
  check('Both levels fit a 200K window (what every request carries grows to about 57K with the fullest record)', Economy.ghostFits(1, 200000, 21000) && Economy.ghostFits(2, 200000, 21000));
  check('A 128K window takes neither: the work would have no room left', !Economy.ghostFits(1, 128000, 21000) && !Economy.ghostFits(2, 128000, 21000));
  check('A heavy chat (files and instructions of 90K) on a 200K window takes neither', !Economy.ghostFits(1, 200000, 90000));
@@ -358,21 +358,21 @@ async function ghost() {
  const f = fixture({ messages: [] });
  f.chat.setEconomy(200000);
  f.chat.setGhost(2);
- check('Ghost Max takes the place of a size: the chat saves nothing meanwhile', f.conv.record.ghost === 2 && f.conv.record.economy === 0 && f.chat.ghostOf(f.conv) === 2);
+ check('OpenComputer Max takes the place of a size: the chat saves nothing meanwhile', f.conv.record.ghost === 2 && f.conv.record.economy === 0 && f.chat.ghostOf(f.conv) === 2);
  check('...and new chats get it', Economy.ghostLevel === 2 && Economy.value === 0);
- check('A Ghost Max+ chat\'s record holds 120,000 characters', f.chat.recordLimit(f.conv) === 120000);
+ check('An OpenComputer Max+ chat\'s record holds 120,000 characters', f.chat.recordLimit(f.conv) === 120000);
  c.AgentTools = { schemas: [{ type: 'function', function: { name: 'record', description: 'This chat\'s private record. At most 40000 characters. Use it.' } }, { type: 'function', function: { name: 'read_file', description: 'Reads a file.' } }] };
  const tools = f.chat.toolSchemas(f.conv);
  check('The record tool tells the agent the chat\'s own size', /At most 120000 characters\./.test(tools[0].function.description) && !/40000/.test(tools[0].function.description));
  check('Nothing else in the tools changes', tools[1] === c.AgentTools.schemas[1] && tools[0].function.description.replace('120000', '40000') === c.AgentTools.schemas[0].function.description);
  f.chat.setEconomy(100000);
- check('A size takes the place of Ghost Max', f.conv.record.ghost === 0 && f.conv.record.economy === 100000 && f.chat.recordLimit(f.conv) === 40000);
- check('A chat without Ghost Max gets the tools as they are, the very same list', f.chat.toolSchemas(f.conv) === c.AgentTools.schemas);
+ check('A size takes the place of OpenComputer Max', f.conv.record.ghost === 0 && f.conv.record.economy === 100000 && f.chat.recordLimit(f.conv) === 40000);
+ check('A chat without OpenComputer Max gets the tools as they are, the very same list', f.chat.toolSchemas(f.conv) === c.AgentTools.schemas);
  const prompt = read('agent-prompt.js'), toolsFile = read('agent-tools.js');
- check('The agent\'s instructions name the record\'s size in one place, as Ghost Max replaces it', prompt.split('Stay under 40000 characters.').length === 2);
+ check('The agent\'s instructions name the record\'s size in one place, as OpenComputer Max replaces it', prompt.split('Stay under 40000 characters.').length === 2);
  check('...and so does the record tool', toolsFile.split('At most 40000 characters.').length === 2);
 
- // A summary in Ghost Max: fuller, more kept, the latest steps word for word.
+ // A summary in OpenComputer Max: fuller, more kept, the latest steps word for word.
  const steps = [];
  for (let i = 0; i < 4; i++) {
   steps.push({ role: 'assistant', content: '', tool_calls: [{ id: `g${i}`, type: 'function', function: { name: 'read_file', arguments: '{}' } }] });
@@ -386,7 +386,7 @@ async function ghost() {
  g.turn.part.entry = work;
  await g.chat.compact(g.conv, g.turn);
  const entry = g.conv.messages.find(m => m.role === 'compact');
- check('Ghost Max asks for a fuller summary', /thorough summary, as long as everything below takes, about 6000 words/.test(g.calls[0].messages[0].content));
+ check('OpenComputer Max asks for a fuller summary', /thorough summary, as long as everything below takes, about 6000 words/.test(g.calls[0].messages[0].content));
  check('A summary carries over in full the data a task under way still needs', /carry over in full every piece of data/.test(g.calls[0].messages[0].content));
  check('...with room to write it', g.calls[0].maxTokens >= Economy.summaryTokens(2));
  // A model whose own limit on an answer nobody told (the ChatGPT sign-in's): the summary's room is worked out from
@@ -397,7 +397,7 @@ async function ghost() {
   u.turn.part.entry = work;
   u.turn.config = { ...u.turn.config, output: 0, window: 0 };
   await u.chat.compact(u.conv, u.turn);
-  check(`Ghost Max${level === 2 ? '+' : ''}: the summary's room is a whole number of tokens`, u.calls.length && u.calls.every(call => Number.isInteger(call.maxTokens) && call.maxTokens >= Economy.summaryTokens(level)), u.calls.map(call => call.maxTokens).join(' '));
+  check(`OpenComputer Max${level === 2 ? '+' : ''}: the summary's room is a whole number of tokens`, u.calls.length && u.calls.every(call => Number.isInteger(call.maxTokens) && call.maxTokens >= Economy.summaryTokens(level)), u.calls.map(call => call.maxTokens).join(' '));
  }
  check('...keeps the task\'s latest steps word for word', entry.tail === 8, String(entry.tail));
  const sent = g.chat.history(g.conv);
@@ -406,7 +406,7 @@ async function ghost() {
  plain.turn.part.entry = plain.conv.messages.at(-1);
  await plain.chat.compact(plain.conv, plain.turn);
  const plainSent = plain.chat.history(plain.conv);
- check('Without Ghost Max the summary is as it always was', !/thorough summary/.test(plain.calls[0].messages[0].content) && !plain.conv.messages.find(m => m.role === 'compact').tail && !plainSent.some(m => m.role === 'user' && m.content === 'question 2'));
+ check('Without OpenComputer Max the summary is as it always was', !/thorough summary/.test(plain.calls[0].messages[0].content) && !plain.conv.messages.find(m => m.role === 'compact').tail && !plainSent.some(m => m.role === 'user' && m.content === 'question 2'));
 }
 
 // ---- prices.js

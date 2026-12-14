@@ -46,7 +46,7 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  for (const file of ['i18n-ru.js', 'i18n-uk.js']) vm.runInContext(read(file), context);
  const { ru, uk } = context.window.I18nMore;
  // The English words as the page says them: a page that speaks English, asked for each word with nothing filled in.
- const page = { window: { openghost: { languages: [] } }, localStorage: { length: 0, getItem: () => null, setItem() {} }, navigator: { languages: [] }, document: { querySelectorAll: () => [], documentElement: {} } };
+ const page = { window: { opencomputer: { languages: [] } }, localStorage: { length: 0, getItem: () => null, setItem() {} }, navigator: { languages: [] }, document: { querySelectorAll: () => [], documentElement: {} } };
  vm.createContext(page);
  vm.runInContext(read('i18n.js'), page);
  const english = page.window.I18n;

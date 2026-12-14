@@ -56,7 +56,7 @@ check('Shared-memory and output limits do not grow with the private record', [K.
 for (const [most, size] of [[80000, 79999], [120000, 120000]]) {
  const record = ('GHOST_HEAD: the oldest fact.\n').padEnd(size - 20, 'в') + '\nGHOST_TAIL: latest.';
  const request = K.messages({ exchange: 'User: a new fact', record, memoryOn: false, most })[1].content;
- check(`A Ghost Max chat's ${size}-character record (holds ${most}) is sent whole`, [record.length, request.includes(record)], [size, true]);
+ check(`An OpenComputer Max chat's ${size}-character record (holds ${most}) is sent whole`, [record.length, request.includes(record)], [size, true]);
 }
 const oversized = 'OUTSIDE_RECORD_HEAD\n' + 'x'.repeat(40000) + '\nRECORD_END';
 const capped = K.messages({ exchange: 'User: a new fact', record: oversized, memoryOn: false })[1].content;
