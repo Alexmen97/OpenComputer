@@ -58,6 +58,22 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  check('Ukrainian words have no Russian-only letters', Object.keys(uk).filter(key => /[ыэъё]/i.test(uk[key])), []);
 }
 
+// The plan's count in the languages that inflect it: one finished step is singular, zero or more are plural.
+{
+ const count = (lang, done) => {
+  const context = { localStorage: { length: 1, getItem: () => lang, setItem() {} }, navigator: { languages: [lang] }, document: { querySelectorAll: () => [], documentElement: {} } };
+  context.window = context;
+  vm.createContext(context);
+  for (const file of ['i18n-it.js', 'i18n-fr.js', 'i18n-pt.js', 'i18n-ru.js', 'i18n-uk.js', 'i18n-zh.js', 'i18n.js', 'plan-island.js']) vm.runInContext(read(file), context);
+  return context.PlanIsland.countText(done, 3);
+ };
+ check('The Italian plan says one step when one is done', count('it', 1), '1 passo su 3');
+ check('The Italian plan says steps when none or more are done', [count('it', 0), count('it', 2), count('it', 3)], ['0 passi su 3', '2 passi su 3', '3 passi su 3']);
+ check('The French plan says one step when one is done', count('fr', 1), '1 étape sur 3');
+ check('The French plan says steps when more are done', count('fr', 2), '2 étapes sur 3');
+ check('A language without its own one form keeps the general count', count('ru', 1), '1 из 3 шагов');
+}
+
 // The generic names of file kinds speak the app's language; a format's own name stays as it is.
 {
  const context = { window: {}, localStorage: { length: 1, getItem: () => 'uk', setItem() {} }, navigator: { languages: ['uk'] }, document: { querySelectorAll: () => [], documentElement: {} } };

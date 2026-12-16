@@ -4,23 +4,21 @@
 
 # OpenComputer
 
-![Versione](https://img.shields.io/badge/versione-1.6.4-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione](https://img.shields.io/badge/versione-1.6.5-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.4 beta**
+**v1.6.5 beta**
 
 Novità di questa versione:
-- Chat: lo scorrimento automatico non si ferma più da solo mentre arriva una risposta, nemmeno quando un disegno si restringe prima di un widget.
-- Aggiornando da una versione precedente, le schede «Novità» che mancavano non vengono più saltate.
-- I tipi di file generici (Tabella, Documento, Foglio di calcolo e così via) sono tradotti in tutte le lingue.
-- Se mancano le immagini delle Novità in portoghese o cinese, l'app usa quelle inglesi.
+- Piano: in italiano il contatore dice «1 passo su 3» al singolare e «2 passi su 3» al plurale. Stessa correzione al singolare in francese.
+- La 1.6.4 porta con sé lo scorrimento della chat che non si ferma più da solo, le schede «Novità» non saltate e i tipi di file tradotti in tutte le lingue.
 
-[Windows versione 1.6.4](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.4/OpenComputer-1.6.4-Setup.exe)
+[Windows versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-Setup.exe)
 
-[Windows ARM versione 1.6.4](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.4/OpenComputer-1.6.4-arm64-Setup.exe)
+[Windows ARM versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-arm64-Setup.exe)
 
-[macOS versione 1.6.4](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.4/OpenComputer-1.6.4-mac.dmg)
+[macOS versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-mac.dmg)
 
-Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.4.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.4/SHA256SUMS-1.6.4.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
+Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.5.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/SHA256SUMS-1.6.5.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
 
 OpenComputer è un agente desktop per Windows, macOS e Linux. Esegue comandi, modifica file, usa git e lavora sul web in un browser tutto suo. E mostra quello che spiega: grafici, schemi, foto e video stanno accanto al testo.
 

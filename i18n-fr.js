@@ -888,6 +888,7 @@
  'plan.waiting': 'Vous attend',
  'plan.done': 'Terminé',
  'plan.count': '{done} étapes sur {total}',
+ 'plan.count.one': '{done} étape sur {total}',
  'proof.check': '{command} réussi',
  'proof.judged': 'Vérifié par rapport à votre demande',
  'proof.site': 'Page vérifiée sur téléphone et ordinateur',
