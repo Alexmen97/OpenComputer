@@ -11,8 +11,8 @@ function world({ version, seen = null, tour = null, chats = 0, tourDuringLoad = 
  const store = new Map([['news', seen], ['tour', tour]]), opened = [], dialogs = [];
  const el = () => {
   const node = {
-   done: false, listeners: {},
-   append() {}, setAttribute() {},
+   done: false, listeners: {}, children: [],
+   append(...children) { node.children.push(...children); }, setAttribute() {},
    addEventListener(type, fn) { (node.listeners[type] ||= []).push(fn); },
    querySelector: () => ({ focus() {} }), animate() {}, remove() {},
    showModal() { opened.push(true); dialogs.push(node); },
@@ -68,7 +68,34 @@ function world({ version, seen = null, tour = null, chats = 0, tourDuringLoad = 
  w = world({ version: '9.9.9', seen: { version: '1.5.9' }, tour: { seen: 1 }, chats: 2 });
  await w.WhatsNew.start({ library: w.library });
  w.closeAll();
- check('A version with no entry still shows the newest cards it passed, and counts as seen', w.opened.length === 2 && w.store.get('news').version === '9.9.9');
+ // Three entries came after 1.5.9 (1.6.0, 1.6.1 and 1.6.6): the newest three cards it passed, and no more.
+ check('A version with no entry still shows the newest cards it passed, and counts as seen', w.opened.length === 3 && w.store.get('news').version === '9.9.9');
+
+ // The two signs that were ghosts are now the computer mascot (QA-02 / QA-03): no ghost trace, the computer paths are there.
+ {
+  const ci = read('change-icons.js'), sr = read('settings-rules.js');
+  const agentLine = (ci.match(/^ agent: sign\(.*$/m) || [''])[0];
+  const helperLine = (sr.match(/^ helper: svg\(.*$/m) || [''])[0];
+  check('QA-02: the agent sign is the computer with antenna and face, not a ghost', agentLine.includes('<rect x="4.25" y="7" width="15.5" height="11.25"') && !agentLine.includes('M6.25 19.75V11a5.75'));
+  check('QA-03: the helper sign in Rules is two computers, not a ghost', helperLine.includes('<rect x="3.5" y="10.25" width="12" height="8"') && !helperLine.includes('M4 18V11a6 6'));
+ }
+
+ // The public repository starts at v1.6.0: older cards have no tag of ours to link to; from 1.6.0 on the link stays.
+ const allLinks = version => {
+  const found = [], walk = node => {
+   if (!node || typeof node !== 'object') return;
+   if (node.className === 'news-all') found.push(node);
+   for (const child of node.children || []) walk(child);
+  };
+  const card = new (world({ version }).WhatsNew)(version);
+  walk(card.el);
+  return found;
+ };
+ check('Historical cards before 1.6.0 have no «All changes on GitHub» link', ['1.5.6', '1.5.7', '1.5.8', '1.5.9'].every(v => allLinks(v).length === 0));
+ check('Cards from 1.6.0 on keep the link to this version\'s tag', ['1.6.0', '1.6.1', '1.6.6'].every(v => {
+  const links = allLinks(v);
+  return links.length === 1 && links[0].href === `https://github.com/Alexmen97/OpenComputer/releases/tag/v${v}` && links[0].target === '_blank';
+ }));
 
  // Every word and picture of every entry is there.
  const source = read('whats-new.js'), entries = [...source.matchAll(/'(\d+\.\d+\.\d+)': \{([\s\S]*?)\n \},/g)];

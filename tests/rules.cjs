@@ -134,6 +134,42 @@ check('A command that builds the path itself (as GPT Luna did) is held too', [
 ], [true, true, false]);
 check('inFolder reads either slash and any case', R.OPS.inFolder('c:/users/m/onedrive/рабочий стол/ds/a.txt', DS), true);
 
+// The rule engine's model and a routine's first model never fall back to a media generator (QA-12); with only media
+// models the pill shows the "choose a model" state instead of a model name.
+{
+ const el = () => ({ style: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, append() {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll: () => [], getBoundingClientRect: () => ({}), offsetHeight: 0, offsetWidth: 0, replaceChildren() {}, animate() {} });
+ const load = (file, store) => {
+  const ctx = {
+   console, window: { matchMedia: () => ({ matches: false }) },
+   document: { createElement: el, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, removeEventListener() {}, documentElement: {}, body: { append() {} } },
+   localStorage: store, I18n: { t: key => key, lang: 'it', has: () => true }, escapeHtml: s => String(s),
+   navigator: { userAgent: '', platform: '' }, location: {}, setTimeout, clearTimeout, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+   innerWidth: 1400, innerHeight: 900, matchMedia: () => ({ matches: false }), URL, Promise, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Set, Map, Error, Intl, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent,
+   Element: function () {}, Node: function () {}, HTMLElement: function () {}, CustomEvent: function () {}, Event: function () {},
+  };
+  ctx.window = Object.assign(ctx.window, ctx);
+  ctx.window.window = ctx.window;
+  vm.runInNewContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx, { filename: file });
+  return ctx.window;
+ };
+ const media = { id: 'fal:flux', name: 'FLUX 1.1 Pro Ultra', media: { kind: 'image' } };
+ const text = { id: 'deepseek:v3', name: 'DeepSeek V3' };
+ const store = withPicked => { const map = new Map(withPicked ? [['opencomputer.rules.model', withPicked]] : []); return { get length() { return map.size; }, getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)) }; };
+ const settingsFor = models => ({ models, configFor: id => ({ id, name: (models.find(m => m.id === id) || {}).name || '' }) });
+ const rulesWith = picked => load('settings-rules.js', store(picked)).RulesSettings;
+ const mixed = settingsFor([media, text]), onlyMedia = settingsFor([media]);
+ const activeMedia = { chat: () => ({ active: 'c1', config: () => ({ id: media.id }) }), settings: mixed };
+ const activeText = { chat: () => ({ active: 'c1', config: () => ({ id: text.id }) }), settings: mixed };
+ check('Rules: a media model last used in Chat is skipped for the first text model', rulesWith('').prototype.builder.call(activeMedia).id, text.id);
+ check('Rules: a media model remembered as picked is skipped too', rulesWith(media.id).prototype.builder.call(activeMedia).id, text.id);
+ check('Rules: the chat\'s own text model is kept', rulesWith('').prototype.builder.call(activeText).id, text.id);
+ check('Rules: with only media models there is no model to build a rule', rulesWith('').prototype.builder.call({ chat: () => ({ active: 'c1', config: () => ({ id: media.id }) }), settings: onlyMedia }).id, '');
+ const RPanel = load('routine-panel.js', store('')).RoutinePanel;
+ let opts = null;
+ const draft = RPanel.draftOf(null, { model: media.id, resolve: (id, o) => { opts = o; return o?.allowMedia === false ? '' : media.id; }, configFor: () => ({ effort: 'medium' }) }, '', '');
+ check('Routine: its first model is chosen among text models only', [draft.model, opts?.allowMedia], ['', false]);
+}
+
 // Words into a rule: an answer that cannot be used goes back to the model with what is wrong.
 (async () => {
  const answers = ['Sure! Here is your rule.', JSON.stringify({ name: 'x', event: 'Whenever', then: [{ type: 'ask' }] }), JSON.stringify({ name: 'Ask before push', event: 'PreToolUse', matcher: 'Bash|PowerShell', if: [{ field: 'command', op: 'contains', value: 'git push' }], then: [{ type: 'ask' }] })];

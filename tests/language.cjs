@@ -70,6 +70,8 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  check('The Italian plan says one step when one is done', count('it', 1), '1 passo su 3');
  check('The Italian plan says steps when none or more are done', [count('it', 0), count('it', 2), count('it', 3)], ['0 passi su 3', '2 passi su 3', '3 passi su 3']);
  check('The French plan says one step when one is done', count('fr', 1), '1 étape sur 3');
+ check('The English plan says one step when one is done', count('en', 1), '1 of 3 step');
+ check('The Portuguese plan says one step when one is done', count('pt', 1), '1 de 3 passo');
  check('The French plan says steps when more are done', count('fr', 2), '2 étapes sur 3');
  check('A language without its own one form keeps the general count', count('ru', 1), '1 из 3 шагов');
 }
@@ -81,6 +83,39 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  for (const file of ['i18n-uk.js', 'i18n.js', 'file-kinds.js']) vm.runInContext(read(file), context);
  check('A table is named in Ukrainian', context.window.FileKinds.title({ name: 'Table', nameKey: 'table' }), 'Таблиця');
  check('A format’s own name stays as it is', context.window.FileKinds.title({ name: 'Python' }), 'Python');
+}
+
+
+// One word for the helpers in Italian, the skill sheet headings, and the words for the new states in all 7 languages.
+{
+ const load = lang => {
+  const store = new Map([['opencomputer.lang', lang]]);
+  const context = {
+   window: { opencomputer: { languages: [lang] } },
+   localStorage: { length: 1, getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) },
+   navigator: { languages: [lang] },
+   document: { querySelectorAll: () => [], documentElement: {} },
+  };
+  vm.createContext(context);
+  if (lang !== 'en') vm.runInContext(read(`i18n-${lang}.js`), context);
+  vm.runInContext(read('i18n.js'), context);
+  return context.window.I18n;
+ };
+ const it = load('it');
+ check('Italian launch card says «aiutante» and «aiutanti»', [it.t('helpers.launch.title', { name: 'X' }), it.t('helpers.launch.titleMany', { count: 2 }), it.t('helpers.launch.one'), it.t('helpers.launch.many')], ['Avviare l’aiutante «X»?', 'Avviare 2 aiutanti?', 'Aiutante', 'Aiutanti']);
+ check('Italian What\'s new says «aiutanti»', [it.t('news.1.6.6.helpers.title'), it.t('news.1.6.6.helpers.text')], ['Modelli dedicati per gli aiutanti', 'Scegli modello e impegno per ogni aiutante in un’unica scheda pulita prima di avviare da 1 a 3 aiutanti insieme.']);
+ check('Italian skill sheet headings use the imperative', [it.t('skill.card.addHead'), it.t('skill.card.updateHead')], ['Aggiungi la skill', 'Aggiorna la skill']);
+ check('Italian «Fatto:» has its colon', it.t('helpers.doneSep'), 'Fatto:');
+ const langs = ['en', 'it', 'fr', 'pt', 'ru', 'uk', 'zh'];
+ for (const lang of langs) {
+  const I = load(lang);
+  check(`${lang}: choose-a-model, done separator and all MCP error sentences exist`, ['model.pick', 'helpers.doneSep', 'mcp.error.processExited', 'mcp.error.terminated', 'mcp.error.notStarted', 'mcp.error.commandNotFound', 'mcp.error.unreachable', 'mcp.error.signIn', 'mcp.error.denied', 'mcp.error.http', 'mcp.error.timeout', 'mcp.error.closed'].every(key => I.has(key)), true);
+  if (lang !== 'en') {
+   const en = load('en');
+   const placeholders = key => (String(I.t(key)).match(/\{\w+\}/g) || []).sort().join();
+   check(`${lang}: new words fill in the same names as English`, ['mcp.error.processExited', 'mcp.error.terminated', 'mcp.error.commandNotFound', 'mcp.error.http'].every(key => placeholders(key) === (String(en.t(key)).match(/\{\w+\}/g) || []).sort().join()), true);
+  }
+ }
 }
 
 const failed = results.filter(item => !item.pass);

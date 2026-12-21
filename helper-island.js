@@ -190,7 +190,7 @@ class HelperIsland {
   row.dataset.id = helper.id;
   const top = element('button', 'helper-row');
   top.type = 'button';
-  top.append(ghost(helper.tone), element('span', 'helper-name'), element('span', 'helper-time'), element('span', 'helper-deed'));
+  top.append(ghost(helper.tone), element('span', 'helper-name'), element('span', 'helper-time'), element('span', 'helper-model'), element('span', 'helper-deed'));
   const more = element('div', 'helper-more');
   const log = element('ol', 'helper-log');
   const form = element('form', 'helper-form');
@@ -216,15 +216,27 @@ class HelperIsland {
   top.setAttribute('aria-expanded', String(this.opened.has(helper.id)));
   top.querySelector('computer-thinking').classList.toggle('is-resting', !working);
   top.querySelector('.helper-name').textContent = helper.title;
+  const modelEl = top.querySelector('.helper-model');
+  if (modelEl) {
+   const eff = helper.effort && helper.effort !== 'none' && helper.effort !== 'auto'
+    ? (I18n.has(`effort.${helper.effort}`) ? I18n.t(`effort.${helper.effort}`) : helper.effort)
+    : '';
+   const label = [helper.modelName, eff].filter(Boolean).join(' · ');
+   modelEl.textContent = label;
+   modelEl.hidden = !label;
+  }
   top.querySelector('.helper-time').textContent = clock((helper.ended || Date.now()) - helper.started);
   const deed = top.querySelector('.helper-deed');
   // Done, the first line of its report says what it made.
   const said = helper.state === 'done' ? String(helper.final || '').split(/\r?\n/).map(text => text.replace(/[#*_`>]/g, '').trim()).find(Boolean) || '' : '';
-  const words = helper.asking ? [I18n.t('helpers.asking'), ''] : working ? helper.deed ? [helper.deed.verb, helper.deed.what] : [I18n.t('helpers.starting'), ''] : [I18n.t(`helpers.${helper.state}`), said];
-  const key = words.join('\u0000');
+  const doneLabel = helper.state === 'done' && said ? I18n.t('helpers.doneSep') : I18n.t(`helpers.${helper.state}`);
+  const words = helper.asking ? [I18n.t('helpers.asking'), ''] : working ? helper.deed ? [helper.deed.verb, helper.deed.what] : [I18n.t('helpers.starting'), ''] : [doneLabel, said];
+  // A language whose done word ends with a full-width colon (Chinese «已完成：») already has its own spacing.
+  const gap = helper.state === 'done' && said && doneLabel.endsWith('：') ? '' : ' ';
+  const key = `${words.join('\u0000')}\u0000${gap}`;
   if (deed.dataset.key !== key) {
    deed.dataset.key = key;
-   deed.replaceChildren(element('span', 'helper-verb', words[0]), ...(words[1] ? [document.createTextNode(' '), element('span', 'helper-what', words[1])] : []));
+   deed.replaceChildren(element('span', 'helper-verb', words[0]), ...(words[1] ? [document.createTextNode(gap), element('span', 'helper-what', words[1])] : []));
   }
   const log = row.querySelector('.helper-log');
   // Its steps before the one under way (all of them once it is done), the same step twice in a row told once.

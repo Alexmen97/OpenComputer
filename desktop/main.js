@@ -20,7 +20,11 @@ const Calendar = require('./calendar');
 const Skills = require('./skills');
 const Update = require('./update');
 const Pictures = require('./pictures');
+const GenMedia = require('./gen-media');
 const Rules = require('./rules');
+const MCP = require('./mcp');
+const Plugins = require('./plugins');
+const Focus = require('./focus');
 
 const APP_ID = 'com.opencomputer.app';
 const ROOT = path.join(__dirname, '..');
@@ -143,7 +147,10 @@ async function removeStore(key) {
  await fs.promises.rm(file, { force: true });
  // A chat deleted for good takes the pictures its agent showed with it.
  const chat = /^chats\/([a-z0-9-]+)$/.exec(key)?.[1];
- if (chat) await Pictures.forget(chat);
+ if (chat) {
+  await Pictures.forget(chat);
+  await GenMedia.forget(chat);
+ }
 }
 
 function external(url) {
@@ -368,7 +375,17 @@ Skills.setup({ fromApp, chats: Tools.CHATS, changed: () => { for (const each of 
 ipcMain.handle('pdf:read', (event, source) => fromApp(event) ? Pdf.read(source) : { text: '', reason: 'unreadable' });
 // Rules (desktop/rules.js): kept in ~/OpenComputer/rules.json and a project's .opencomputer/rules.json; handlers run here.
 Rules.setup(fromApp);
+// MCP extensions (desktop/mcp.js): stdio & HTTP/SSE MCP servers kept in ~/OpenComputer/mcp.json with safeStorage secrets.
+MCP.setup({ fromApp, changed: snap => { for (const each of BrowserWindow.getAllWindows()) if (!each.isDestroyed()) each.webContents.send('mcp:changed', snap); } });
+// Plugins (desktop/plugins.js): Claude Code / Cursor / Codex & OpenComputer bundles kept in ~/OpenComputer/plugins.
+Plugins.setup({
+ fromApp,
+ getMcpManager: () => MCP.getManager(),
+ changed: snap => { for (const each of BrowserWindow.getAllWindows()) if (!each.isDestroyed()) each.webContents.send('plugins:changed', snap); },
+ skillsChanged: () => { for (const each of BrowserWindow.getAllWindows()) if (!each.isDestroyed()) each.webContents.send('skills:changed'); },
+});
 LLM.register(fromApp);
+GenMedia.register(fromApp);
 Keys.register(fromApp);
 Size.setup(fromApp);
 // The pictures the agent shows (desktop/pictures.js): one from the internet or a file, kept for its chat.
@@ -384,6 +401,7 @@ ipcMain.handle('pictures:copy', (event, from, to) => fromApp(event) ? Pictures.c
 const EDITS = new Set(['cut', 'copy', 'paste', 'selectAll']);
 ipcMain.handle('edit:do', (event, action) => { if (fromApp(event) && EDITS.has(action)) event.sender[action](); });
 Pictures.register();
+GenMedia.registerScheme();
 
 // An error no code here caught still comes up as Electron's own window, as it always did, with one exception: net.fetch
 // (pictures.js, update.js) throws inside Electron when a site answers with a status a web Response cannot hold (outside
@@ -422,10 +440,12 @@ if (process.argv.includes('--create-shortcut')) {
  });
  // The main window, made if the app has been waiting in the tray without it; `then` gets it once its page is there.
  // `unseen`: made for a routine, it is not shown, and one that is there already is left where it is.
- const showMain = (then, unseen = false) => {
+ // `fromSignIn`: the sign-in page in the browser asked for attention (chatgpt.js, mcp.js): on Windows the window takes
+ // the foreground back from the browser (focus.js); the tray, a second start and the Dock do not pass it.
+ const showMain = (then, unseen = false, fromSignIn = false) => {
   // Asked before Electron is ready (a second start of the app, or macOS waking it, while it is still starting up): the
   // window is made once it is. Made earlier, it reads the screen too soon and the main process stops with an error.
-  if (!app.isReady()) { app.whenReady().then(() => showMain(then, unseen)); return; }
+  if (!app.isReady()) { app.whenReady().then(() => showMain(then, unseen, fromSignIn)); return; }
   const fresh = !win;
   if (!win) {
    win = createWindow(unseen);
@@ -439,8 +459,10 @@ if (process.argv.includes('--create-shortcut')) {
     if (Quick.on || Routines.alive || Calendar.alive) { LLM.cancelFrom(contents); return; }
     Tools.cancelAll();
     LLM.cancelAll();
+    GenMedia.cancelAll();
     Pdf.cancelAll();
     Proof.cancelAll();
+    MCP.stopAll();
     app.quit();
    });
   }
@@ -457,12 +479,13 @@ if (process.argv.includes('--create-shortcut')) {
    const was = win.unseen;
    win.unseen = false;
    if (!fresh && (!was || win.drawn)) {
-    win.show();
-    win.focus();
     if (process.platform === 'darwin') {
-     app.dock?.show();
+     app.dock?.show?.();
      app.focus({ steal: true });
     }
+    win.show();
+    win.focus();
+    if (fromSignIn) Focus.returnFromBrowser(win);
    }
   }
   if (!then) return;
@@ -471,8 +494,8 @@ if (process.argv.includes('--create-shortcut')) {
  };
  app.on('second-instance', () => showMain());
  app.on('activate', () => showMain());
- // The button on the page shown after a sign-in in the browser (chatgpt.js).
- app.on('opencomputer:show', () => showMain());
+ // The button on the page shown after a sign-in in the browser (chatgpt.js, mcp-oauth.js through mcp.js).
+ app.on('opencomputer:show', () => showMain(null, false, true));
  app.whenReady().then(() => {
   setupMenu();
   if (process.platform === 'darwin' && !Quick.startHidden) {
@@ -487,6 +510,7 @@ if (process.argv.includes('--create-shortcut')) {
    });
   }
   Pictures.serve();
+  GenMedia.serve();
   // A notification pressed opens the app on its chat; one of the quick chat's opens there too, as the chat is in the
   // list with the others.
   Notify.setup({ fromApp, icon: ICON, window: () => win, open: key => showMain(main => main.webContents.send('notify:open', key)) });
@@ -502,6 +526,8 @@ if (process.argv.includes('--create-shortcut')) {
   Lang.load();
   Browser.setup();
   Keys.load();
+  Plugins.load();
+  MCP.load();
   Quick.setup({
    fromApp, glass: GLASS, look, external, showMain, zoom: display => Size.zoom(display), icon: ICON, trayIcon: path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : process.platform === 'darwin' ? 'trayTemplate.png' : 'icon.png'), stay: () => Routines.alive || Calendar.alive,
    preload: path.join(__dirname, 'preload.js'), page: path.join(ROOT, 'index.html'), languages,
@@ -513,8 +539,10 @@ if (process.argv.includes('--create-shortcut')) {
  app.on('before-quit', event => {
   Tools.cancelAll();
   Proof.cancelAll();
+  MCP.stopAll();
   if (!writes.size) return;
   event.preventDefault();
   Promise.allSettled([...writes.values()]).then(() => app.quit());
  });
+ app.on('will-quit', () => MCP.stopAll());
 }

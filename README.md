@@ -4,23 +4,44 @@
 
 # OpenComputer
 
-![Versione](https://img.shields.io/badge/versione-1.6.5-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione](https://img.shields.io/badge/versione-1.6.6-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.5 beta**
+**v1.6.6 beta**
 
 Novità di questa versione:
-- Piano: in italiano il contatore dice «1 passo su 3» al singolare e «2 passi su 3» al plurale. Stessa correzione al singolare in francese.
-- La 1.6.4 porta con sé lo scorrimento della chat che non si ferma più da solo, le schede «Novità» non saltate e i tipi di file tradotti in tutte le lingue.
+- **Estensioni (Connettori, Plugin e MCP):** collega 66 servizi cloud (Notion, Linear, Figma, GitHub, Vercel, Supabase e altri) con OAuth 2.1 dal browser, OAuth statico o endpoint personalizzati; installa plugin di Claude Code (`.zip`, cartelle o 8 pacchetti pronti) e aggiungi server MCP incollando un JSON, un comando `npx`/`uvx`/`claude mcp add` o un URL direttamente in una chat dell'agente.
+- **Immagini, video e audio in Chat:** sei nuovi provider (Hugging Face con instradamento HF PRO e modelli di testo, Google Gemini con Imagen, Veo e Gemini 2.5, fal.ai, Replicate, ElevenLabs e Suno), più la generazione di immagini con OpenAI, OpenRouter e API personalizzate. Nel compositore c'è una barra di controlli per formato e qualità, con anteprime animate e lettori audio con forma d'onda.
+- **Modello e impegno per ogni aiutante:** quando l'agente avvia da 1 a 3 aiutanti, scegli modello e impegno di ciascuno in un'unica scheda prima di partire; ogni aiutante tiene il proprio modello anche dopo `send_message` e compatta sulla propria finestra di contesto.
+- **Chat rapida, Chat e domande:** l'agente della chat rapida usa il browser integrato con un'anteprima dal vivo che si apre nella finestra principale; in Chat arrivano la mini chat, le schede domande interattive e lo scorrimento automatico fluido nelle schede multi-modello.
+- **Provider, passaggi compattati e correzioni:** più API personalizzate compatibili OpenAI, limiti di OpenCode Go, i passaggi completati dell'agente raccolti sotto un solo pulsante (la copia prende solo la risposta finale), menu col tasto destro sulle chat, Markdown nei messaggi dell'utente, bozze conservate quando arriva una conferma, e correzioni per Dock e menu di macOS, `Cmd+A` nel browser, percorsi Copilot CLI su macOS e Linux e tasti numerici nelle schede domande.
 
-[Windows versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-Setup.exe)
+[Windows versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-Setup.exe)
 
-[Windows ARM versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-arm64-Setup.exe)
+[Windows ARM versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-arm64-Setup.exe)
 
-[macOS versione 1.6.5](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/OpenComputer-1.6.5-mac.dmg)
+[macOS versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-mac.dmg)
 
-Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.5.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.5/SHA256SUMS-1.6.5.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
+Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.6.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/SHA256SUMS-1.6.6.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
 
 OpenComputer è un agente desktop per Windows, macOS e Linux. Esegue comandi, modifica file, usa git e lavora sul web in un browser tutto suo. E mostra quello che spiega: grafici, schemi, foto e video stanno accanto al testo.
+
+## Estensioni: connettori, plugin e MCP
+
+In Impostazioni → Estensioni c'è un unico posto per collegare servizi e aggiungere capacità. I connettori si accendono con l'accesso dal browser (OAuth 2.1), con un token o senza account; i plugin arrivano da GitHub, da un archivio `.zip` o da una cartella, e otto pacchetti pronti partono con un clic; i server MCP si aggiungono incollando un JSON, un comando o un URL. Gli strumenti collegati compaiono all'agente in tutte le chat.
+
+![La pagina Estensioni con le schede Connettori, Plugin e MCP](images/readme-extensions.png)
+
+## Immagini, video e audio in Chat
+
+Quando scegli un modello che genera immagini, video o musica, sopra il campo del messaggio compare la barra dei controlli: formato, qualità, durata, numero di risultati e audio. Si genera dalla Chat e il risultato resta nella conversazione: immagini e video da aprire e salvare, audio con una forma d'onda da ascoltare e riprendere. I provider sono Hugging Face, Google Gemini, fal.ai, Replicate, ElevenLabs e Suno, più OpenAI, OpenRouter e le API personalizzate.
+
+![La Chat con un poster, un lettore audio e la barra dei controlli per le immagini](images/readme-media.png)
+
+## Un modello per ogni aiutante
+
+Quando l'agente decide di dividere un lavoro e avviare da uno a tre aiutanti, prima di partire compare una scheda dove scegli modello e impegno di ciascuno. Gli aiutanti lavorano in parallelo nella stessa cartella, ognuno con la propria finestra di contesto, e il modello scelto resta anche quando il lavoro passa di mano.
+
+![La scheda di avvio degli aiutanti con modello e impegno per ciascuno](images/readme-helpers.png)
 
 ## Un agente fatto per visualizzare
 

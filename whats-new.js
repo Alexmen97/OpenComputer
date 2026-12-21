@@ -9,6 +9,20 @@
 // A version's entry: `features` with a picture of each (whats-new/<version>/<picture>-<theme>.png), `changes` with the
 // sign of each. Their words are in the languages' files, as news.<version>.<key>.title and .text.
 const RELEASES = {
+ '1.6.6': {
+  features: [
+   { key: 'extensions', picture: 'extensions' },
+   { key: 'media', picture: 'media' },
+   { key: 'helpers', picture: 'helpers' },
+  ],
+  changes: [
+   { key: 'chat', icon: 'agent' },
+   { key: 'quick', icon: 'vision' },
+   { key: 'providers', icon: 'model' },
+   { key: 'fold', icon: 'look' },
+   { key: 'fixes', icon: 'fix' },
+  ],
+ },
  '1.6.1': {
   features: [
    { key: 'improve', picture: 'improve' },
@@ -84,8 +98,8 @@ const RELEASES = {
  },
 };
 const KEY = 'news';
-// Redesign has no public releases page of its own: the footer carries only the button that closes the window.
-const RELEASES_URL = '';
+// Public releases page of OpenComputer: the footer links the card to this version's tag.
+const RELEASES_URL = 'https://github.com/Alexmen97/OpenComputer/releases';
 const RISE = { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 const STAGGER = 45;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -215,7 +229,8 @@ class WhatsNew {
   const ok = element('button', 'news-ok', t('ok'));
   ok.type = 'button';
   ok.addEventListener('click', () => dialog.close());
-  if (RELEASES_URL) {
+  // The public repository starts at v1.6.0: older cards have no tag of ours to link to, so they keep the button alone.
+  if (RELEASES_URL && versionOrder(version, '1.6.0') >= 0) {
    const all = element('a', 'news-all', t('all'));
    all.href = `${RELEASES_URL}/tag/v${version}`;
    all.target = '_blank';

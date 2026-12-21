@@ -32,7 +32,7 @@ const ICONS = {
  // Drawings in answers.
  drawing: sign('<path d="M4 19.75h16"/><path d="m5.25 15.25 4-4.5 3.5 3 5.75-6.75"/><circle cx="18.5" cy="7" r=".9" fill="currentColor" stroke="none"/>'),
  // What the agent itself does: its work, its steps.
- agent: sign('<path d="M6.25 19.75V11a5.75 5.75 0 0 1 11.5 0v8.75l-1.9-1.4-1.9 1.4-2-1.4-1.9 1.4-1.9-1.4z"/><circle cx="10" cy="11.25" r=".95" fill="currentColor" stroke="none"/><circle cx="14" cy="11.25" r=".95" fill="currentColor" stroke="none"/>'),
+ agent: sign('<path d="M12 7V5.25"/><circle cx="12" cy="3.75" r="1.1" fill="currentColor" stroke="none"/><rect x="4.25" y="7" width="15.5" height="11.25" rx="3"/><ellipse cx="9.25" cy="11.75" rx="1" ry="1.2" fill="currentColor" stroke="none"/><ellipse cx="14.75" cy="11.75" rx="1" ry="1.2" fill="currentColor" stroke="none"/><path d="M10.5 14.5q1.5 1.25 3 0"/><path d="M12 18.25v2.25M8.75 20.5h6.5"/>'),
  // What a chat costs, in tokens or money.
  cost: sign('<path d="M16.25 4.6A8.5 8.5 0 1 0 20.5 12"/><circle cx="17.75" cy="8.25" r="2" fill="currentColor" stroke="none"/>'),
 };

@@ -113,12 +113,12 @@ function page(title, text, { sign = 'ok', button = '' } = {}) {
 }
 
 // After the answer has come the address stays open a little longer, for the page's button: it brings OpenComputer to the
-// front. One press, or two minutes, or another sign-in, and it is closed.
+// front. One press, or two minutes, or another sign-in, and it is closed. The servers are the sign-in's own, so a
+// connection the browser already had open keeps getting the same answers.
 const LINGER = 2 * 60 * 1000;
 let lingering = null;
-function linger() {
+function linger(servers) {
  lingering?.();
- const servers = [];
  // Resolves once the address is free again, so that a new sign-in can take it at once.
  const close = () => {
   clearTimeout(timer);
@@ -126,21 +126,8 @@ function linger() {
   return Promise.all(servers.map(server => new Promise(resolve => { if (!server.listening) { resolve(); return; } server.close(resolve); server.closeAllConnections?.(); })));
  };
  const timer = setTimeout(close, LINGER);
- const handle = (request, response) => {
-  if (new URL(request.url || '/', `http://localhost:${PORT}`).pathname !== '/open') { response.writeHead(404).end(); return; }
-  app.emit('opencomputer:show');
-  response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page('OpenComputer is open', 'You can close this tab.'));
-  close();
- };
- // The servers of the sign-in itself are still letting the address go: it is asked for again until it is free.
- for (const host of HOSTS) {
-  const server = http.createServer(handle);
-  let tries = 0;
-  server.on('error', error => { if (error.code === 'EADDRINUSE' && lingering === close && tries++ < 40) setTimeout(() => server.listen(PORT, host), 100); });
-  server.listen(PORT, host);
-  servers.push(server);
- }
  lingering = close;
+ return close;
 }
 
 function cancel() {
@@ -156,29 +143,55 @@ async function login() {
  const state = base64url(crypto.randomBytes(32));
  const code = await new Promise((resolve, reject) => {
   const servers = [];
+  let finished = false;
+  let closePage = null;
+  const closeServers = () => {
+   for (const server of servers) {
+    try { server.close(); server.closeAllConnections?.(); } catch {}
+   }
+  };
   const current = attempt = {
-   fail: error => { finish(); reject(error); },
-   done: value => { finish(); resolve(value); },
+   fail: error => { settle(false); reject(error); },
+   done: value => { settle(false); resolve(value); },
   };
   const timer = setTimeout(() => current.fail(failure('Sign-in took too long, try again')), LOGIN_TIMEOUT);
-  function finish() {
+  function settle(keepOpen) {
+   finished = true;
    clearTimeout(timer);
-   for (const server of servers) server.close();
    if (attempt === current) attempt = null;
+   if (!keepOpen) closeServers();
   }
   const handle = (request, response) => {
    const url = new URL(request.url || '/', `http://localhost:${PORT}`);
+   // The page's button ("/open") brings OpenComputer to the front; the address is closed right after it.
+   if (url.pathname === '/open') {
+    if (!finished) { response.writeHead(404).end(); return; }
+    app.emit('opencomputer:show');
+    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' }).end(page('OpenComputer is open', 'You can close this tab.'));
+    closePage?.();
+    return;
+   }
    if (url.pathname !== '/auth/callback') { response.writeHead(404).end(); return; }
    const error = url.searchParams.get('error_description') || url.searchParams.get('error');
    const value = url.searchParams.get('code');
-   // The connection is not kept: the address is closed right after the answer and opened anew for the page's button.
+   // The connection is not kept: the address stays open for the page's button and is closed with the server.
    const html = (status, title, text, look) => response.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' }).end(page(title, text, look));
    const BACK = { sign: 'bad', button: 'Back to OpenComputer' };
-   if (error) { html(400, 'Sign-in failed', error, BACK); current.fail(failure(error)); linger(); return; }
-   if (!value || url.searchParams.get('state') !== state) { html(400, 'Sign-in failed', 'The answer did not match this sign-in. Try again from OpenComputer.', BACK); current.fail(failure('Sign-in did not match, try again')); linger(); return; }
-   html(200, 'You’re signed in', 'Your ChatGPT account is connected. You can close this tab and go back to the app.', { button: 'Open OpenComputer' });
-   current.done(value);
-   linger();
+   const signedIn = { button: 'Open OpenComputer' };
+   const matched = !!value && url.searchParams.get('state') === state;
+   if (finished) {
+    // The browser asked for the callback again (a retry or a page loaded twice): show the same page, keep the address up.
+    if (error) html(400, 'Sign-in failed', error, BACK);
+    else if (!matched) html(400, 'Sign-in failed', 'The answer did not match this sign-in. Try again from OpenComputer.', BACK);
+    else html(200, 'You’re signed in', 'Your ChatGPT account is connected. You can close this tab and go back to the app.', signedIn);
+    return;
+   }
+   if (error) { html(400, 'Sign-in failed', error, BACK); settle(true); reject(failure(error)); closePage = linger(servers); return; }
+   if (!matched) { html(400, 'Sign-in failed', 'The answer did not match this sign-in. Try again from OpenComputer.', BACK); settle(true); reject(failure('Sign-in did not match, try again')); closePage = linger(servers); return; }
+   html(200, 'You’re signed in', 'Your ChatGPT account is connected. You can close this tab and go back to the app.', signedIn);
+   settle(true);
+   resolve(value);
+   closePage = linger(servers);
   };
   // Both loopback addresses listen, since the browser may resolve localhost to either.
   let listening = 0, failed = 0;

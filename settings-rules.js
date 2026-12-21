@@ -35,7 +35,7 @@ const G = {
  flag: svg('<path d="M5.5 20.5v-16"/><path d="M5.5 4.5h11l-2 4 2 4h-11"/>', 2),
  bell: svg('<path d="M6.5 16V11a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/>', 2),
  reply: svg('<path d="M9.5 7.5L4.5 12l5 4.5"/><path d="M4.5 12H14a5.5 5.5 0 0 1 5.5 5.5"/>', 2),
- helper: svg('<path d="M4 18V11a6 6 0 0 1 12 0v7l-1.6-1.2-1.6 1.2-1.6-1.2-1.6 1.2-1.6-1.2z"/><path d="M17.5 8.5a3 3 0 0 1 2.5 3V17"/>', 1.9),
+ helper: svg('<path d="M8.5 7.5V5a2.25 2.25 0 0 1 2.25-2.25h7.5a2.25 2.25 0 0 1 2.25 2.25v3.5a2.25 2.25 0 0 1-2.25 2.25"/><rect x="3.5" y="10.25" width="12" height="8" rx="2.25"/><path d="M12.5 6.5v.5M16.5 6.5v.5M7.5 14v.5M11.5 14v.5"/><path d="M9.5 18.25v2M6.75 20.25h5.5"/>', 1.9),
  list: svg('<path d="M9.5 7h10M9.5 12h10M9.5 17h10"/><path d="M4.5 7h.1M4.5 12h.1M4.5 17h.1"/>', 2.4),
  stack: svg('<rect x="4" y="5" width="16" height="4" rx="1.5"/><rect x="4" y="11" width="16" height="4" rx="1.5"/><path d="M6 18.5h12"/>', 2),
  error: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5"/><path d="M12 16.3v.1"/>', 2),
@@ -334,10 +334,14 @@ class RulesSettings {
  // The model that writes rules: the one the user picked for them, else the chat's own. Its effort is kept modest: a
  // rule is a short answer.
  builder() {
-  const chat = this.chat(), models = this.settings.models || [];
+  // Only text models can write or adapt a rule: media generators are never proposed, here or as the chat's fallback.
+  const chat = this.chat(), models = (this.settings.models || []).filter(model => !model.media);
   let picked = '';
   try { picked = localStorage.getItem(MODEL_KEY) || ''; } catch {}
-  const id = models.some(model => model.id === picked) ? picked : chat?.config?.(chat.active)?.id || models[0]?.id || '';
+  const activeId = chat?.config?.(chat.active)?.id || '';
+  const id = models.some(model => model.id === picked) ? picked
+   : models.some(model => model.id === activeId) ? activeId
+   : models[0]?.id || '';
   return this.settings.configFor(id, 'medium');
  }
 
@@ -349,7 +353,7 @@ class RulesSettings {
 
  modelPill() {
   const config = this.builder();
-  const name = config?.name || t('noModelShort');
+  const name = config?.name || I18n.t('model.pick');
   return `<button type="button" class="rules-model" data-action="model" title="${esc(`${t('modelHint')}: ${name}`)}">${L(name.length > 20 ? `${name.slice(0, 19).trim()}…` : name)}${ARROWS}</button>`;
  }
 
@@ -359,7 +363,7 @@ class RulesSettings {
  }
 
  pickModel(button) {
-  const models = this.settings.models || [], now = this.builder()?.id;
+  const models = (this.settings.models || []).filter(model => !model.media), now = this.builder()?.id;
   this.open(button, models.map(model => ({ value: model.id, label: model.name || model.id })), now, id => {
    try { localStorage.setItem(MODEL_KEY, id); } catch {}
    for (const pill of this.root.querySelectorAll('.rules-model')) pill.outerHTML = this.modelPill();

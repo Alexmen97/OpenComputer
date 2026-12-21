@@ -252,7 +252,7 @@ class PlanIsland {
  // The count in the form the language gives the number of finished steps: «1 passo su 3», «2 passi su 3».
  static countText(done, total) {
   const form = `plan.count.${new Intl.PluralRules(I18n.lang || 'en').select(done)}`;
-  return I18n.t(I18n.has?.(form) ? form : 'plan.count', { done, total });
+  return I18n.t((I18n.own ? I18n.own(form) : I18n.has?.(form)) ? form : 'plan.count', { done, total });
  }
 
  // Every step of the plan, with the proof it was closed with or the reason it was dropped.

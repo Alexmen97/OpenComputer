@@ -120,12 +120,11 @@
   }
 }
 
-/* ---- Chat Mode Chrome Hiding (Browser, Mode Shield, Folder, Mini Chat, Plan/Helpers; Routines & Notes Stay) ------ */
+/* ---- Chat Mode Chrome Hiding (Browser, Mode Shield, Folder, Plan/Helpers; Mini Chat, Routines & Notes Stay) ----- */
 
 html[data-workspace="chat"]:not(.is-quick) .composer-folder,
 html[data-workspace="chat"]:not(.is-quick) .composer-mode,
 html[data-workspace="chat"]:not(.is-quick) .browser-toggle,
-html[data-workspace="chat"]:not(.is-quick) .mini-toggle,
 html[data-workspace="chat"]:not(.is-quick) .plan-island,
 html[data-workspace="chat"]:not(.is-quick) .helper-island {
   display: none !important;
@@ -147,11 +146,6 @@ html[data-workspace="chat"]:not(.is-quick) .browser-tools:not(:has(> :not([hidde
 /* Keep the Split View secondary pane's Routines pill tucked neatly next to the 44px close button. */
 html[data-workspace="chat"]:not(.is-quick) .is-split-secondary > .routines-pill {
   right: calc(var(--toggle-inset) + 4px + 44px + 8px);
-}
-
-/* Ensure the top-left capsule holds only the sidebar button in Chat mode. */
-html[data-workspace="chat"]:not(.is-quick) .main {
-  --top-count: 1;
 }
 
 /* ---- Single-Row Pill Composer (Chat Mode ONLY — Exact Studio Surface, Pill Form) --------------------------------- */
@@ -223,6 +217,15 @@ html[data-workspace="chat"]:not(.is-quick) .composer:not(.is-asking) .composer-a
   grid-column: 4;
   grid-row: 2;
   gap: 2px;
+}
+
+/* Mini chat has no model/effort/economy pair in its composer, so use a crisp 3-column pill track. */
+html[data-workspace="chat"]:not(.is-quick) .mini .composer:not(.is-asking) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+html[data-workspace="chat"]:not(.is-quick) .mini .composer:not(.is-asking) .composer-actions {
+  grid-column: 3;
 }
 
 /* Stand above the shrinking send button when returning from End, matching model & effort. */
@@ -299,4 +302,27 @@ html[data-workspace="chat"]:not(.is-quick) .composer.is-chat-multiline:not(.is-a
   html[data-workspace="chat"]:not(.is-quick) .composer:not(.is-asking) .composer-actions {
     grid-row: 3;
   }
+}
+
+/* ---- Media generation shelf in the Chat composer (D1 / QA-11) ------------------------------------------------------
+   The media controls take the top row of the capsule at full width; the attachments move to row 2 and the field with
+   its buttons to row 3 (row 4 when the text wraps or the window is narrower than 520 px). */
+html[data-workspace="chat"]:not(.is-quick) .composer:not(.is-asking) > .media-bar { grid-column: 1 / -1; grid-row: 1; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) { grid-template-rows: auto auto 1fr; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) > .composer-attachments { grid-row: 2; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) > .composer-field,
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-add,
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-pair,
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-actions { grid-row: 3; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode.is-chat-multiline:not(.is-asking) { grid-template-rows: auto auto 1fr auto; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode.is-chat-multiline:not(.is-asking) > .composer-field { grid-row: 3; }
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode.is-chat-multiline:not(.is-asking) .composer-add,
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode.is-chat-multiline:not(.is-asking) .composer-pair,
+html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode.is-chat-multiline:not(.is-asking) .composer-actions { grid-row: 4; }
+@media (max-width: 520px) {
+  html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) { grid-template-rows: auto auto 1fr auto; }
+  html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) > .composer-field { grid-row: 3; }
+  html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-add,
+  html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-pair,
+  html[data-workspace="chat"]:not(.is-quick) .composer.is-media-mode:not(.is-asking) .composer-actions { grid-row: 4; }
 }
