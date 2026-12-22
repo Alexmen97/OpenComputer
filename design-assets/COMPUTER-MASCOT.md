@@ -12,7 +12,7 @@ The mascot is a friendly desktop monitor with a softly rounded slate bezel, brig
 - `computer-icon.svg`: rounded-square application icon master. Export PNG/ICO and replace `desktop/icon.*` as part of Dev's packaging integration.
 - `computer-icon.png`: 1024×1024 PNG export from the SVG master.
 
-Design does not modify the app's original mascot files, `welcome-ghost.js`, `splash.js`, shared CSS, title-bar glyphs, or packaging files. Dev owns replacement and integration in those locations.
+Design owns the custom element and static masters in this folder; the mascot has been integrated in the app since OpenComputer 1.6.0, and Dev owns the welcome and splash choreography, shared CSS, title-bar and brand glyphs, application and tray icons, and packaging files that host it (map below).
 
 ## Custom element API
 
@@ -40,14 +40,16 @@ Suggested theme variables:
 
 ## Integration map for Dev
 
-Replace visual mascot instances and references while preserving their surrounding behavior:
+Integration is complete since OpenComputer 1.6.0. Where the mascot lives today, verified in the 1.6.6 code:
 
-- `index.html`, script order: register `computer-thinking.js` before `welcome-ghost.js` and `splash.js`; replace the splash markup instance.
-- `welcome-ghost.js` and `splash.js`: create/query the new element name; retain `look()`, `blink()`, flight and handoff choreography.
-- `chat.js`, `quick-chat.js`, `mini-chat.js`, `chat-list.js`, `effort-paint.js`: replace custom-element markup/creation used as a thinking or working indicator.
-- `glyphs.js` plus its consumers in `script.js`, `browser-panel.js`, `settings-appearance.js`, `notepad.js`, and mini-chat headers: replace only the ghost brand glyph; keep non-brand motion effects whose names happen to contain “ghost” (for example composer text ghosts) unchanged.
-- `styles.css`: adapt layout and face/shell tokens; preserve light/dark theme contrast, host sizing, and reduced-motion behavior.
-- `desktop/icon.svg/png/ico` and `package.json` build branding: derive from `computer-icon.svg`; keep app identifiers/paths consistent with the OpenComputer rename.
+- `index.html`: loads `computer-thinking.js` before the welcome screen script and `splash.js`, and mounts `<computer-thinking>` in the splash markup.
+- the welcome screen script and `splash.js`: create and query `<computer-thinking>`, keeping the gaze, blink, flight and handoff choreography from the opening splash to the welcome and the first reply.
+- `chat.js`, `multi-chat.js`, `chat-list.js`, `agent-line.js`, `effort-paint.js`: the animated element marks the agent at work in reply status and wait states, in each multi-model card, on working chat rows, and on the effort slider, with the status line beside it.
+- `helper-island.js` and `approval-card.js`: helper status and launch-card mascots, tinted per helper through the colour custom property.
+- `mini-chat.js`, `quick-chat.js`, `welcome-tour.js`: empty states, chat headers and the tour's mini chat use the mascot.
+- `glyphs.js` and its consumers: `Glyphs.computer` is the flat computer brand glyph used by the title bar (`script.js`), the browser empty state, driving badge, mini tab icon and live card (`browser-panel.js`, `browser-live-card.js`), chat headers, appearance theme previews (`settings-appearance.js`), composer prediction preview (`settings-composer.js`), notifications preview (`settings-notify.js`), calendar agent markers (`calendar.js`, `calendar-hand.js`), mini and split-view toggles, and the welcome tour; the historic `Glyphs` key stays as an alias for existing callers.
+- `styles.css`: layout, sizes and light/dark tokens for the element and the glyph, with reduced-motion behaviour.
+- `desktop/icon.svg`, `desktop/icon.png`, `desktop/icon.ico`, `build/icon.icns`, `desktop/trayTemplate.png`, `desktop/trayTemplate@2x.png` and `package.json` build branding: the application, installer and tray icons come from `computer-icon.svg`; `desktop/chatgpt.js` and `desktop/mcp-oauth.js` embed `desktop/icon.svg` in their local browser pages.
 
 ## Accessibility notes
 

@@ -201,7 +201,7 @@ Scegli tra i modelli disponibili tramite i provider collegati. Puoi anche colleg
 
 ## La chiave resta su questo computer
 
-OpenComputer funziona con ChatGPT, OpenAI, Claude, DeepSeek e OpenRouter: accedi con il tuo account ChatGPT, oppure collega OpenAI, Claude, DeepSeek e OpenRouter con una chiave API. Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo, e la lista dei modelli arriva da ogni provider stesso. Qualsiasi chat si può anche chiudere con una password: è cifratura vera sul tuo computer, non una schermata di blocco.
+OpenComputer funziona con ChatGPT, OpenAI, Claude, DeepSeek e OpenRouter: accedi con il tuo account ChatGPT, oppure collega OpenAI, Claude, DeepSeek e OpenRouter con una chiave API. Gli altri servizi della griglia si collegano con una chiave o un token: OpenCode Go, OpenCode, Hugging Face, fal.ai, Replicate, Google Gemini, ElevenLabs e Suno (con l'eventuale indirizzo del gateway). GitHub Copilot passa dalla CLI ufficiale con `copilot login` oppure da un token GitHub facoltativo, mentre i modelli locali come Ollama e LM Studio e un'API personalizzata compatibile con OpenAI si collegano con il loro indirizzo, e per l'API la chiave è facoltativa. Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo, e la lista dei modelli arriva da ogni provider stesso. Qualsiasi chat si può anche chiudere con una password: è cifratura vera sul tuo computer, non una schermata di blocco.
 
 ## Si apre con il computer
 
