@@ -264,9 +264,9 @@ async function main() {
   const ghostPrompt = ctx.AgentPrompt.build({ env: { shell: 'PowerShell' } });
 
   check('AgentPrompt.chat includes # Asking the user and ask_user by default', chatPromptWithAsk.includes('# Asking the user') && chatPromptWithAsk.includes('ask_user'));
-  check('AgentPrompt.chat({ ask: true }) stays clean of Ghost file/command wording', !chatPromptWithAsk.includes('running a command') && !chatPromptWithAsk.includes('not their files'));
+  check('AgentPrompt.chat({ ask: true }) stays clean of Agent file/command wording', !chatPromptWithAsk.includes('running a command') && !chatPromptWithAsk.includes('not their files'));
   check('AgentPrompt.chat({ ask: false }) omits # Asking the user', !chatPromptNoAsk.includes('# Asking the user'));
-  check('Ghost AgentPrompt.build still contains original # Asking the user untouched', ghostPrompt.includes('# Asking the user') && ghostPrompt.includes('not their files'));
+  check('Agent AgentPrompt.build still contains original # Asking the user untouched', ghostPrompt.includes('# Asking the user') && ghostPrompt.includes('not their files'));
 
   // 2. Single-model Chat mode + ask_user end-to-end
   const env = makeChatEnv();
@@ -283,7 +283,7 @@ async function main() {
     ['web_search', 'fetch_url', 'ask_user', 'notepad', 'routine', 'calendar', 'memory'].every(n => toolNames.includes(n)));
   check('Chat mode omits ask_user when { ask: false } is passed',
     !chat.chatToolsFor(chat.active, settings.configFor('anthropic:claude'), { ask: false }).some(t => t.function.name === 'ask_user'));
-  check('Chat mode never exposes Ghost shell/file/browser tools',
+  check('Chat mode never exposes Agent shell/file/browser tools',
     !toolNames.some(n => n.startsWith('browser_') || n === 'read_file' || n === 'run_powershell' || n === 'git'));
 
   let step = 0;
@@ -347,13 +347,13 @@ async function main() {
 
   check('SideChat over Chat-mode origin inherits kind="chat" and workspaceMode="chat"',
     side.active.record.kind === 'chat' && side.workspaceMode === 'chat' && side.isPlainChat(side.active) === true);
-  check('SideChat over Chat-mode origin is NOT a Ghost agent and has no browser',
+  check('SideChat over Chat-mode origin is NOT a Agent agent and has no browser',
     side.agent(side.active) === false && side.browserOf(side.active) === null);
 
   const sideToolNames = side.activeTools(side.active).map(t => t.function.name);
   check('Chat-mode SideChat includes web_search, fetch_url, ask_user, calendar, memory',
     ['web_search', 'fetch_url', 'ask_user', 'calendar', 'memory'].every(n => sideToolNames.includes(n)));
-  check('Chat-mode SideChat excludes routine and Ghost tools',
+  check('Chat-mode SideChat excludes routine and Agent tools',
     !sideToolNames.includes('routine') && !sideToolNames.includes('read_file') && !sideToolNames.includes('git'));
 
   // Test ask_user inside Chat-mode SideChat
@@ -361,7 +361,7 @@ async function main() {
   h.setStreamHandler(async (_cfg, opts) => {
     sideStep++;
     if (sideStep === 1) {
-      check('Chat-mode SideChat sends Chat system prompt (not Ghost)', opts.messages[0].content.includes('Chat mode') && !opts.messages[0].content.includes('PowerShell'));
+      check('Chat-mode SideChat sends Chat system prompt (not Agent)', opts.messages[0].content.includes('Chat mode') && !opts.messages[0].content.includes('PowerShell'));
       return {
         content: 'Уточню.',
         toolCalls: [{

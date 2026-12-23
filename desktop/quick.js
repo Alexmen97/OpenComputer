@@ -315,7 +315,7 @@ function photoWindow() {
   fullscreenable: false,
   skipTaskbar: true,
   alwaysOnTop: true,
-  webPreferences: { zoomFactor: zoom, preload: path.join(__dirname, 'photo-preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
+  webPreferences: { zoomFactor: zoom, preload: path.join(__dirname, 'photo-preload.js'), additionalArguments: [`--opencomputer-lang=${Lang.lang}`], contextIsolation: true, sandbox: true, backgroundThrottling: false },
  });
  photo.setAlwaysOnTop(true, 'pop-up-menu');
  photo.on('close', event => {

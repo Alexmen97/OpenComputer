@@ -1,5 +1,5 @@
-/* Chat / Ghost workspace switcher & Chat-mode single-row pill composer.
-   Ghost (full agent) mode stays untouched; every Chat-mode chrome and composer rule scopes strictly under
+/* Chat / Agent workspace switcher & Chat-mode single-row pill composer.
+   Agent (full agent) mode stays untouched; every Chat-mode chrome and composer rule scopes strictly under
    html[data-workspace="chat"]:not(.is-quick). */
 
 /* ---- Sidebar Header & Flat Borderless Mode Switcher -------------------------------------------------------------- */

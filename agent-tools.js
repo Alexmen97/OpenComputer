@@ -49,25 +49,35 @@ const SCHEMAS = [
   description: PURPOSE('command'),
   timeout: { type: 'integer', description: 'Seconds before the command is stopped, 120 by default, 900 at most' },
  }, ['command', 'description']),
- fn('read_file', 'Read a text file or the text of a PDF, or look at an image: PNG, JPEG, WebP, GIF, BMP, ICO and AVIF files come back as a picture you can see. Text comes as up to 2000 lines; for longer files pass offset (first line, starting at 1) and limit.', {
-  path: { type: 'string', description: 'File path, relative to the project folder or absolute' },
-  offset: { type: 'integer', description: 'First line to read, starting at 1' },
-  limit: { type: 'integer', description: 'How many lines to read' },
+ fn('read_file', 'Read text, PDF, Office (.docx/.xlsx/.pptx/.od*) or image (PNG/JPEG/WebP/GIF/BMP/ICO/AVIF). Up to 2000 lines; offset starts at 1.', {
+  path: { type: 'string', description: 'File path' },
+  offset: { type: 'integer', description: 'First line (from 1)' },
+  limit: { type: 'integer', description: 'Line count' },
  }, ['path']),
- fn('pdf_pages', 'Look at pages of a PDF as pictures. The text of a PDF does not carry its photos, charts, drawings, formulas, the layout of its tables, scanned pages or handwriting: they are only there to be seen. One call shows up to 6 pages.', {
-  path: { type: 'string', description: 'PDF file, relative to the project folder or absolute' },
-  pages: { type: 'string', description: 'Which pages, counted from 1: "3", "1-4" or "2, 5, 9"' },
+ fn('pdf_pages', 'View PDF pages as images (for photos, charts, formulas, tables, scans). Up to 6 pages per call.', {
+  path: { type: 'string', description: 'PDF path' },
+  pages: { type: 'string', description: 'Pages from 1: "3", "1-4", "2, 5, 9"' },
  }, ['path', 'pages']),
- fn('write_file', 'Create a file or replace all of its content. Missing folders are created. To change part of an existing file use edit_file.', {
-  path: { type: 'string', description: 'File path, relative to the project folder or absolute' },
-  content: { type: 'string', description: 'The complete new content of the file' },
+ fn('write_file', 'Create or overwrite a file (creates missing folders). Use edit_file for partial changes.', {
+  path: { type: 'string', description: 'File path' },
+  content: { type: 'string', description: 'New file content' },
   description: PURPOSE('file'),
  }, ['path', 'content']),
- fn('edit_file', 'Replace an exact piece of text in an existing file. old_string must match the file exactly, including spaces and indentation, and be unique in it unless replace_all is true. Read the file before editing it.', {
-  path: { type: 'string', description: 'File path, relative to the project folder or absolute' },
-  old_string: { type: 'string', description: 'The exact text to replace' },
-  new_string: { type: 'string', description: 'The text to put instead' },
-  replace_all: { type: 'boolean', description: 'Replace every occurrence instead of exactly one' },
+ fn('write_office', 'Create native .docx, .xlsx or .pptx (clean metadata, A4/Letter, 16:9, no pip).', {
+  path: { type: 'string', description: '.docx/.xlsx/.pptx path' },
+  title: { type: 'string', description: 'Title' },
+  markdown: { type: 'string', description: '.docx Markdown' },
+  sheets: { type: 'array', description: '.xlsx [{name,headers,rows}]', items: { type: 'object' } },
+  slides: { type: 'array', description: '.pptx [{title,subtitle,bullets,text,table,notes}]', items: { type: 'object' } },
+  page_size: { type: 'string', enum: ['a4', 'letter'] },
+  theme: { type: 'string', enum: ['light', 'dark'] },
+  description: { type: 'string', description: 'Plain summary' },
+ }, ['path']),
+ fn('edit_file', 'Replace exact text in an existing file. old_string must match exactly and be unique unless replace_all is true.', {
+  path: { type: 'string', description: 'File path' },
+  old_string: { type: 'string', description: 'Exact text to replace' },
+  new_string: { type: 'string', description: 'Replacement text' },
+  replace_all: { type: 'boolean', description: 'Replace all matches' },
   description: PURPOSE('change'),
  }, ['path', 'old_string', 'new_string']),
  fn('video_frames', 'Look inside a video: takes still frames from it and shows them to you as pictures, with the duration, the resolution and whether there is sound. Frames are spread evenly over the whole video or over start to end, or taken at exact times. The built-in decoder reads mp4, mov, webm and mkv with H.264, VP8, VP9 or AV1. Start with a few frames over the whole video, then look closer at the moments that matter. To split a video into image files, pass save_to.', {
@@ -98,7 +108,7 @@ const SCHEMAS = [
   kind: { type: 'string', enum: ['pictures', 'videos'], description: 'pictures by default' },
   count: { type: 'integer', description: 'How many to return, 6 by default, 12 at most' },
  }, ['query']),
- fn('show_pictures', 'Show the user pictures in the chat right away and go on working: what you see in the built-in browser (the whole screen, a part of it, or the picture of an element), a picture on the internet by its address, or an image file on this computer. The user may watch the browser panel but cannot look closer there without taking it from you, and does not see it at all while it is closed; these pictures stay in the chat and open large. They go into your answer where you are in it, under the words you have written so far.', {
+ fn('show_pictures', 'Show the user pictures in the chat right away and go on working: what you see in the built-in browser (the whole screen, a part of it, or the picture of an element), a picture on the internet by its address, or an image file on this computer. The user may watch the browser panel but cannot look closer there without taking it from you, and does not see it at all while it is closed; these pictures stay in the chat and open large. They go under the words written so far; the result says how to put them into the final answer.', {
   pictures: {
    type: 'array', minItems: 1, maxItems: 8, description: 'The pictures, shown together in this order. Each comes from one place: ref, or a part of the screen (x, y, width, height), or photos, or url, or path; with none of them, the whole screen of the browser.',
    items: {
@@ -850,6 +860,8 @@ const pictureList = args => (Array.isArray(args?.pictures) ? args.pictures : [])
 function needsApproval(name, args, { mode, cwd, attached = [], apart = null, panel = null }) {
  if (mode === 'full') return false;
  const ask = mode !== 'auto';
+ // F1: app files always ask, even inside the project folder or from a chat folder.
+ if (!ask && protectedAppAccess(name, args, cwd)) return true;
  if (name.startsWith('browser_')) return browserApproval(name, args, ask, apart, cwd, panel);
  const videos = Array.isArray(attached) ? attached : attached.videos || [], pdfs = Array.isArray(attached) ? [] : attached.pdfs || [];
  switch (name) {
@@ -857,6 +869,7 @@ function needsApproval(name, args, { mode, cwd, attached = [], apart = null, pan
   case 'pdf_pages': return ask && !inside(cwd, args.path || '.') && !attachedFile(pdfs, cwd, args.path);
   case 'list_files': return ask && !inside(cwd, args.path || '.');
   case 'write_file':
+  case 'write_office':
   case 'edit_file': return ask || !inside(cwd, args.path);
   case 'video_frames': return (ask && !inside(cwd, args.path) && !attachedFile(videos, cwd, args.path)) || (!!args.save_to && (ask || !inside(cwd, args.save_to)));
   case SHELL.tool: return ask || riskyShell(args.command, cwd);
@@ -913,7 +926,7 @@ function approvalRule(name, args, { cwd = '', apart = null, panel = null } = {})
  if (ALWAYS_READ.has(name)) return rule();
  if (name === SHELL.tool) return typeof args.command === 'string' && args.command.trim() ? exact(args.command) : null;
  if (name === 'git') return Array.isArray(args.args) || typeof args.args === 'string' ? exact(args.args) : null;
- if (name === 'write_file' || name === 'edit_file' || (name === 'browser_screenshot' && args.save_to !== undefined)) {
+ if (name === 'write_file' || name === 'write_office' || name === 'edit_file' || (name === 'browser_screenshot' && args.save_to !== undefined)) {
   const full = pathScope(name === 'browser_screenshot' ? args.save_to : args.path), project = full !== null && (full === folder || full.startsWith(`${folder}${PATHS.sep}`));
   return full !== null ? rule(JSON.stringify([folder, project ? 'project' : full]), project ? 'files' : 'file') : null;
  }
@@ -963,6 +976,14 @@ function describe(name, args, cwd, apart = null, panel = null) {
    code: `git ${gitArgs(args.args).map(arg => /\s/.test(arg) ? `"${arg}"` : arg).join(' ')}`, reveal: 'command',
   };
   case 'write_file': return { kind: 'file', title: purpose || I18n.t('approve.write'), effect: 'change', places: [file], added: String(args.content || ''), reveal: 'content' };
+  case 'write_office': {
+   const preview = typeof args.markdown === 'string' && args.markdown.trim()
+    ? args.markdown
+    : typeof args.content === 'string' && args.content.trim()
+     ? args.content
+     : JSON.stringify({ title: args.title, sheets: args.sheets?.length, slides: args.slides?.length, blocks: args.blocks?.length }, null, 2);
+   return { kind: 'file', title: purpose || I18n.t('approve.write'), effect: 'change', places: [file], added: preview, reveal: 'content' };
+  }
   case 'edit_file': return { kind: 'file', title: purpose || I18n.t('approve.edit'), effect: 'change', places: [file], removed: String(args.old_string || ''), added: String(args.new_string || ''), reveal: 'changes' };
   case 'read_file': return { kind: 'file', title: I18n.t('approve.read'), effect: 'read', places: [file] };
   case 'pdf_pages': return { kind: 'file', title: I18n.t('approve.pdf'), effect: 'read', places: [file] };
@@ -1226,10 +1247,24 @@ function format(name, args, result) {
    const partial = result.start > 1 || result.end < result.total;
    // A PDF comes as its text alone, so it is said how many pages there are to look at.
    const pdf = result.pdf ? `[The text of a PDF of ${result.pdf} ${result.pdf === 1 ? 'page' : 'pages'}. Its pictures, charts, formulas and the look of its pages are seen with pdf_pages.]\n` : '';
+   const office = result.office ? `[Native Office ${String(result.office).toUpperCase()} document${result.sheets ? `, ${result.sheets} ${result.sheets === 1 ? 'sheet' : 'sheets'}` : ''}${result.slides ? `, ${result.slides} ${result.slides === 1 ? 'slide' : 'slides'}` : ''}]\n` : '';
    const head = partial ? `[Lines ${result.start}–${result.end} of ${result.total}]\n` : '';
-   return `${pdf}${head}${result.text || '(empty file)'}${result.cut ? '\n[Cut here, the lines are too long. Read a smaller range.]' : ''}`;
+   return `${pdf}${office}${head}${result.text || '(empty file)'}${result.cut ? '\n[Cut here, the lines are too long. Read a smaller range.]' : ''}`;
   }
   case 'write_file': return `${result.created ? 'Created' : 'Rewrote'} ${result.path} (${result.lines} lines)`;
+  case 'write_office': {
+   const details = [
+    result.format ? result.format.toUpperCase() : '',
+    result.paper ? result.paper.toUpperCase() : '',
+    result.aspect || '',
+    result.language || '',
+    result.sheets ? `${result.sheets} ${result.sheets === 1 ? 'sheet' : 'sheets'}` : '',
+    result.slides ? `${result.slides} ${result.slides === 1 ? 'slide' : 'slides'}` : '',
+    result.blocks ? `${result.blocks} blocks` : '',
+    result.bytes ? `${result.bytes} bytes` : '',
+   ].filter(Boolean).join(', ');
+   return `${result.created ? 'Created' : 'Rewrote'} ${result.path}${details ? ` (${details})` : ''}`;
+  }
   case 'edit_file': return `Edited ${result.path}, ${result.replaced} ${result.replaced === 1 ? 'place' : 'places'} changed`;
   case 'list_files': return `${result.path}\n${result.text || '(empty folder)'}${result.more ? '\n[More entries not shown. List a subfolder.]' : ''}`;
   case 'video_frames': return frames(result);
@@ -1285,6 +1320,110 @@ async function browser(name, args, id, cwd, apart, panel = null) {
  return tabs ? `${tabs}\n${result.text}` : result.text;
 }
 
+// ---- App files protection (F1/F2, piano 1.6.7 §6) ------------------------------------------------
+// One rule for Auto mode's needsApproval and for auto-judge.js's isHardRedLine. A write target is resolved
+// against the working folder and the real home (AgentTools.environment), normalized and compared without case.
+// A shell command is cleaned of what breaks a name (quotes, escape backslashes) and checked for the app's folder
+// outside Chats, or for climbing out of a chat without a project; web addresses and a project named OpenComputer
+// are not alarms.
+const MAX_ARGS_CHARS = 2400;
+const SHELL_TOOL_NAMES = new Set(['run_powershell', 'run_zsh', 'run_bash']);
+let envNow = null;
+const slashPath = p => String(p || '').replace(/\\/g, '/').replace(/\/+/g, '/');
+const lowerPath = p => { const v = slashPath(p); return (v.length > 1 ? v.replace(/\/+$/, '') : v).toLowerCase(); };
+function expandHome(raw) {
+ let s = String(raw ?? '').trim() || '.';
+ const home = slashPath(envNow?.home || '');
+ if (!home) return s;
+ if (/^~([\\/]|$)/.test(s)) return home + s.slice(1);
+ return s
+  .replace(/^\$\{HOME\}(?=[\\/]|$)/i, home).replace(/^\$HOME(?=[\\/]|$)/i, home)
+  .replace(/^\$env:USERPROFILE(?=[\\/]|$)/i, home).replace(/^%USERPROFILE%(?=[\\/]|$)/i, home)
+  .replace(/^(\$env:APPDATA|%APPDATA%)(?=[\\/]|$)/i, home + '/AppData/Roaming')
+  .replace(/^(\$env:LOCALAPPDATA|%LOCALAPPDATA%)(?=[\\/]|$)/i, home + '/AppData/Local');
+}
+function absoluteForCheck(cwd, raw) {
+ let s = slashPath(expandHome(raw));
+ if (!(s.startsWith('/') || /^[a-zA-Z]:\//.test(s) || s.startsWith('//'))) {
+  const base = slashPath(expandHome(cwd || '.')).replace(/\/+$/, '');
+  s = `${base}/${s}`;
+ }
+ let prefix = '';
+ if (/^[a-zA-Z]:\//.test(s)) { prefix = s.slice(0, 3); s = s.slice(3); }
+ else if (s.startsWith('//')) { prefix = '//'; s = s.slice(2); }
+ else if (s.startsWith('/')) { prefix = '/'; s = s.slice(1); }
+ const parts = [];
+ for (const part of s.split('/')) {
+  if (!part || part === '.') continue;
+  if (part === '..') { if (parts.length) parts.pop(); continue; }
+  parts.push(part);
+ }
+ return prefix + parts.join('/');
+}
+function protectedResolved(abs) {
+ const p = lowerPath(abs);
+ const home = lowerPath(envNow?.home || '');
+ if (home) {
+  const appRoot = `${home}/opencomputer`, chatsRoot = `${appRoot}/chats`;
+  if (p === appRoot || p.startsWith(`${appRoot}/`)) {
+   if (!(p === chatsRoot || p.startsWith(`${chatsRoot}/`))) return true;
+  }
+ }
+ if (/(?:^|\/)appdata\/roaming\/opencomputer(?:\/|$)/i.test(p)) return true;
+ if (/(?:^|\/)library\/application support\/opencomputer(?:\/|$)/i.test(p)) return true;
+ if (/(?:^|\/)opencomputer\/(?:store|mcp\.json|plugins(?:\.json)?|rules\.json|trusted\.json)(?:\/|$)/i.test(p)) return true;
+ return false;
+}
+function protectedWrite(raw, cwd) {
+ if (typeof raw !== 'string' || !raw.trim()) return false;
+ return protectedResolved(absoluteForCheck(cwd, raw));
+}
+function shellTouchesProtected(command, cwd) {
+ const text = String(command || '');
+ if (!text.trim()) return false;
+ const cwdAbs = absoluteForCheck(cwd || '.', '.');
+ if (protectedResolved(cwdAbs)) return true;
+ const cwdNorm = lowerPath(cwdAbs);
+ const home = lowerPath(envNow?.home || '');
+ const appRoot = home ? `${home}/opencomputer` : '', chatsRoot = appRoot ? `${appRoot}/chats` : '';
+ const inChats = (!!chatsRoot && (cwdNorm === chatsRoot || cwdNorm.startsWith(`${chatsRoot}/`)))
+  || /(?:^|\/)opencomputer\/chats(?:\/|$)/i.test(cwdNorm);
+ const cleaned = text.replace(/["'`]/g, '').replace(/\b(?:https?|ftp|file):\/\/[^\s"'`<>|;)]+/gi, ' ');
+ // Backslashes as separators, and also as escapes removed (Open\Computer -> OpenComputer), both on / paths.
+ const views = [cleaned.replace(/\\/g, '/').replace(/\/+/g, '/'), cleaned.replace(/\\(.)/g, '$1').replace(/\\/g, '/').replace(/\/+/g, '/')];
+ if (inChats && views.some(v => /(^|[^a-z0-9_.])\.\.(?![a-z0-9_.])/i.test(v))) return true;
+ const safeCwd = cwdNorm && cwdNorm !== '/' && !protectedResolved(cwdAbs);
+ for (let v of views) {
+  if (safeCwd) v = v.replace(new RegExp(cwdNorm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
+  const re = /opencomputer(?![a-z0-9_.-])/gi;
+  let m;
+  while ((m = re.exec(v))) {
+   if (/[a-z0-9]/i.test(v[m.index - 1] || '')) continue;
+   const after = v.slice(m.index + m[0].length);
+   if (/^\/chats(?:\/|\s|$|[;|&)'"])/i.test(after)) continue;
+   return true;
+  }
+ }
+ return false;
+}
+// True when the step touches the app's own files / settings and must always ask the user in Auto mode.
+function protectedAppAccess(name, args = {}, cwd = '') {
+ const a = args && typeof args === 'object' ? args : {};
+ if (SHELL_TOOL_NAMES.has(name)) {
+  if (String(a.command || '').length > MAX_ARGS_CHARS) return true;
+  return shellTouchesProtected(a.command, cwd);
+ }
+ if (name === 'write_file' || name === 'write_office' || name === 'edit_file' || name === 'browser_screenshot' || name === 'video_frames') {
+  const raw = name === 'browser_screenshot' || name === 'video_frames' ? a.save_to : a.path;
+  return protectedWrite(raw, cwd);
+ }
+ return false;
+}
+// The absolute place a file path points to, for the Auto judge's prompt (F2).
+function resolvedTarget(cwd, raw) {
+ return typeof raw === 'string' && raw.trim() ? absoluteForCheck(cwd, raw) : '';
+}
+
 let env = null;
 
 window.AgentTools = {
@@ -1302,6 +1441,8 @@ window.AgentTools = {
  approvalRule,
  describe,
  browserTarget,
+ protectedAppAccess,
+ resolvedTarget,
  invalidateBrowser(apart = null, panel = null) {
   const key = keyOf(apart, panel || window.browserPanel);
   seen.delete(key);
@@ -1309,7 +1450,7 @@ window.AgentTools = {
  },
  inside,
  environment() {
-  env ||= bridge ? bridge.environment().catch(() => null) : Promise.resolve(null);
+  if (!env) env = (bridge ? bridge.environment().catch(() => null) : Promise.resolve(null)).then(value => { if (value) envNow = value; return value; });
   return env;
  },
  // The project's own instructions for agents, AGENTS.md in its folder, as the file stands now; null when there is none.
@@ -1337,8 +1478,13 @@ window.AgentTools = {
   if (name.startsWith('browser_')) return browser(name, args, id, cwd, apart, panel);
   if (name === 'web_search') return search(args.query, id, cwd);
   if (name === 'find_media') return media(args, id, cwd);
-  const result = await bridge.run(id, name, args, cwd);
+  const payload = name === 'write_office' ? { ...(args || {}), lang: args?.lang || window.I18n?.lang || 'en' } : args;
+  const result = await bridge.run(id, name, payload, cwd);
   return name === 'fetch_url' ? page(result, args.start) : format(name, args, result);
+ },
+ // The agent does not wait for this command any more: its time to wait no longer ends it (desktop/tools.js).
+ background(id) {
+  bridge?.background?.(id);
  },
  cancel(id) {
   bridge?.cancel(id);

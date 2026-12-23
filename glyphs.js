@@ -28,21 +28,25 @@ function inkShift(style, text) {
  ctx.textBaseline = 'middle';
  ctx.fillText(text, pad, canvas.height / 2);
  const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
- // The middle the eye sees is that of the ink's weight, not of its box: a 1 has a thin flag to the left of a heavy stem,
- // and set by its box its stem stood a pixel and a half right of the disc's middle (seen at 150%).
- let mass = 0, moment = 0;
+ // The middle the eye sees lies between that of the ink's weight and that of its edges: a 1 has a thin flag to the left
+ // of a heavy stem, and set by its edges its stem stood a pixel and a half right of the disc's middle (seen at 150%); set
+ // by weight alone, a 4 or a 5 stood visibly nearer to one side.
+ let mass = 0, moment = 0, first = -1, last = 0;
  for (let x = 0; x < width; x++) {
   let column = 0;
   for (let y = 0; y < height; y++) column += data[(y * width + x) * 4 + 3];
+  if (column > 255) { if (first < 0) first = x; last = x + 1; }
   mass += column;
   moment += column * (x + 0.5);
  }
  if (!mass) return 0;
- return (pad + advance / 2 - moment / mass) / INK_SCALE;
+ return (pad + advance / 2 - (moment / mass + (first + last) / 2) / 2) / INK_SCALE;
 }
 
 function centerFigures(el, text = el.textContent) {
  if (!text) { el.style.textIndent = ''; return; }
+ // Before the app's font has come the figures are another's: they are measured again once it is there.
+ if (document.fonts?.status === 'loading') document.fonts.ready.then(() => { inkShifts.clear(); if (el.isConnected) centerFigures(el); });
  const style = getComputedStyle(el), key = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}|${text}`;
  if (!inkShifts.has(key)) inkShifts.set(key, inkShift(style, text));
  const shift = inkShifts.get(key);
@@ -101,5 +105,7 @@ window.Glyphs = {
  bolt: svg('<path d="M64 36 44 64h15l-3 20 20-28H61z"/>'),
  ghost: COMPUTER,
  computer: COMPUTER,
+ // The simple circular retry arrow of notice-line.js's AGAIN mark, on its 24 grid, for the chat menu's reset helper choice.
+ retry: '<svg class="glyph glyph-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4"/><path d="M19.8 3.6v4h-4"/></svg>',
 };
 })();

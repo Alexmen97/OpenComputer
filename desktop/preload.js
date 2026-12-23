@@ -57,6 +57,8 @@ const api = {
  fileBytes: target => ipcRenderer.invoke('file:bytes', target),
  // A drawing of the chat saved as a picture where the user says: true once it is written.
  saveImage: (name, bytes) => ipcRenderer.invoke('image:save', name, bytes),
+ // The app's font as base64, to be put into a picture of a diagram (diagram.js).
+ font: () => ipcRenderer.invoke('app:font'),
  // Whether an agent is at work in this window: while one is, the window is not slowed down when it is out of sight.
  working: working => ipcRenderer.send('app:working', !!working),
  // A finished reply that came while the user was not looking (notify.js), and what has been seen since; the choice of
@@ -149,6 +151,7 @@ const api = {
   discard: token => ipcRenderer.invoke('plugins:discard', token),
   install: (source, opts) => ipcRenderer.invoke('plugins:install', source, opts),
   toggle: (id, enabled) => ipcRenderer.invoke('plugins:toggle', id, enabled),
+  setHooks: (id, digest, allowed) => ipcRenderer.invoke('plugins:set-hooks', id, digest, allowed),
   remove: id => ipcRenderer.invoke('plugins:remove', id),
   pickLocal: kind => ipcRenderer.invoke('plugins:pick-local', kind),
   openFolder: id => ipcRenderer.invoke('plugins:open-folder', id),
@@ -225,6 +228,7 @@ const api = {
  tools: {
   run: (id, name, args, cwd) => ipcRenderer.invoke('tool:run', id, name, args, cwd),
   cancel: id => ipcRenderer.invoke('tool:cancel', id),
+  background: id => ipcRenderer.invoke('tool:background', id),
   environment: () => ipcRenderer.invoke('tool:environment'),
   guide: folder => ipcRenderer.invoke('tool:guide', folder),
   mark: folder => ipcRenderer.invoke('tool:mark', folder),

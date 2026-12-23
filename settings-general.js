@@ -129,6 +129,27 @@ class AwakeSettings {
  }
 }
 
+class AutoJudgeSettings {
+ constructor(root) {
+  this.root = root;
+  this.toggle = root.querySelector('.auto-judge-switch');
+  this.toggle.addEventListener('click', () => {
+   const next = !window.AutoJudge?.enabled?.();
+   window.AutoJudge?.setEnabled?.(next);
+   this.paint();
+  });
+  window.addEventListener('storage', event => {
+   if (event.key === window.AutoJudge?.STORAGE_KEY) this.paint();
+  });
+  this.paint();
+ }
+
+ paint() {
+  const on = !!window.AutoJudge?.enabled?.();
+  this.toggle.setAttribute('aria-checked', String(on));
+ }
+}
+
 class GeneralSettings {
  constructor({ root, context }) {
   this.root = root;
@@ -175,6 +196,13 @@ class GeneralSettings {
     <div class="quick-row awake-lid"><span class="quick-row-label" id="settings-awake-lid">${t('settings.awake.lid')}</span><button type="button" class="memory-switch awake-lid-switch" role="switch" aria-labelledby="settings-awake-lid"><span class="memory-switch-knob"></span></button></div>
     <p class="settings-hint awake-lid-hint"></p>
    </section>
+   <section class="general-block general-auto-judge">
+    <div class="general-head quick-head">
+     <span class="settings-label" id="settings-auto-judge-label">${t('settings.autoJudge')}</span>
+     <button type="button" class="memory-switch auto-judge-switch" role="switch" aria-labelledby="settings-auto-judge-label"><span class="memory-switch-knob"></span></button>
+    </div>
+    <p class="settings-hint">${t('settings.autoJudge.hint')}</p>
+   </section>
    <section class="general-block general-access" hidden>
     <div class="general-head">
      <span class="settings-label">${t('settings.access')}</span>
@@ -190,6 +218,7 @@ class GeneralSettings {
   new LanguageSettings(root.querySelector('.general-language'));
   this.quick = new QuickSettings(root.querySelector('.general-quick'));
   this.awake = new AwakeSettings(root.querySelector('.general-awake'));
+  this.autoJudge = new AutoJudgeSettings(root.querySelector('.general-auto-judge'));
   // A Mac asks the user itself before the app first opens some folders. The block is there only on a Mac.
   this.access = root.querySelector('.general-access');
   root.querySelector('.general-access-open').addEventListener('click', () => window.opencomputer?.access?.open());

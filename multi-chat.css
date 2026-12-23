@@ -1,6 +1,6 @@
 /* Multi-Model Responses in Chat Mode (2–4 parallel models, per-model effort & context meters,
    choose-and-discard consensus, adaptive wide grid + spring-animated Tab Deck for narrow/500px windows).
-   Strictly scoped so Ghost mode and Quick Chat remain completely untouched. */
+   Strictly scoped so Agent mode and Quick Chat remain completely untouched. */
 
 /* Enable container-width math on the Chat thread so multi-model cards can break out cleanly past 680px
    without ever causing horizontal scrollbars or touching the edge scrollbar. */

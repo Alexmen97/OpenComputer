@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, nativeTheme, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const Tools = require('./tools');
@@ -25,6 +25,7 @@ const Rules = require('./rules');
 const MCP = require('./mcp');
 const Plugins = require('./plugins');
 const Focus = require('./focus');
+const Identity = require('./identity');
 
 const APP_ID = 'com.opencomputer.app';
 const ROOT = path.join(__dirname, '..');
@@ -285,6 +286,8 @@ ipcMain.handle('file:bytes', async (event, target) => {
   return { error: 'missing' };
  }
 });
+// The app's own font, for a drawing saved as a picture: it can see no font of the page (diagram.js).
+ipcMain.handle('app:font', async event => fromApp(event) ? (await fs.promises.readFile(path.join(ROOT, 'fonts', 'Allo.woff2'))).toString('base64') : '');
 // A drawing of the chat as a PNG, saved where the user picks, Downloads offered first.
 ipcMain.handle('image:save', async (event, name, bytes) => {
  if (!fromApp(event) || !(bytes instanceof Uint8Array) || !bytes.length) return false;
@@ -359,6 +362,7 @@ ipcMain.handle('tool:run', (event, id, name, args, cwd) => fromApp(event) ? Tool
 ipcMain.on('browser:shown', (event, value) => { if (fromApp(event)) Browser.setShown(value); });
 ipcMain.handle('browser:frame', (event, id, options) => fromApp(event) ? Browser.frame(id, event.sender, options) : null);
 ipcMain.handle('tool:cancel', (event, id) => { if (fromApp(event)) Tools.cancel(id); });
+ipcMain.handle('tool:background', (event, id) => { if (fromApp(event)) Tools.background(id); });
 ipcMain.handle('tool:environment', event => fromApp(event) ? Tools.environment() : null);
 ipcMain.handle('tool:guide', (event, folder) => fromApp(event) ? Tools.guide(folder) : null);
 // Agents sharing a folder (Desk in chat.js): which files a command changed, and the ports this computer listens on.
@@ -532,6 +536,8 @@ if (process.argv.includes('--create-shortcut')) {
    fromApp, glass: GLASS, look, external, showMain, zoom: display => Size.zoom(display), icon: ICON, trayIcon: path.join(__dirname, process.platform === 'win32' ? 'icon.ico' : process.platform === 'darwin' ? 'trayTemplate.png' : 'icon.png'), stay: () => Routines.alive || Calendar.alive,
    preload: path.join(__dirname, 'preload.js'), page: path.join(ROOT, 'index.html'), languages,
   });
+  // The app's name in the requests its page makes.
+  Identity.setup(session.defaultSession);
   // A new version of the app (desktop/update.js), put in only while no agent works, here or in the quick chat.
   Update.setup({ fromApp, window: () => win, busy: () => working || Quick.working });
  });

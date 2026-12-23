@@ -2,7 +2,7 @@
 'use strict';
 
 // Files open in the app, as photos do (photo-viewer.js), from the composer and from a sent message, in Chat and in
-// Ghost alike. The card grows into a window over the chat gone dim, in the photo window's frame: the file's name above,
+// Agent alike. The card grows into a window over the chat gone dim, in the photo window's frame: the file's name above,
 // below the way through the message's files, Open in app and Close. Inside, the file as it is: a PDF in the browser's
 // own viewer, text and code with their colours, Markdown drawn, a table as a table, the words and tables of an office
 // document, a video or a song with its player. What can't be shown here says so and opens in its own app.

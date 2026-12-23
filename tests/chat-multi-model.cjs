@@ -304,9 +304,9 @@ async function main() {
  // Stub useMemory to write directly into memorySaved without needing full Memory DOM store.
  chat.useMemory = (_conv, _turn, args) => { memorySaved.push(args.text); return `Saved: ${args.text}`; };
 
- // 1. Ghost mode & single-model isolation
+ // 1. Agent mode & single-model isolation
  chat.workspaceMode = 'ghost';
- check('Ghost mode has empty slotsOf and refuses addModel', chat.slotsOf().length === 0 && !chat.addModel('openai:gpt'));
+ check('Agent mode has empty slotsOf and refuses addModel', chat.slotsOf().length === 0 && !chat.addModel('openai:gpt'));
  chat.workspaceMode = 'chat';
  chat.newChat();
  check('Fresh Chat draft starts single-model', !chat.isMulti() && chat.slotsOf().length === 0);

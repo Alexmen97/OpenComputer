@@ -1,0 +1,218 @@
+/* OpenComputer 1.6.7 · specifica di Design (qa/upgrade-1.6.7/design/spec.md, sezioni 1–4).
+   Caricato per ultimo: raccoglie in un solo posto le scelte della fase 2a, così la prossima integrazione non va in
+   conflitto con styles.css. Ciò che la specifica non elenca resta come a monte. */
+
+/* ---- 1. Famiglie e riserve ----------------------------------------------------------------
+   Allo per l'interfaccia; per le altre sei lingue la pila di sistema con i simboli e le emoji; per il cinese la
+   famiglia di riserva CJK (le risposte mantengono la pila serif di styles.css). */
+:root {
+  --font-stock: system-ui, -apple-system, "Segoe UI", Roboto, "Segoe UI Symbol", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-optical-sizing: auto;
+}
+
+:root:lang(zh) {
+  --font: "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-display: var(--font);
+}
+
+/* Testo della bolla dell'utente 15/400 (il campo del compositore resta 16/400, riga 24). */
+.message-bubble {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.composer-field,
+.composer-input,
+.composer-mirror {
+  font-weight: 400;
+}
+
+/* ---- 2. Mascotte, simboli, aiutanti ----------------------------------------------------- */
+/* Microschermo della riga della chat a 18 px; il componente toglie da sé l'antenna sotto soglia. */
+.chat-mark computer-thinking {
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+}
+
+/* Menu della chat: Passa ad Agente (computer) e Reimposta scelta degli aiutanti (freccia circolare), 18×18. */
+.row-menu-line .glyph-computer,
+.row-menu-line .glyph-retry {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+.row-menu-line .glyph-computer .glyph-computer-screen {
+  fill: var(--menu-bg);
+}
+
+.row-menu-line .glyph-computer .glyph-computer-eye {
+  fill: currentColor;
+}
+
+/* Aiutanti: posa da fermo stabile a opacità 1, contatore a due cifre nello stesso anello, testi del pannello a 0,62. */
+.helper-island computer-thinking.is-resting,
+.helper-island .helper-row computer-thinking.is-resting {
+  opacity: 1;
+}
+
+.helper-number {
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.helper-number.is-wide {
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
+}
+
+.helper-row:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.helper-head:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.helper-model,
+.helper-time,
+.helper-sub,
+.helper-what,
+.helper-lane:not(.is-working):not(.is-asking) .helper-deed {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* ============================================================================================
+   3. VALORI DI CONTRASTO 1.6.7 · unico blocco (specifica Design §3)
+   Tutti i colori e le opacità misurati dalla specifica stanno qui; gli altri fogli non li ripetono.
+   ============================================================================================ */
+
+/* Testo terziario sulle trame: Grafite + Puntini e Sabbia + Puntini. */
+:root[data-texture]:not([data-theme="light"]) { --fg-tertiary-opacity: 0.66; }
+:root[data-theme="light"][data-texture] { --fg-tertiary-opacity: 0.69; }
+
+/* Bordo del compositore su fondo tinto o trama: opaco, senza LIFT.border (look.js non lo calcola più). */
+:root[data-ground],
+:root[data-texture] { --composer-border: #8F919F; }
+:root[data-theme="light"][data-ground],
+:root[data-theme="light"][data-texture] { --composer-border: #6B685D; }
+
+/* Segnaposto del compositore, Grafite (scuro). */
+:root:not([data-theme="light"]) { --composer-fg-rgb: 156, 154, 147; }
+
+/* Testo in ambra direttamente sul fondo, tema chiaro; l'avviso principale usa --fg-primary. */
+:root[data-theme="light"] { --warn-rgb: 133, 65, 0; }
+
+/* Testo della bolla colorata: didascalie, segni di elenco, titoletti deboli e testo barrato a 0,76. */
+.user-md .umd-code-lang,
+.user-md li::marker,
+.message-fold { color: rgba(var(--bubble-fg-rgb), 0.76); }
+.user-md del { opacity: 0.76; }
+
+/* Barra animata: bianco 0,96 / 0,86 / 0,80; riga scelta 0,12 con secondario 0,94 e terziario ≥0,92; hover 0,08. */
+html[data-scene] .sidebar,
+html[data-scene] .titlebar {
+  --fg-primary-opacity: 0.96;
+  --fg-secondary-opacity: 0.86;
+  --fg-tertiary-opacity: 0.80;
+  --fg-quaternary-opacity: 0.20;
+}
+
+/* In the light theme the opaque sidebar ground applies only with no animated scene behind it. */
+html[data-scene] .sidebar { background: transparent; --cal-red: #FFBEB5; --danger-rgb: 255, 190, 181; }
+
+html[data-scene] .sidebar .chat-row:not(.is-active):hover,
+html[data-scene] .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.08); }
+html[data-scene] .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.86); }
+
+html[data-scene] .chats-list .chat-row.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  --fg-secondary-opacity: 0.94;
+  --fg-tertiary-opacity: 0.92;
+  --fg-secondary: rgba(var(--fg-rgb), 0.94);
+  --fg-tertiary: rgba(var(--fg-rgb), 0.92);
+}
+
+/* Indicatore bianco di 2 px all'inizio della riga scelta, centrato e dentro il raggio. */
+html[data-scene] .chats-list .chat-row.is-active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 2px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 1px;
+  background: #fff;
+  pointer-events: none;
+}
+
+html[data-scene] .sidebar .chats-folder.is-open > .chats-folder-head,
+html[data-scene] .sidebar .chats-folder.is-calendar.is-open .chats-folder-head {
+  background: rgba(255, 255, 255, 0.12);
+  --fg-secondary-opacity: 0.94;
+  --fg-tertiary-opacity: 0.92;
+  --fg-secondary: rgba(var(--fg-rgb), 0.94);
+  --fg-tertiary: rgba(var(--fg-rgb), 0.92);
+}
+
+/* Tratto bianco delle icone dei comandi sopra la scena (il corallo chiaro resta ai segni d'allerta). */
+html[data-scene] .sidebar :is(.chats-folder-icon, .chats-folder-action) { color: rgba(255, 255, 255, 0.92); }
+html[data-scene] .sidebar .chats-folder-head:hover .chats-folder-icon,
+html[data-scene] .sidebar .chats-folder-action:is(:hover, :focus-visible) { color: #fff; }
+
+/* Focus bianco di 2 px sui comandi della barra animata, distinto dall'indicatore della riga scelta. */
+html[data-scene] .sidebar :focus-visible,
+html[data-scene] .titlebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-scene] .sidebar .chat-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: none; }
+
+/* Avvisi: segno del problema durante l'attesa, Riprova ora, focus, puntini. */
+.notice[data-kind="wait"] .notice-mark { color: #F39C93; }
+[data-theme="light"] .notice[data-kind="wait"] .notice-mark { color: #9C3129; }
+
+[data-theme="light"] .notice[data-kind="money"],
+[data-theme="light"] .notice[data-kind="rate"] { --notice-tone: 131, 74, 16; }
+
+.notice[data-kind="wait"] .notice-button { background: #30313B; color: #E9E7E1; }
+.notice[data-kind="wait"] .notice-button:hover { background: #3D3F4B; color: #E9E7E1; }
+[data-theme="light"] .notice[data-kind="wait"] .notice-button { background: #E5E3DB; color: #1A1A1F; }
+[data-theme="light"] .notice[data-kind="wait"] .notice-button:hover { background: #DEDBD2; color: #1A1A1F; }
+
+.notice-button:focus-visible { box-shadow: 0 0 0 2px #A5B4FF; }
+[data-theme="light"] .notice-button:focus-visible { box-shadow: 0 0 0 2px #2D3FA0; }
+
+.notice-dots i { opacity: 0.68; background: var(--fg-primary); animation-name: notice-dot-167; }
+@keyframes notice-dot-167 {
+  0%, 60%, 100% { opacity: 0.68; }
+  30% { opacity: 1; }
+}
+
+/* Le carte multi-modello sono nere in entrambi i temi: lì tornano i toni scuri e il focus scuro-tema. */
+.multi-card .notice[data-kind="money"],
+.multi-card .notice[data-kind="rate"] { --notice-tone: 222, 176, 118; }
+.multi-card .notice[data-kind="wait"] .notice-mark { color: #F39C93; }
+.multi-card .notice[data-kind="wait"] .notice-button,
+.multi-card .notice[data-kind="wait"] .notice-button:hover { background: #30313B; color: #E9E7E1; }
+.multi-card .notice-button:focus-visible { box-shadow: 0 0 0 2px #A5B4FF; }
+
+/* Calendario piccolo: --dim a 0,74, --faint a 0,76, giorni fuori mese a 0,71, oggi #160E0D su #FC4E1C. */
+.calp { --dim: rgba(255, 255, 255, 0.74); --faint: rgba(var(--ink), 0.76); }
+html[data-theme="light"] .calp-pane { --faint: rgba(var(--ink), 0.76); --late: 158, 47, 10; }
+
+.calp .calp-row.is-empty { opacity: 1; }
+.calp .calp-row.is-empty .calp-ring { opacity: 0.85; }
+.calp .calp-row.is-empty:is(:hover, :focus-visible) .calp-ring { opacity: 1; }
+
+.calp-day.is-out { color: rgba(255, 255, 255, 0.71); }
+.calp .calp-day.is-today { color: #160E0D; }
+.calp .calp-day.is-busy::after { opacity: 0.85; }
+.calp .calp-day.is-today::after { opacity: 1; }
+
+.calp-side :is(.calp-day, .calp-event, .calp-tool, .calp-none):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.calp-pane :is(.calp-row, .calp-ring):focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: -2px; }

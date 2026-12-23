@@ -10,7 +10,7 @@ const KEEP = {
  // The exchange goes to the model whole: the user's words and the reply in full, never cut. One look carries at most
  // `part` characters of it; a longer one is looked at in parts, one after another, nothing left out.
  part: 200000,
- // Of the record and of the memory, in characters: the latest is kept. The record's size is the chat's own (a Ghost
+ // Of the record and of the memory, in characters: the latest is kept. The record's size is the chat's own (a Agent
  // Max chat holds more, chat.js recordLimit); this is the size of a chat without it.
  record: 40000,
  memory: 4000,
