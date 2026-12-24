@@ -1,235 +1,296 @@
 **Visualizza, esplora e impara in un modo nuovo, con OpenComputer.**
 
-![OpenComputer spiega un processo con uno schema nella chat](images/readme-visualization.png)
+![Una chat spiega come si forma la pioggia con uno schema in tre passaggi](images/readme-visualization.png)
 
 # OpenComputer
 
-![Versione](https://img.shields.io/badge/versione-1.6.6-6C7BFF) ![Licenza](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione 1.6.7](https://img.shields.io/badge/versione-1.6.7-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.6 beta**
+**v1.6.7 beta**
 
-Novità di questa versione:
-- **Estensioni (Connettori, Plugin e MCP):** collega 66 servizi cloud (Notion, Linear, Figma, GitHub, Vercel, Supabase e altri) con OAuth 2.1 dal browser, OAuth statico o endpoint personalizzati; installa plugin di Claude Code (`.zip`, cartelle o 8 pacchetti pronti) e aggiungi server MCP incollando un JSON, un comando `npx`/`uvx`/`claude mcp add` o un URL direttamente in una chat dell'agente.
-- **Immagini, video e audio in Chat:** sei nuovi provider (Hugging Face con instradamento HF PRO e modelli di testo, Google Gemini con Imagen, Veo e Gemini 2.5, fal.ai, Replicate, ElevenLabs e Suno), più la generazione di immagini con OpenAI, OpenRouter e API personalizzate. Nel compositore c'è una barra di controlli per formato e qualità, con anteprime animate e lettori audio con forma d'onda.
-- **Modello e impegno per ogni aiutante:** quando l'agente avvia da 1 a 3 aiutanti, scegli modello e impegno di ciascuno in un'unica scheda prima di partire; ogni aiutante tiene il proprio modello anche dopo `send_message` e compatta sulla propria finestra di contesto.
-- **Chat rapida, Chat e domande:** l'agente della chat rapida usa il browser integrato con un'anteprima dal vivo che si apre nella finestra principale; in Chat arrivano la mini chat, le schede domande interattive e lo scorrimento automatico fluido nelle schede multi-modello.
-- **Provider, passaggi compattati e correzioni:** più API personalizzate compatibili OpenAI, limiti di OpenCode Go, i passaggi completati dell'agente raccolti sotto un solo pulsante (la copia prende solo la risposta finale), menu col tasto destro sulle chat, Markdown nei messaggi dell'utente, bozze conservate quando arriva una conferma, e correzioni per Dock e menu di macOS, `Cmd+A` nel browser, percorsi Copilot CLI su macOS e Linux e tasti numerici nelle schede domande.
+[Windows versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
 
-[Windows versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-Setup.exe)
+[Windows ARM versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-arm64-Setup.exe), per Windows 11 con processore ARM
 
-[Windows ARM versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-arm64-Setup.exe)
+[macOS versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
 
-[macOS versione 1.6.6](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/OpenComputer-1.6.6-mac.dmg)
+Su Linux puoi preparare il pacchetto dal codice seguendo [Compilalo tu](#compilalo-tu).
 
-Gli installer non sono firmati: al primo avvio macOS chiede di confermare l'apertura e Windows mostra l'avviso SmartScreen. Le impronte dei file sono in [`SHA256SUMS-1.6.6.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.6/SHA256SUMS-1.6.6.txt). Tutte le versioni sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases).
+### Novità di questa versione
 
-OpenComputer è un agente desktop per Windows, macOS e Linux. Esegue comandi, modifica file, usa git e lavora sul web in un browser tutto suo. E mostra quello che spiega: grafici, schemi, foto e video stanno accanto al testo.
+- **Sfondo animato e colori nuovi.** Un velo di colore si muove piano dietro la barra laterale. La chat ha dieci sfondi scuri, tra cui un nero pieno, e otto chiari. Per i messaggi ci sono diciannove colori. Si aggiungono sette trame e il carattere Allo.
+- **Note su una foto.** Cerchia un punto di una foto prima di inviarla e scrivi che cosa farne. Il modello vede i segni e legge le note.
+- **Calendario piccolo e nuovo selettore dei modelli.** Un riquadro di vetro accanto alla barra laterale mostra il mese, il giorno e i tuoi impegni. Servizi e modelli stanno in due colonne.
+- **Quando qualcosa ferma il lavoro.** Una riga spiega che il saldo è esaurito, che la chiave è sbagliata o che la connessione è caduta, e offre un modo per riprendere. Puoi passare a un altro modello in cui entra la chat, anche se hai raggiunto il limite d’uso di quello precedente.
+- **Un agente più capace.** Legge e scrive da solo file Word, Excel e PowerPoint, fa lavorare insieme fino a dieci aiutanti e in Auto lascia proseguire più passaggi ordinari. «Invia ora» lascia terminare il comando o la chiamata MCP in corso.
+
+L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.7).
+
+Le versioni precedenti sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases). Visita la stessa pagina per scaricare gli aggiornamenti, che l’app non cerca in automatico.
+
+Gli installer sono privi di firma di distribuzione. Al primo avvio Windows può mostrare l’avviso SmartScreen e macOS può chiedere di confermare l’apertura. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.7.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/SHA256SUMS-1.6.7.txt).
+
+OpenComputer è un agente desktop aperto per Windows, macOS e Linux. Esegue comandi, modifica file, usa Git e lavora sul web in un browser tutto suo. Mostra quello che spiega con grafici, schemi, foto e video accanto al testo.
 
 ## Estensioni: connettori, plugin e MCP
 
-In Impostazioni → Estensioni c'è un unico posto per collegare servizi e aggiungere capacità. I connettori si accendono con l'accesso dal browser (OAuth 2.1), con un token o senza account; i plugin arrivano da GitHub, da un archivio `.zip` o da una cartella, e otto pacchetti pronti partono con un clic; i server MCP si aggiungono incollando un JSON, un comando o un URL. Gli strumenti collegati compaiono all'agente in tutte le chat.
+In **Impostazioni → Estensioni** c’è un unico posto per collegare servizi e aggiungere capacità, diviso in tre schede.
+
+- **Connettori.** 66 servizi pronti da collegare, tra cui Notion, Linear, Figma, GitHub, Vercel e Supabase. Si accendono con l’accesso dal browser (OAuth 2.1), con un token o senza account. Se manca il tuo, aggiungi un «Connettore personalizzato» con il suo indirizzo.
+- **Plugin.** Pacchetti di skill, comandi, regole e strumenti, nei formati di Claude Code, Cursor e Codex. Arrivano da GitHub, da un archivio `.zip` o da una cartella, e otto pacchetti pronti partono con un clic. Se un plugin porta con sé comandi automatici, restano spenti finché non li autorizzi, e prima puoi leggerli per intero.
+- **MCP.** È il formato con cui altri programmi offrono strumenti all’agente. Per aggiungere un server incolla un JSON, un comando (`npx`, `uvx` o `claude mcp add`) o un URL, anche in una chat dell’agente.
+
+Gli strumenti collegati sono a disposizione dell’agente in tutte le sue chat.
 
 ![La pagina Estensioni con le schede Connettori, Plugin e MCP](images/readme-extensions.png)
 
 ## Immagini, video e audio in Chat
 
-Quando scegli un modello che genera immagini, video o musica, sopra il campo del messaggio compare la barra dei controlli: formato, qualità, durata, numero di risultati e audio. Si genera dalla Chat e il risultato resta nella conversazione: immagini e video da aprire e salvare, audio con una forma d'onda da ascoltare e riprendere. I provider sono Hugging Face, Google Gemini, fal.ai, Replicate, ElevenLabs e Suno, più OpenAI, OpenRouter e le API personalizzate.
+Quando scegli un modello che genera immagini, video o musica, sopra il campo del messaggio compare la barra dei controlli. A seconda del modello ci trovi formato, qualità, durata, numero di risultati e audio. Il risultato resta nella conversazione. Puoi aprire e salvare immagini e video, oppure ascoltare l’audio e spostarti lungo la forma d’onda per riprendere la riproduzione. Durante la generazione, un’anteprima animata indica che il lavoro è in corso.
 
-![La Chat con un poster, un lettore audio e la barra dei controlli per le immagini](images/readme-media.png)
+I servizi sono Hugging Face, Google Gemini, fal.ai, Replicate, ElevenLabs e Suno. Hugging Face include modelli di testo e può usare il piano PRO per accedere ai modelli dei partner. Google Gemini offre anche i modelli di testo della serie Gemini 2.5, Imagen per le immagini e Veo per i video. OpenAI, OpenRouter e le API personalizzate possono generare immagini. Che cosa puoi creare dipende dal servizio e dal modello.
+
+![Una chat con una locandina, un lettore audio e la barra dei controlli sopra il campo del messaggio](images/readme-media.png)
 
 ## Un modello per ogni aiutante
 
-Quando l'agente decide di dividere un lavoro e avviare da uno a tre aiutanti, prima di partire compare una scheda dove scegli modello e impegno di ciascuno. Gli aiutanti lavorano in parallelo nella stessa cartella, ognuno con la propria finestra di contesto, e il modello scelto resta anche quando il lavoro passa di mano.
+Quando un lavoro si può dividere, l’agente della chat principale può avviare fino a dieci aiutanti in parallelo. Prima di partire compare una scheda dove scegli il modello di ciascuno e quanto deve ragionare. Con «Ricorda per questa chat» le stesse scelte valgono anche per gli aiutanti successivi.
 
-![La scheda di avvio degli aiutanti con modello e impegno per ciascuno](images/readme-helpers.png)
+Gli aiutanti lavorano in parallelo nella stessa cartella, ognuno con una scheda del browser sua e la propria finestra di contesto, cioè il testo che un modello riesce a tenere presente. Il modello scelto resta anche quando l’agente manda un seguito allo stesso aiutante. La mini chat e la chat rapida lavorano ciascuna con il proprio agente.
+
+![La scheda di avvio di tre aiutanti, con modello e impegno per ciascuno](images/readme-helpers.png)
 
 ## Un agente fatto per visualizzare
 
-OpenComputer è un agente fatto per visualizzare. Quando una cosa si capisce meglio vedendola che leggendola, la risposta arriva con un disegno accanto, e tutta l'app è costruita perché leggere e lavorare con i documenti sia comodo. Una chat nuova non richiede una cartella: si scrive e va in Chat, in cima alla lista, con una cartella propria per i file che l'agente produce. Una chat su un progetto vive nella cartella di quel progetto.
+OpenComputer è un agente fatto per visualizzare. Quando una cosa si capisce meglio vedendola che leggendola, la risposta arriva con un disegno accanto, e tutta l’app è costruita perché leggere e lavorare con i documenti sia comodo. Puoi iniziare a scrivere anche senza scegliere una cartella. Trovi la nuova conversazione sotto «Chat», in cima all’elenco. Ha una cartella propria per i file che l’agente produce. Una chat su un progetto vive invece nella cartella di quel progetto.
 
 ## Più modelli insieme
 
-In Chat, da due a quattro modelli rispondono alla stessa domanda affiancati. Ognuno ha il proprio impegno e la propria finestra di contesto, e ognuno compatta la conversazione per conto suo. Si sceglie la risposta da tenere e le altre spariscono; oppure si uniscono le parti migliori in una sola risposta, anche partendo dai passaggi che hai marcato. Sotto una risposta di una chat a modello singolo, «Confronta con…» chiede la stessa cosa a un altro modello.
+In Chat, da due a quattro modelli rispondono alla stessa domanda, uno accanto all’altro. Ognuno ha il proprio impegno e la propria finestra di contesto, e ognuno compatta la conversazione per conto suo. Scegli la risposta da tenere e le altre spariscono. Oppure usa «Unisci il meglio» per averne una sola con le parti migliori, anche partendo dai passaggi che hai segnato. Sotto una risposta di una chat a modello singolo, «Confronta con…» fa la stessa domanda a un altro modello.
 
-![Due modelli che rispondono alla stessa domanda, affiancati](images/readme-models.png)
+![Due modelli rispondono alla stessa domanda, uno accanto all’altro](images/readme-models.png)
 
 ## Il pulsante IA nel campo di testo
 
-Sopra il campo del messaggio c'è un pulsante che lavora sul testo scritto: corregge ortografia, punteggiatura e frasi rotte, oppure riscrive la richiesta perché sia chiara. Si sceglie il modo dall'elenco, si può dettare una regola propria, e con un clic si torna al testo di prima. Il modello che riscrive è quello della chat, o uno più piccolo se lo preferisci.
+Appena inizi a scrivere, sopra il campo del messaggio compare un pulsante con due scintille, «Migliora». Un clic corregge ortografia, punteggiatura e frasi spezzate. La freccia accanto apre il menu. «Riformula» riscrive la richiesta perché sia chiara, «Descrivi la modifica…» segue una tua indicazione e «Aggiungi il tuo» conserva una regola tutta tua. Con «Annulla» torni al testo di prima.
 
-![Il menu del pulsante IA sopra il campo del messaggio](images/readme-improve.png)
+A riscrivere è il modello della chat, con una breve richiesta che consuma token, cioè i pezzetti di testo con cui i servizi misurano l’uso. Con GitHub Copilot lo fa, quando c’è, un modello già compreso nel piano.
 
-## I file si aprono nell'app
+![Il menu per migliorare o riformulare una bozza prima di inviarla](images/readme-improve.png)
 
-Un file arrivato in chat si apre dentro OpenComputer: PDF, tabelle e documenti con le pagine, codice e Markdown con la formattazione, audio e video con i comandi. Le frecce passano da un file all'altro senza tornare al messaggio.
+## I file si aprono nell’app
 
-![Una tabella aperta nel visualizzatore dell'app](images/readme-files.png)
+Dentro OpenComputer puoi aprire i file della chat. Sfoglia le pagine di un PDF, leggi tabelle, codice e Markdown formattati, oppure riproduci audio e video con i rispettivi comandi. Di un documento Word, Excel o PowerPoint vedi il testo e le tabelle. Le frecce passano da un file all’altro senza tornare al messaggio.
+
+![Una tabella CSV aperta nel visualizzatore, con fornitore, importo e consegna](images/readme-files.png)
 
 ## Come funziona OpenComputer
 
-L'app è costruita direttamente in JavaScript e CSS senza framework per l'interfaccia, librerie Markdown, Mermaid, librerie di grafici o framework esterni per agenti:
+OpenComputer implementa in JavaScript e CSS l’interfaccia, la formattazione Markdown, i grafici e il funzionamento dell’agente. Il motore disegna anche gli schemi scritti nella sintassi di Mermaid con codice proprio.
 
-- **L'agente.** Il ciclo, gli strumenti (comandi, file, git, ricerca sul web, pagine, PDF, fotogrammi video), le schede di approvazione e le tre modalità di permesso.
-- **Il motore dei disegni.** Legge quello che scrive un modello, lo dispone e lo disegna: schemi di flusso, curve, mappe, ricette, giornate di pasti, itinerari. Un disegno è vivo: risponde al puntatore e si può modificare dove sta.
-- **Il browser.** L'agente vede una pagina come testo con elementi numerati, muove il proprio cursore, clicca, scrive e legge, in un pannello che condivide con te.
-- **Il testo.** Il renderer Markdown che disegna una risposta mentre viene scritta, l'evidenziatore del codice e la matematica.
-- **L'interfaccia.** Ogni controllo, il suo movimento e il suo vetro, in JavaScript e CSS.
+- **L’agente.** Il ciclo, gli strumenti (comandi, file, documenti Word, Excel e PowerPoint, Git, ricerca sul web, pagine, PDF, fotogrammi dei video), le schede di approvazione e le tre modalità di permesso.
+- **Il motore dei disegni.** Legge quello che scrive un modello, lo dispone e lo disegna. Ci sono 53 tipi di disegno, dagli schemi di flusso e dalle curve di addestramento a una giornata di pasti e al percorso di un viaggio. Ogni disegno risponde al puntatore e si può modificare dove sta.
+- **Il browser.** L’agente vede una pagina come testo con elementi numerati, muove il proprio cursore, clicca, scrive e legge, in un pannello che condivide con te.
+- **Il testo.** Il renderer Markdown che disegna una risposta mentre viene ancora scritta, l’evidenziatore del codice e la matematica.
+- **L’interfaccia.** Ogni controllo, il suo movimento e il suo vetro.
 
-L'app poggia su due cose soltanto: Electron, che le dà una finestra, e l'SDK ufficiale di Anthropic, che parla con Claude.
+Per avviare il codice servono Electron, che dà all’app una finestra, e l’SDK ufficiale di Anthropic, che parla con Claude. Il visualizzatore PDF e l’evidenziatore del codice usano librerie incluse nell’app.
 
 ## Mostra quello che spiega
 
-Chiedi come funziona qualcosa e la risposta arriva con i disegni: l'insieme come schema, gli andamenti come grafici, i numeri importanti come riquadri. Il motore conosce decine di tipi di disegno, da una giornata di pasti all'itinerario di un viaggio, dai grafici di fisica alle scienze. Nell'immagine in cima, un processo di ricerca è spiegato come sequenza e come ciclo.
+Chiedi come funziona qualcosa e la risposta può mostrare l’insieme in uno schema, gli andamenti in un grafico e i numeri importanti in riquadri. Il motore conosce più di cinquanta tipi di disegno, da una giornata di pasti e dall’itinerario di un viaggio ai grafici della fisica e di altre scienze. Lo schema in cima mostra come si forma la pioggia in tre passaggi. Il sole scalda l’acqua, il vapore sale e forma le nuvole, poi le gocce diventano abbastanza pesanti da cadere.
 
 ## Uno schema con il dettaglio dentro
 
-Un blocco porta il suo nome e una riga su cosa vi accade. Le fasi stanno in gruppi, e un processo che si ripete si chiude ad anello.
+Un blocco porta il suo nome e una riga su che cosa vi accade. Le fasi stanno in gruppi, e un processo che si ripete si chiude ad anello.
 
 ## Disegni fatti per la materia
 
-Cibo, ricette, documenti, partite, lingue, configurazioni di PC, impostazioni di dispositivi e viaggi hanno disegni propri. Una giornata di pasti è un anello di calorie con proteine, grassi e carboidrati rispetto all'obiettivo. Un viaggio è un percorso con le sue tappe, e le parole da imparare arrivano con il suono e un esempio.
+Cibo, ricette, documenti, partite, lingue, configurazioni di PC, impostazioni di dispositivi e viaggi hanno disegni propri. Una giornata di pasti è un anello di calorie con proteine, grassi e carboidrati rispetto all’obiettivo.
+
+Un viaggio è un percorso con le sue tappe, e le parole da imparare arrivano con la pronuncia scritta e un esempio.
 
 ## Cambia il disegno dove sta
 
-Un disegno non è un'immagine finita. Aprilo e cambia la disposizione, i blocchi e le frecce in una tabella, oppure modifica il sorgente. Il disegno segue mentre scrivi.
+Apri un disegno per cambiare la disposizione, i blocchi e le frecce in una tabella, oppure modifica il sorgente. Il disegno ti segue mentre scrivi.
 
 ## Il codice, passo per passo
 
-Un programma si può seguire riga per riga: la riga che gira, come si legge e come si calcola, cosa contiene ogni nome, con «Indovina» prima di un passaggio importante.
+Puoi seguire un programma riga per riga. Vedi quale riga è in esecuzione, come si legge e come si calcola, e il valore di ogni variabile. Con «Indovina» puoi anticipare il risultato del prossimo passaggio.
 
-![Un programma spiegato riga per riga, con i valori delle variabili](images/readme-code.png)
+![Un ciclo spiegato riga per riga, con i valori delle variabili e il totale](images/readme-code.png)
 
 ## Foto e video nella risposta
 
-Quando una cosa si vede meglio di come si racconta — un piatto, un posto, un gioco — l'agente cerca da solo immagini e video. Le immagini stanno in una pila da sfogliare, ognuna con la pagina da cui viene. Un video è una scheda con anteprima, nome e durata, e un clic lo apre nel tuo browser.
+Quando una cosa si vede meglio di come si racconta, per esempio un piatto, un posto o un gioco, l’agente cerca da solo immagini e video. Le immagini stanno in una pila da sfogliare, ognuna con la pagina da cui viene. Un video è una scheda con anteprima, nome e durata, e un clic lo apre nel tuo browser.
 
 ## Un piano che controlla il lavoro
 
-Dai all'agente un obiettivo con più parti e si costruisce un piano da solo. I passi restano in cima alla chat mentre lavora, e ogni passo concluso dice cosa ha dimostrato che fosse fatto. L'agente non può chiudere finché restano passi aperti.
+Dai all’agente un obiettivo con più parti e si costruisce un piano da solo. I passi restano in cima alla chat mentre lavora, e ogni passo concluso dice che cosa ha dimostrato che fosse fatto. Quando l’agente si dichiara pronto a finire e restano passi aperti, OpenComputer può rimandarlo a completarli fino a due volte nella stessa risposta.
 
-Prima che un passo si chiuda, OpenComputer controlla quello che può vedere: test, build o linter dopo le modifiche al codice; documenti riletti e confrontati con la richiesta; pagine a misura di telefono e di computer; fonti e citazioni nelle ricerche. Se un controllo fallisce, il passo resta aperto. Quando un passo può essere accettato solo sulla parola dell'agente, un segno vuoto lo dice chiaramente. Questi controlli rendono più difficile dichiarare fatto un lavoro senza prove, ma non possono garantire che ogni risultato sia giusto.
+Prima di chiudere un passo, OpenComputer verifica le prove disponibili. Dopo una modifica al codice può controllare l’esito di test, compilazioni o controlli automatici sul codice. Può anche rileggere i documenti per confrontarli con la richiesta, verificare le pagine alle larghezze di un telefono e di un computer, e controllare fonti e citazioni. Se un controllo fallisce, il passo resta aperto. Quando un passo può essere accettato solo sulla parola dell’agente, un segno di spunta vuoto lo dice chiaramente. Questi controlli rendono più difficile dichiarare fatto un lavoro senza prove, ma non possono garantire che ogni risultato sia giusto.
 
-![Il piano dell'agente, con i passi fatti, quello in corso e quelli che restano](images/readme-plan.png)
+![Il piano in cima alla chat, con un passo fatto, uno in corso e uno da fare](images/readme-plan.png)
 
 ## Un browser con il suo cursore
 
-OpenComputer ha un browser integrato e lo guida da solo. Apre una pagina, muove il proprio cursore, clicca, scrive e vede cosa c'è sullo schermo. Il pannello sta a destra della chat. Chiudilo e l'agente continua a lavorare.
+OpenComputer ha un browser integrato e lo guida da solo. Apre una pagina, muove il proprio cursore, clicca, scrive e vede che cosa c’è sullo schermo. Il pannello sta a destra della chat. Chiudilo e l’agente continua a lavorare. Con «Prendi il controllo» guidi tu. Con «Restituisci» riprende l’agente.
 
 ## Lavora nei tuoi account
 
-Il pannello del browser è connesso dove sei connesso tu, così l'agente lavora dentro i tuoi account e non solo sulle pagine aperte. Un server MCP nostro gli dà il controllo che gli serve sui siti che guida. Una richiesta può coprire un giro intero: apri il mio account, dimmi le visualizzazioni degli ultimi tre post, poi leggi i commenti e tira fuori quelli che contano, sia le proposte sia i problemi che la gente ha trovato.
+Quando accedi a un sito nel browser integrato, l’agente può lavorare nel tuo account con gli strumenti già inclusi nell’app. Puoi chiedergli, per esempio, di aprire il tuo account Reddit, dirti quante visualizzazioni hanno gli ultimi tre post e leggere i commenti per raccogliere suggerimenti e problemi segnalati.
 
-![L'agente nel suo browser, con il pannello a destra della chat](images/readme-browser.png)
+![Una conversazione accanto al catalogo di una biblioteca aperto nel browser integrato](images/readme-browser.png)
 
 ## Routine, senza doverle nominare
 
-Di' «controlla ogni mattina», «ricordami alle 19» o «avvisami quando il prezzo scende»: l'agente capisce che serve una routine e la imposta. Una routine può girare una volta o ripetersi, fare il lavoro mentre sei via e dirti cosa ha trovato. OpenComputer resta nella barra delle applicazioni con la finestra chiusa, così le routine girano anche allora. Girano finché l'app è in esecuzione.
+Se chiedi di controllare ogni mattina, di ricordarti qualcosa alle 19 o di avvisarti quando un prezzo scende, l’agente capisce che serve una routine e la imposta. Una routine può girare una volta o ripetersi, fare il lavoro mentre sei via e dirti che cosa ha trovato. OpenComputer resta nell’area di notifica quando chiudi la finestra (su Mac, nella barra dei menu), così le routine girano anche allora. Girano finché l’app è in esecuzione.
 
-## Note che tiene d'occhio
+Il calendario piccolo mostra il mese, gli eventi di oggi e i promemoria da spuntare accanto alla chat. Si apre da «Calendario» nella barra laterale, e un pulsante porta al calendario completo.
 
-Per qualcosa a cui tornare in un momento del lavoro, di' «quando il design è pronto, ricordami dei test». L'agente la mette nel blocco note accanto alla chat e la tiene a mente. Quando quel momento arriva, la nota sale da sola e chiede se occuparsene adesso. Non agisce su una nota senza il tuo via libera. Le note aspettano un momento della conversazione; i compiti a tempo, ripetuti o in background sono routine.
+![Il calendario piccolo con il mese, gli eventi di oggi e i promemoria](images/readme-calendar-peek.png)
+
+## Note che tiene d’occhio
+
+Per tornare su qualcosa al momento giusto, puoi chiedere all’agente di ricordarti dei test quando il design è pronto. L’agente la mette nel blocco note accanto alla chat e la tiene a mente. Quando quel momento arriva, la nota sale da sola e chiede se occuparsene adesso. L’agente non agisce su una nota senza il tuo via libera. Le note aspettano un momento della conversazione. Le routine gestiscono i compiti a orario, ricorrenti o in background.
 
 ## Memoria per il lavoro lungo
 
-OpenComputer combina più tipi di memoria. Ogni chat ha un registro privato e datato: decisioni, scoperte, preferenze per il compito e dettagli da tenere. Una memoria condivisa a parte tiene quello che vale tra le chat, come chi sei e come preferisci le risposte. L'agente tiene questi registri mentre lavori, e puoi leggerli, modificarli o spegnere la memoria condivisa dalle impostazioni. Un progetto può avere istruzioni proprie in un file AGENTS.md.
+OpenComputer combina più tipi di memoria. Ogni chat ha un registro privato e datato con decisioni, scoperte, preferenze per il compito e dettagli da tenere. Una memoria condivisa a parte tiene quello che vale tra le chat, come chi sei e come preferisci le risposte. L’agente tiene questi registri mentre lavori. La memoria condivisa puoi leggerla, modificarla o spegnerla in **Impostazioni → Memoria**. Un progetto può avere istruzioni proprie in un file `AGENTS.md`.
 
-Man mano che una chat cresce, OpenComputer compatta la conversazione in un riassunto che scorre, tenendo gli scambi più recenti e il registro privato della chat. Riparte dal riassunto precedente invece di rileggere tutta la chat. Insieme, questi strati sono pensati per un lavoro che continua per mesi senza doversi portare dietro tutta la conversazione nella finestra del modello. Fatti importanti possono comunque sfuggire: controlla i dettagli critici.
+Man mano che una chat cresce, OpenComputer compatta la conversazione in un riassunto che scorre, tenendo gli scambi più recenti e il registro privato della chat. Riparte dal riassunto precedente invece di rileggere tutta la chat. Insieme, questi strati sono pensati per un lavoro che continua per mesi senza doversi portare dietro tutta la conversazione nella finestra del modello. Verifica i dettagli importanti, perché possono sfuggire anche dopo la compattazione.
 
 ## Skill
 
-OpenComputer capisce il formato aperto Agent Skills. Manda un link a una skill e aggiungila dopo averne rivisto la scheda; l'agente può poi sceglierla quando il lavoro lo richiede, oppure la scegli tu con `/nome`. Le skill sono nella barra laterale e si usano in tutte le chat.
+Una skill è un insieme di istruzioni riutilizzabili. OpenComputer capisce il formato aperto Agent Skills. Manda un link a una skill e aggiungila dopo averne rivisto la scheda, che dice quanti file e quanti programmi contiene. Puoi leggerli in «Cosa contiene». L’agente può poi sceglierla quando il lavoro lo richiede, oppure la scegli tu con `/nome`. Le skill sono nella barra laterale e si usano in tutte le chat dell’agente.
 
-## Trova o dirama una chat
+![La scheda Aggiungi la skill con il riepilogo del contenuto e il pulsante per aggiungerla](images/readme-skill.png)
 
-La lente, o `Ctrl+K`, apre una ricerca in mezzo alla chat. Digita, e le chat trovate compaiono sotto, ciascuna nella sua cartella.
+## Trova o biforca una chat
 
-![La ricerca delle chat, con i risultati raggruppati sotto il campo](images/readme-search.png)
+La lente, o `Ctrl+K` (`⌘K` su Mac), apre una ricerca in mezzo alla chat. Digita, e le chat trovate compaiono sotto, ciascuna nella sua cartella. In modalità Chat, quando le conversazioni sono più di quindici, «Tutte le chat» apre l’elenco completo con una ricerca sua.
 
-Per esplorare un'altra direzione, dirama una conversazione da un messaggio o dal suo menu. La nuova chat continua da quel punto senza cambiare l'originale; note, mini chat, cartella e password vengono con lei.
+![La ricerca delle chat con i risultati raggruppati per cartella](images/readme-search.png)
+
+Per esplorare un’altra direzione, biforca una conversazione da un messaggio («Biforca da qui») o dal suo menu («Biforca la chat»). La nuova chat continua da quel punto e conserva note, mini chat, cartella e password. L’originale resta disponibile. Dallo stesso menu, «Passa ad Agente» e «Passa a Chat» cambiano modalità senza perdere la conversazione.
 
 ## Chat rapida, da qualsiasi punto
 
-Premi `Alt+Spazio`, o la combinazione scelta nelle impostazioni, e una chat piccola sale sopra quello che c'è sullo schermo: prima il campo del messaggio, poi il resto. È un agente completo, chiamato da qualsiasi punto: chiedi, leggi la risposta, premi Esc. Sceglie da solo modello e impegno, cerca sul web e tiene le chat nella lista con un fulmine; le frecce nella sua testa aprono la chat nell'app. Dà un compito al suo agente e chiudi: l'agente va avanti con l'app fuori dai piedi, e la chat è segnata quando la risposta è pronta, senza che tu abbia mai aperto OpenComputer. Senza niente da fare, una chat rapida chiusa dorme.
+Premi `Alt+Spazio` (`⌥ Spazio` su Mac), o la combinazione scelta nelle impostazioni, e una chat piccola sale sopra quello che c’è sullo schermo. Compare prima il campo del messaggio, poi il resto della finestra. L’agente è completo e puoi usarlo ovunque. Scrivi la domanda, leggi la risposta e premi `Esc` per chiudere. Ha un modello e un impegno suoi, cerca sul web e contrassegna le sue conversazioni con un fulmine nell’elenco. Le frecce in alto aprono la chat nell’app. Quando usa il browser, un’anteprima dal vivo compare nella chat, e un clic apre la pagina nella finestra principale.
 
-![La chat rapida sopra il desktop](images/readme-quick.png)
+Se chiudi la chat rapida mentre l’agente è al lavoro, continua e segnala nell’elenco quando la risposta è pronta. La finestra principale può restare chiusa. Quando la chat rapida è chiusa e non ci sono compiti in corso, va in pausa.
+
+![La chat rapida con la mascotte computer e il campo del messaggio](images/readme-quick.png)
 
 ## Mini chat, con un agente suo
 
-Apri la mini chat sopra la conversazione e fai la seconda domanda che hai in mente. Fluttua: trascinala dalla testa, tira l'arco nell'angolo per ridimensionarla e continua a scrivere nella chat dietro. L'agente dentro è un agente completo che vede la cronologia della chat principale, e lavora in parallelo all'agente della chat, nella propria scheda del browser: i due si coordinano e non si pestano i piedi, si aggiungono soltanto. Chiudi una mini chat al lavoro e il suo agente va avanti da solo e finisce il compito.
+Apri la mini chat sopra la conversazione e fai la seconda domanda che hai in mente. Puoi trascinarla dalla barra in alto e ridimensionarla tirando l’arco nell’angolo, mentre la chat principale resta utilizzabile. Il suo agente vede la cronologia della chat principale e può lavorare in parallelo, con una propria scheda del browser. Chiudi una mini chat al lavoro e il suo agente va avanti da solo e finisce il compito. In modalità Chat anche la mini chat è una chat semplice, con la ricerca sul web.
 
-![La mini chat sopra una conversazione, con il browser accanto](images/readme-mini.png)
+![La mini chat sopra la conversazione principale, con il browser accanto](images/readme-mini.png)
 
 ## Quanto costa una chat
 
-Le statistiche della chat, nel menu del più, dicono quanto ha speso una chat: i token di ogni risposta, la quota di ogni modello, quanta è arrivata dalla cache e quanto è piena la finestra di contesto. Compatta chat, accanto, libera il contesto di una conversazione lunga, e l'app lo fa da sola prima che la finestra del modello si riempia.
+«Statistiche della chat», nel menu **+**, mostra quanti token ha usato la chat. Vedi il conteggio per risposta e per modello, quanti token sono stati riutilizzati dalla cache e quanto spazio resta nella finestra di contesto. «Compatta la chat», accanto, libera il contesto di una conversazione lunga, e l’app lo fa da sola prima che la finestra del modello si riempia. I consumi di oggi, di 7 e di 30 giorni sono in **Impostazioni → Utilizzo**, e il conteggio resta su questo computer.
 
 ## Mostragli una foto, un video, un PDF
 
-Foto, video e file si allegano dal menu del più o con un trascinamento. Un video arriva come una foto, e l'agente lo guarda fotogramma per fotogramma. Un PDF è letto come testo, e le sue pagine con foto, grafici, formule o scansioni sono guardate come immagini.
+Foto, video e file si allegano dal menu **+** o con un trascinamento. Un video arriva come una foto, e l’agente lo guarda fotogramma per fotogramma. Un PDF è letto come testo, e le sue pagine con foto, grafici, formule o scansioni sono guardate come immagini. L’agente legge e scrive anche documenti Word (`.docx`), fogli Excel (`.xlsx`) e presentazioni PowerPoint (`.pptx`), senza Microsoft Office installato.
+
+Per segnare una foto prima di inviarla, premi «Annota», cerchia un punto e scrivi che cosa farne. Puoi segnarne più di uno e rivederli prima di premere «Fatto». Il modello riceve la foto con i segni e il testo delle note.
+
+![Due aree di una foto segnate, con le note elencate a destra](images/readme-photo-notes.png)
 
 ## Dillo una volta, per ogni chat
 
-L'app parla inglese, italiano, francese, portoghese, russo e cinese, e la lingua si sceglie da Impostazioni → Generali. Nella stessa pagina scrivi come rispondere e cosa sapere di te, e aggiungi i file che OpenComputer deve avere sempre a portata di mano: appunti, una guida di stile, un CV. Ogni chat li riceve, e una chat lunga li conserva anche dopo essere stata compattata.
+L’app parla italiano, inglese, francese, portoghese, russo, ucraino e cinese, e la lingua si sceglie in **Impostazioni → Generali**. Lì scrivi anche come vuoi ricevere le risposte e che cosa l’app deve sapere di te. Puoi aggiungere file da tenere a portata di mano, per esempio appunti, una guida di stile o un CV. Ogni chat li riceve, e una chat lunga li conserva anche dopo essere stata compattata.
 
-La memoria è l'altro lato della stessa pagina: tutto quello che OpenComputer ha ricordato di te è lì da leggere e da cambiare, da aggiungere o togliere, o da spegnere.
+La memoria è l’altro lato della stessa cosa. In **Impostazioni → Memoria** c’è tutto quello che OpenComputer ha ricordato di te, da leggere e da cambiare, da aggiungere o togliere, o da spegnere.
 
-![Le impostazioni generali, con il menu della lingua, le istruzioni e i file per ogni chat](images/readme-general.png)
+![Le impostazioni generali con la lingua, le istruzioni e i file per tutte le chat](images/readme-general.png)
 
 ## Un compositore che ti aiuta a scrivere
 
-Se accendi la previsione del prossimo messaggio, OpenComputer suggerisce un seguito dopo una risposta. Premi Tab o la freccia destra per metterlo nel campo del messaggio, dove puoi cambiarlo prima di inviarlo. Niente viene inviato da solo. Puoi spegnere la funzione nelle impostazioni.
+Dopo una risposta, OpenComputer può suggerire il tuo prossimo messaggio. Premi `Tab` o la freccia destra per metterlo nel campo, dove puoi cambiarlo prima di inviarlo. Niente viene inviato da solo. La previsione è accesa dall’inizio, e ognuna è una breve richiesta che consuma token. Si spegne in **Impostazioni → Composizione**, alla voce «Prevedi il mio prossimo messaggio».
 
-![Le impostazioni del compositore per la previsione del prossimo messaggio](images/readme-composer.png)
+Quello che scrivi mentre l’agente lavora aspetta in coda. Con «Invia ora» l’agente lo legge subito, e il comando o la chiamata MCP già partiti arrivano in fondo.
+
+![Le impostazioni di Composizione con la previsione del prossimo messaggio](images/readme-composer.png)
 
 ## Rendilo tuo
 
-Chiaro, scuro o il tema del sistema; la dimensione dell'interfaccia; e il colore dei tuoi messaggi e dello sfondo della chat, ognuno con il proprio tema. Nulla viene scelto al posto tuo: finché non scegli, i temi restano come sono sempre stati.
+In **Impostazioni → Aspetto** puoi usare il tema chiaro, quello scuro o quello del sistema, e cambiare la dimensione dell’interfaccia. Ogni tema conserva i suoi colori per i messaggi e lo sfondo della chat. Puoi aggiungere una delle sette trame oppure usare un’immagine tua. Dietro la barra laterale puoi scegliere uno sfondo animato tra Oceano, Duna, Crepuscolo, Seta e Aurora. Ogni tema mantiene l’aspetto iniziale finché non lo personalizzi.
 
-![Le impostazioni di aspetto con i temi chiaro, scuro e sistema, i colori dei messaggi e gli sfondi della chat](images/readme-appearance.png)
+![Le impostazioni di Aspetto con colori, sfondi, trame e sfondi animati](images/readme-appearance.png)
 
-![La stessa conversazione con il tema chiaro](images/readme-light.png)
+![Una chat in tema chiaro con sfondo verde tenue, trama a rilievo e sfondo animato Aurora nella barra laterale](images/readme-light.png)
 
 ## Tre modi per far agire
 
-**Chiedi** aspetta l'approvazione prima di comandi, modifiche ai file e web. **Auto** lavora dentro la cartella del progetto e chiede prima di un passo rischioso. **Accesso completo** non chiede.
+**Chiedi** aspetta l’approvazione prima di comandi, modifiche ai file e web. **Auto** prosegue con i passaggi ordinari, anche nella cartella del progetto, e chiede conferma per quelli che riconosce come rischiosi. **Accesso completo** esegue questi passaggi senza chiedere.
+
+In **Auto** i passi dubbi li controlla il modello della chat, con una breve richiesta che consuma token. Se spegni questa verifica in **Impostazioni → Generali**, alla voce «Controllo dei passaggi in modalità Auto», i passi dubbi vengono chiesti a te.
+
+Alcune azioni in **Auto** richiedono sempre la tua conferma, anche quando una regola o un plugin le permetterebbe. Per esempio, l’agente deve chiederti il permesso nei seguenti casi.
+
+- premere un pulsante che compra, invia o elimina qualcosa, riconosciuto dal suo nome nelle sette lingue dell’app
+- caricare un file su un sito
+- inviare modifiche con Git
+- usare i permessi di amministratore
+- aprire file con chiavi e password, come `.env` o quelli nella cartella `.ssh`
+
+Auto non riconosce ogni rischio. Per acquisti, invii e dati delicati scegli **Chiedi**.
 
 ## Scegli il modello
 
-Scegli tra i modelli disponibili tramite i provider collegati. Puoi anche collegare un server di modelli locale come Ollama o LM Studio, o un'API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server.
+Scegli tra i modelli disponibili tramite i provider collegati. Nel selettore i servizi stanno a sinistra e i loro modelli a destra. Puoi anche collegare un server di modelli locale come Ollama, LM Studio o llama.cpp, o un’API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server. Se non hai ancora collegato niente, «Collega un modello per iniziare» ti porta alla configurazione.
 
-![La griglia dei provider, con i servizi collegabili](images/readme-providers.png)
+![Il selettore a due colonne con i servizi a sinistra e i modelli a destra](images/readme-model-picker.png)
+
+Quando qualcosa ferma la risposta, una riga dice che cosa è successo e offre la via d’uscita. Se il saldo è finito o le richieste sono troppe trovi «Cambia modello» e «Riprova», se la chiave non va bene «Impostazioni». Se cade la connessione, un conto alla rovescia porta al tentativo successivo e «Riprova ora» lo anticipa. Anche una chat lunga può passare a un altro modello, purché ci entri.
+
+![La riga di arresto per il credito esaurito su DeepSeek, con i pulsanti Cambia modello e Riprova](images/readme-stop-line.png)
 
 ## La chiave resta su questo computer
 
-OpenComputer funziona con ChatGPT, OpenAI, Claude, DeepSeek e OpenRouter: accedi con il tuo account ChatGPT, oppure collega OpenAI, Claude, DeepSeek e OpenRouter con una chiave API. Gli altri servizi della griglia si collegano con una chiave o un token: OpenCode Go, OpenCode, Hugging Face, fal.ai, Replicate, Google Gemini, ElevenLabs e Suno (con l'eventuale indirizzo del gateway). GitHub Copilot passa dalla CLI ufficiale con `copilot login` oppure da un token GitHub facoltativo, mentre i modelli locali come Ollama e LM Studio e un'API personalizzata compatibile con OpenAI si collegano con il loro indirizzo, e per l'API la chiave è facoltativa. Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo, e la lista dei modelli arriva da ogni provider stesso. Qualsiasi chat si può anche chiudere con una password: è cifratura vera sul tuo computer, non una schermata di blocco.
+Accedi con il tuo account ChatGPT oppure collega OpenAI, Claude (Anthropic), DeepSeek e OpenRouter con una chiave API. Puoi collegare anche gli altri servizi della griglia.
+
+- **OpenCode Go, OpenCode, Hugging Face, fal.ai, Replicate, Google Gemini, ElevenLabs e Suno** si collegano con una chiave o un token. Per Suno puoi indicare anche l’indirizzo del gateway.
+- **GitHub Copilot** usa la CLI ufficiale. Puoi accedere con `copilot login` o usare un token GitHub.
+- Per **modelli locali e API personalizzate compatibili con OpenAI** inserisci il loro indirizzo. Per l’API la chiave è facoltativa.
+
+![Le prime righe della griglia dei servizi che si possono collegare](images/readme-providers.png)
+
+Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo quando la cifratura è disponibile, e l’elenco dei modelli arriva da ogni provider. Puoi proteggere qualsiasi chat con una password. Il suo contenuto viene cifrato sul tuo computer. Se dimentichi la password, la chat non si può recuperare.
+
+OpenComputer non raccoglie né invia statistiche d’uso.
 
 ## Si apre con il computer
 
-L'app parte con una schermata propria. Il computer attraversa la nebbia, poi compare il nome OpenComputer.
+L’app parte con una schermata propria. Il computer attraversa la nebbia, poi compare il nome OpenComputer.
 
-![La schermata iniziale, con la mascotte computer e il campo del messaggio](images/readme-welcome.png)
+![La mascotte computer e il campo del messaggio in una nuova chat](images/readme-welcome.png)
 
 ## Compilalo tu
 
-Lo stesso codice gira su Windows, macOS e Linux. Serve Node.js 22 o più recente.
+Lo stesso codice gira su Windows, macOS e Linux. Serve Node.js 22.12 o più recente.
 
 ```
 npm ci
 npm start
 ```
 
-`npm start` avvia l'app direttamente dal codice. Per creare un installer, esegui il comando del tuo sistema su quel sistema:
+`npm start` avvia l’app direttamente dal codice. Per creare un installer, esegui sul tuo sistema il comando corrispondente.
 
-- Windows: `npm run dist` crea `dist/OpenComputer-<versione>-Setup.exe`
-- macOS: `npm run dist:mac` crea `dist/OpenComputer-<versione>-mac.dmg`
-- Linux: `npm run dist:linux` crea `dist/OpenComputer-<versione>-linux.tar.gz`
+- Su **Windows**, `npm run dist` crea `dist/OpenComputer-<versione>-Setup.exe`
+- Su **macOS**, `npm run dist:mac` crea `dist/OpenComputer-<versione>-mac.dmg`
+- Su **Linux**, `npm run dist:linux` crea `dist/OpenComputer-<versione>-linux.tar.gz`
 
-Senza un Mac o una macchina Linux a portata di mano, un fork può compilare entrambi su GitHub: attiva le Actions, apri Build e premi Run workflow. I file compaiono nella pagina di quella esecuzione.
+Per compilare i pacchetti Mac e Linux su GitHub, crea una copia del repository con Fork, attiva le Actions, apri **Build** e premi **Run workflow**. I file compaiono nella pagina di quell’esecuzione.
 
 ## Chi usa il nome OpenComputer
 
-Se stai lavorando a un progetto legato a OpenComputer che usa «opencomputer» come parte del nome, per esempio «opencomputer-dashboard» o «opencomputer-mobile», aggiungi una nota al tuo README per chiarire che non è costruito dall'autore di OpenComputer e non è affiliato a lui in alcun modo.
+Se il nome del tuo progetto include OpenComputer, per esempio `opencomputer-dashboard` o `opencomputer-mobile`, indica nel README chi lo ha creato e che il progetto è indipendente da OpenComputer e dal suo autore.
 
 ## Licenza
 
-OpenComputer è distribuito con [licenza MIT](LICENSE).
+OpenComputer è distribuito con [licenza MIT](LICENSE), che riporta gli avvisi di copyright. Il carattere **Allo** di **Josh Puckett** è distribuito con [SIL Open Font License 1.1](fonts/OFL.txt). In **Impostazioni → Informazioni** trovi la versione e l’autore di OpenComputer, **Alessandro Striano**.
