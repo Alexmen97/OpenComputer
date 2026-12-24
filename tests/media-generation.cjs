@@ -356,9 +356,9 @@ async function main() {
 
  await test('Helper mascots take each helper tone and the computer eyes stay visible (D3, D6)', () => {
   const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
-  assert.equal((css.match(/--computer-screen: rgb\(var\(--ghost-rgb\)\);/g) || []).length, 2);
-  assert.ok(/\.helper-island computer-thinking \{[^}]*--computer-screen: rgb\(var\(--ghost-rgb\)\);/.test(css));
-  assert.ok(/\.helper-launch-ghost \{[^}]*--computer-screen: rgb\(var\(--ghost-rgb\)\);/.test(css));
+  assert.equal((css.match(/--computer-screen: rgb\(var\(--computer-rgb\)\);/g) || []).length, 2);
+  assert.ok(/\.helper-island computer-thinking \{[^}]*--computer-screen: rgb\(var\(--computer-rgb\)\);/.test(css));
+  assert.ok(/\.helper-launch-ghost \{[^}]*--computer-screen: rgb\(var\(--computer-rgb\)\);/.test(css));
   assert.ok(css.includes('svg.glyph-computer .glyph-computer-eye { fill: currentColor; }'));
   assert.ok(css.includes(':is(.notify-app, .notify-toast-from) svg.glyph-computer .glyph-computer-eye { fill: var(--computer-pupil, #182633); }'));
  });

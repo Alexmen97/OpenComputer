@@ -101,7 +101,7 @@
 .chats-archive-empty { color: var(--fg-secondary); }
 .chats-archive-preview, .chats-archive-time { color: var(--fg-tertiary); }
 .chats-archive-nav .chats-all-count { color: var(--fg-primary); }
-html[data-scene] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
+html[data-scene]:not([data-tone="light"]) .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
 
 /* Testo terziario sulle trame: Grafite + Puntini e Sabbia + Puntini. */
 :root[data-texture]:not([data-theme="light"]) { --fg-tertiary-opacity: 0.66; }
@@ -126,8 +126,8 @@ html[data-scene] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(-
 .user-md del { opacity: 0.76; }
 
 /* Barra animata: bianco 0,96 / 0,86 / 0,80; riga scelta 0,12 con secondario 0,94 e terziario ≥0,92; hover 0,08. */
-html[data-scene] .sidebar,
-html[data-scene] .titlebar {
+html[data-scene]:not([data-tone="light"]) .sidebar,
+html[data-scene]:not([data-tone="light"]) .titlebar {
   --fg-rgb: 255, 255, 255;
   --fg-primary-opacity: 0.96;
   --fg-secondary-opacity: 0.86;
@@ -136,23 +136,23 @@ html[data-scene] .titlebar {
 }
 
 /* In the light theme the opaque sidebar ground applies only with no animated scene behind it. */
-html[data-scene] .sidebar { background: transparent; --cal-red: #FFBEB5; --danger-rgb: 255, 190, 181; }
+html[data-scene]:not([data-tone="light"]) .sidebar { background: transparent; --cal-red: #FFBEB5; --danger-rgb: 255, 190, 181; }
 
-html[data-scene] .sidebar .chat-row:not(.is-active):hover,
-html[data-scene] .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.08); }
-html[data-scene] .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.86); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:not(.is-active):hover,
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.08); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.86); }
 
-html[data-scene] .chats-list .chat-row.is-active {
+html[data-scene]:not([data-tone="light"]) .chats-list .chat-row.is-active {
   background: rgba(255, 255, 255, 0.12);
   box-shadow: none;
-  --fg-secondary-opacity: 0.94;
-  --fg-tertiary-opacity: 0.92;
-  --fg-secondary: rgba(var(--fg-rgb), 0.94);
-  --fg-tertiary: rgba(var(--fg-rgb), 0.92);
+  --fg-secondary-opacity: 1;
+  --fg-tertiary-opacity: 1;
+  --fg-secondary: rgb(var(--fg-rgb));
+  --fg-tertiary: rgb(var(--fg-rgb));
 }
 
 /* Indicatore bianco di 2 px all'inizio della riga scelta, centrato e dentro il raggio. */
-html[data-scene] .chats-list .chat-row.is-active::before {
+html[data-scene]:not([data-tone="light"]) .chats-list .chat-row.is-active::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -165,8 +165,8 @@ html[data-scene] .chats-list .chat-row.is-active::before {
   pointer-events: none;
 }
 
-html[data-scene] .sidebar .chats-folder.is-open > .chats-folder-head,
-html[data-scene] .sidebar .chats-folder.is-calendar.is-open .chats-folder-head {
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder.is-open > .chats-folder-head,
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder.is-calendar.is-open .chats-folder-head {
   background: rgba(255, 255, 255, 0.12);
   --fg-secondary-opacity: 0.94;
   --fg-tertiary-opacity: 0.92;
@@ -175,14 +175,39 @@ html[data-scene] .sidebar .chats-folder.is-calendar.is-open .chats-folder-head {
 }
 
 /* Tratto bianco delle icone dei comandi sopra la scena (il corallo chiaro resta ai segni d'allerta). */
-html[data-scene] .sidebar :is(.chats-folder-icon, .chats-folder-action) { color: rgba(255, 255, 255, 0.92); }
-html[data-scene] .sidebar .chats-folder-head:hover .chats-folder-icon,
-html[data-scene] .sidebar .chats-folder-action:is(:hover, :focus-visible) { color: #fff; }
+html[data-scene]:not([data-tone="light"]) .sidebar :is(.chats-folder-icon, .chats-folder-action) { color: rgba(255, 255, 255, 0.92); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder-head:hover .chats-folder-icon,
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder-action:is(:hover, :focus-visible) { color: #fff; }
 
 /* Focus bianco di 2 px sui comandi della barra animata, distinto dall'indicatore della riga scelta. */
-html[data-scene] .sidebar :focus-visible,
-html[data-scene] .titlebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-html[data-scene] .sidebar .chat-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: none; }
+html[data-scene]:not([data-tone="light"]) .sidebar :focus-visible,
+html[data-scene]:not([data-tone="light"]) .titlebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:focus-visible { outline: 2px solid #fff; outline-offset: -2px; box-shadow: none; }
+
+/* Scene chiare (pietra, foschia, rosa, salvia, tortora): inchiostro scuro sulla stoffa chiara, niente bianco. */
+html[data-tone="light"] .sidebar,
+html[data-tone="light"] .titlebar {
+  --fg-rgb: 26, 26, 31;
+  --fg-primary-opacity: 0.9;
+  --fg-secondary-opacity: 0.8;
+  --fg-tertiary-opacity: 0.68;
+  --fg-quaternary-opacity: 0.16;
+  color: var(--fg-primary);
+  text-shadow: none;
+}
+
+html[data-tone="light"] .sidebar { background: transparent; }
+html[data-tone="light"] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
+html[data-tone="light"] .chats-list .chat-row.is-active { background: rgba(255, 255, 255, 0.6); box-shadow: none; }
+html[data-tone="light"] .sidebar .chat-row:not(.is-active):hover,
+html[data-tone="light"] .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.45); }
+html[data-tone="light"] .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.86); }
+html[data-tone="light"] .sidebar :is(.chats-folder-icon, .chats-folder-action) { color: rgba(var(--fg-rgb), 0.9); }
+html[data-tone="light"] .sidebar .chats-folder-head:hover .chats-folder-icon,
+html[data-tone="light"] .sidebar .chats-folder-action:is(:hover, :focus-visible) { color: rgb(var(--fg-rgb)); }
+html[data-tone="light"] .sidebar :focus-visible,
+html[data-tone="light"] .titlebar :focus-visible { outline: 2px solid rgb(var(--link-rgb)); outline-offset: 2px; }
+html[data-tone="light"] .sidebar .chat-row:focus-visible { outline: 2px solid rgb(var(--link-rgb)); outline-offset: -2px; box-shadow: none; }
 
 /* Avvisi: segno del problema durante l'attesa, Riprova ora, focus, puntini. */
 .notice[data-kind="wait"] .notice-mark { color: #F39C93; }

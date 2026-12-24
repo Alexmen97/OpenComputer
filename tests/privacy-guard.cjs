@@ -60,10 +60,10 @@ for (const [name, pattern] of forbidden) {
  check(`gone: ${name}`, hits.length === 0, hits.join(', '));
 }
 
-// 4. The new version is registered as 1.6.7 without a statistics line, and package.json is at 1.6.7.
+// 4. The new version is registered as 1.6.8 without a statistics line, and package.json is at 1.6.8.
 const whatsNew = sources.get('whats-new.js');
-check('News 1.6.7 entry exists and has no statistics sign', /'1\.6\.7': \{/.test(whatsNew) && !/telemetry/i.test(whatsNew));
-check('package.json is 1.6.7', JSON.parse(sources.get('package.json')).version === '1.6.7');
+check('News 1.6.8 entry exists and has no statistics sign', /'1\.6\.8': \{/.test(whatsNew) && !/telemetry/i.test(whatsNew));
+check('package.json is 1.6.8', JSON.parse(sources.get('package.json')).version === '1.6.8');
 const pkg = JSON.parse(sources.get('package.json'));
 check('test script names no statistics test', !/tests\/telemetry\.cjs|tests\/stats-server\.cjs/.test(pkg.scripts.test));
 

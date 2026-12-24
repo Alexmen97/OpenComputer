@@ -586,7 +586,7 @@ class HelperLaunchCard {
    const itemHead = element('div', 'helper-launch-item-head');
    const mascot = document.createElement('computer-thinking');
    mascot.className = 'helper-launch-ghost';
-   mascot.style.setProperty('--ghost-rgb', entry.tone);
+   mascot.style.setProperty('--computer-rgb', entry.tone);
    itemHead.append(mascot, element('span', 'helper-launch-item-name', entry.title));
    if (entry.agentSuggested) itemHead.append(element('span', 'helper-launch-badge', I18n.t('helpers.launch.suggested')));
    if (entry.task) itemHead.append(element('span', 'helper-launch-item-task', entry.task));

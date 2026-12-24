@@ -40,7 +40,7 @@ function ago(time, now = Date.now()) {
  if (d < HOUR) return I18n.t('time.minutes', { n: Math.floor(d / MINUTE) });
  if (d < DAY) return I18n.t('time.hours', { n: Math.floor(d / HOUR) });
  if (d < WEEK) return I18n.t('time.days', { n: Math.floor(d / DAY) });
- if (d < 5 * WEEK) return `${Math.floor(d / WEEK)}w`;
+ if (d < 5 * WEEK) return I18n.t('time.weeks', { n: Math.floor(d / WEEK) });
  return new Date(time).toLocaleDateString(I18n.lang, { month: 'short', day: 'numeric' });
 }
 

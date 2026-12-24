@@ -197,7 +197,7 @@ class EffortPaint {
   this.root.style.display = t > 0 ? '' : 'none';
   this.panel.style.setProperty('--paint', smooth(phase(t, 0.3, 0.9)).toFixed(3));
   this.ghostVisible(t > 0);
-  this.holder.style.setProperty('--ghost-appear', (phase(t, 0.05, 0.25) * smooth(phase(bloom, 0.25, 0.6))).toFixed(3));
+  this.holder.style.setProperty('--computer-appear', (phase(t, 0.05, 0.25) * smooth(phase(bloom, 0.25, 0.6))).toFixed(3));
   this.holder.style.transform = `translate(-50%, -50%) scale(${Math.max(0, backOut(phase(t, 0.08, 0.38)) * backOut(phase(bloom, 0.25, 0.75))).toFixed(3)})`;
   if (t <= 0) return;
 

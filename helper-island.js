@@ -38,7 +38,7 @@ const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Ma
 // A class set only when it changes: a change to the plan island's classes is watched, and Chromium tells of a class
 // removed that was not there as of a change, so a plain remove would be heard again, without end.
 const flag = (el, name, on) => { if (el.classList.contains(name) !== on) el.classList.toggle(name, on); };
-const ghost = tone => { const g = document.createElement('computer-thinking'); g.style.setProperty('--ghost-rgb', tone); return g; };
+const ghost = tone => { const g = document.createElement('computer-thinking'); g.style.setProperty('--computer-rgb', tone); return g; };
 
 class HelperIsland {
  constructor({ main, chat, plan = null }) {
