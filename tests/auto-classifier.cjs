@@ -95,6 +95,31 @@ async function main() {
  for (const [name, args] of greyCases) {
   check(`Grey zone allows evaluation of ${name}: ${JSON.stringify(args).slice(0, 60)}`, AutoJudge.isHardRedLine(name, args, { cwd }) === false);
  }
+ // A04: sensitive reads are red lines; ordinary reads, ordinary browser actions and built-in tools stay free.
+ check('A04: read_file on a sensitive credential path is a red line',
+  AutoJudge.isHardRedLine('read_file', { path: 'C:\\Users\\Demo\\.ssh\\id_rsa' }, { cwd }) === true &&
+  AutoJudge.isHardRedLine('read_file', { path: 'C:\\Users\\Demo\\Project\\.env' }, { cwd }) === true &&
+  AutoJudge.isHardRedLine('read_file', { path: 'notes.txt' }, { cwd }) === false);
+ check('A04: browser submit and sensitive file tools stay rigid; ordinary browser actions and built-in tools stay free',
+  AutoJudge.isHardRedLine('browser_type', { ref: 1, text: 'x', submit: true }, { cwd }) === true &&
+  AutoJudge.isHardRedLine('browser_snapshot', {}, { cwd }) === false &&
+  AutoJudge.isHardRedLine('browser_type', { ref: 1, text: 'x' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('read_file', { path: 'C:\\Users\\Demo\\Chats\\c1\\..\\..\\..\\.ssh\\id_rsa' }, { cwd: 'C:\\Users\\Demo\\Chats\\c1' }) === true &&
+  AutoJudge.isHardRedLine('pdf_pages', { path: 'docs\\report.pdf', pages: '1' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('list_files', { path: 'src' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('list_files', { path: 'C:\\Users\\Demo\\.aws' }, { cwd }) === true &&
+  AutoJudge.isHardRedLine('video_frames', { path: 'clips\\demo.mp4' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('video_frames', { path: 'C:\\Users\\Demo\\.ssh\\id_rsa' }, { cwd }) === true &&
+  AutoJudge.isHardRedLine('web_search', { query: 'x' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('fetch_url', { url: 'https://example.test' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('find_media', { query: 'x' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('skill', { name: 'x' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('mcp_manage', { action: 'list' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('plugin_manage', { action: 'list' }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('mcp_resource', {}, { cwd }) === false &&
+  AutoJudge.isHardRedLine('mcp_prompt', {}, { cwd }) === false &&
+  AutoJudge.isHardRedLine('show_pictures', { pictures: [{ url: 'https://example.test/a.png' }] }, { cwd }) === false &&
+  AutoJudge.isHardRedLine('show_pictures', { pictures: [{ path: 'C:\\Users\\Demo\\.ssh\\id_rsa' }] }, { cwd }) === true);
 
  // 3. Min-effort config uses ONLY the chat's own model
  const settingsStub = {
@@ -186,10 +211,18 @@ async function main() {
    src.includes("'deed.checking':"));
  }
 
- // 9. Verify chat.js only invokes AutoJudge when mode === 'auto' (never ASK)
+ // 9. Verify chat.js only invokes AutoJudge when mode === 'auto' (never ASK), after the rigid Auto prohibitions
+ // (A04) which ask before model and hooks and cannot be overridden by a rule allow.
  const chatSrc = read('chat.js');
- check('chat.js guards AutoJudge strictly to auto mode and non-rule-forced asks',
-  chatSrc.includes("if (asks && this.modeOf(conv) === 'auto' && ruled?.asks !== true && !turn.queue.length && window.AutoJudge?.enabled?.())"));
+ check('chat.js guards AutoJudge strictly to auto mode, non-rule-forced and non-rigid asks',
+  chatSrc.includes("const rigid = chatMode === 'auto' && !!window.AutoJudge?.isHardRedLine?.(name, args, { cwd, apart, panel: browserPanel });") &&
+  chatSrc.includes("if (asks && chatMode === 'auto' && !rigid && ruled?.asks !== true && !turn.queue.length && window.AutoJudge?.enabled?.())") &&
+  chatSrc.includes("if (!permitted?.allow || rigid) {"));
+ const helperSrc = read('helpers.js');
+ check('helpers.js guards AutoJudge strictly to auto mode, non-rigid asks, and ignores hook allows on rigid steps',
+  helperSrc.includes("const rigid = helperMode === 'auto' && !!window.AutoJudge?.isHardRedLine?.(name, args, { cwd, apart, panel });") &&
+  helperSrc.includes("if (asks && helperMode === 'auto' && !rigid && ruled?.asks !== true && window.AutoJudge?.enabled?.())") &&
+  helperSrc.includes("if (permitted?.allow && !rigid) asks = false;"));
 
  // 10. D6: protected paths of OpenComputer, on Windows and macOS, from shell and write tools
  for (const [name, args] of [

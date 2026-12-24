@@ -19,7 +19,11 @@ async function main() {
  } }, console, AbortController, DOMException, setTimeout, clearTimeout, TextEncoder, TextDecoder, Uint8Array, btoa, atob,
  crypto: require('node:crypto').webcrypto, URL, I18n: { t: key => key }, Usage: { parts: () => null }, Skills: { blocks: () => '' }, Providers: {}, AgentLine: { show() {}, deed: () => '' } };
  vm.createContext(c);
+ const a04Store = new Map();
+ c.localStorage = c.window.localStorage = { getItem: k => a04Store.has(k) ? a04Store.get(k) : null, setItem: (k, v) => a04Store.set(k, String(v)) };
+ c.window.Providers = c.Providers;
  vm.runInContext(read('agent-tools.js'), c);
+ vm.runInContext(read('auto-judge.js'), c);
  const A = c.AgentTools = c.window.AgentTools;
  await A.run('browser_snapshot', {}, { id: 'fixture', cwd: 'C:\\project' });
  const opts = { cwd: 'C:\\project' };
@@ -144,6 +148,53 @@ async function main() {
  await chat.useTool(conv, turn(), view, call(A.shell, { command }));
  check('ASK exceptions do not change AUTO’s safeguards', asked === autoAsked + 1);
  check('The original ASK mode itself was never changed by a grant', live.lib.chat('a').mode === undefined);
+
+ // A04 (piano 1.6.7, fase 2a): at the normal entry point a sensitive read in Auto shows the confirmation card and
+ // never reaches the tool without the user's yes, even if the fake model would answer ALLOW or a hook would allow it.
+ chat.ruleBefore = async () => null; chat.rulePermission = async () => null;
+ let a04Card = 0, a04Runs = 0, a04Judge = 0, a04Answer = 'deny';
+ chat.approve = async () => { a04Card++; return a04Answer; };
+ A.run = async name => { a04Runs++; return `ran:${name}`; };
+ c.window.Providers.stream = async () => { a04Judge++; return { content: '{"verdict":"ALLOW","reason":"ok"}', usage: { prompt_tokens: 1, completion_tokens: 1 } }; };
+ const a04Turn = () => ({ controller: new AbortController(), queue: [], approvals: new Set() });
+ const a04View = { status: {}, el: { isConnected: false } };
+ const a04Read = call('read_file', { path: 'C:\\Users\\Demo\\.ssh\\id_rsa' });
+ chat.settings.mode = 'auto';
+ chat.ruleBefore = async () => ({ asks: false, args: null, rule: 'fake-hook-allow', notes: '' });
+ chat.rulePermission = async () => ({ allow: true, args: null });
+ await chat.useTool(conv, a04Turn(), a04View, a04Read);
+ check('A04: Auto sensitive read shows the confirmation card, calls no judge and runs no tool without consent',
+  a04Card === 1 && a04Runs === 0 && a04Judge === 0);
+ a04Answer = 'allow';
+ const a04Result = await chat.useTool(conv, a04Turn(), a04View, a04Read);
+ check('A04: a rule/hook allow cannot skip the card; after consent the read runs once',
+  a04Card === 2 && a04Runs === 1 && a04Judge === 0 && String(a04Result).includes('ran:read_file'));
+ a04Answer = 'deny';
+ chat.rulePermission = async () => ({ deny: 'Error: denied by rule', args: null });
+ const a04DenyCard = a04Card, a04DenyRuns = a04Runs;
+ const a04Denied = await chat.useTool(conv, a04Turn(), a04View, a04Read);
+ check('A04: a rule deny still stops a rigid step without a card or a tool run',
+  String(a04Denied).includes('denied by rule') && a04Card === a04DenyCard && a04Runs === a04DenyRuns);
+ chat.ruleBefore = async () => null; chat.rulePermission = async () => null;
+ const a04RunBefore = a04Runs, a04CardBefore = a04Card;
+ await chat.useTool(conv, a04Turn(), a04View, call('read_file', { path: 'C:\\project\\notes.txt' }));
+ check('A04: an ordinary read inside the project stays free in Auto (no card, no judge)',
+  a04Card === a04CardBefore && a04Runs === a04RunBefore + 1 && a04Judge === 0);
+ const a04CardBefore2 = a04Card, a04RunBefore2 = a04Runs;
+ await chat.useTool(conv, a04Turn(), a04View, call('browser_type', { ref: 1, text: 'x', submit: true }));
+ check('A04: another rigid Auto prohibition (browser submit) asks before the tool, zero invocations on deny',
+  a04Card === a04CardBefore2 + 1 && a04Runs === a04RunBefore2 && a04Judge === 0);
+ chat.settings.mode = 'ask'; const a04CardBefore3 = a04Card, a04RunBefore3 = a04Runs;
+ await chat.useTool(conv, a04Turn(), a04View, a04Read);
+ check('A04: ASK behaviour is unchanged for the same sensitive read (card, no tool on deny)',
+  a04Card === a04CardBefore3 + 1 && a04Runs === a04RunBefore3);
+ chat.settings.mode = 'auto';
+ c.localStorage.setItem(c.window.AutoJudge.STORAGE_KEY, '0');
+ const a04CardBefore4 = a04Card, a04RunBefore4 = a04Runs;
+ await chat.useTool(conv, a04Turn(), a04View, a04Read);
+ check('A04: with the smart Auto switch off the sensitive read still asks and the model is never called',
+  c.window.AutoJudge.enabled() === false && a04Card === a04CardBefore4 + 1 && a04Runs === a04RunBefore4 && a04Judge === 0);
+ c.localStorage.setItem(c.window.AutoJudge.STORAGE_KEY, '1');
  console.log(`\n${count} checks passed`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

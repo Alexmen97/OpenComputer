@@ -64,4 +64,39 @@ for (const theme of ['dark', 'light']) for (const id of p.ChatTexture.names) {
 }
 const words = [...ids('bubble'), ...ids('ground'), ...p.ChatTexture.names].map(id => `look.${id}`).concat('settings.look.texture', 'look.texture.none');
 check('Every language names them', ['', '-ru', '-uk', '-fr', '-it', '-pt', '-zh'].map(lang => words.filter(word => !read(`i18n${lang}.js`).includes(`'${word}'`))), [[], [], [], [], [], [], []]);
+// ---- Design 1.6.7 D01/D02: empty rows readable in both themes; six default colours in rgb() form readable by
+// splash.js, theme.js and lock-ui.js; the default message bubble follows the chosen ground (look.js).
+const css = read('styles.css');
+const cssBlock = selector => { const at = css.indexOf(selector); if (at < 0) return ''; const open = css.indexOf('{', at); let depth = 0; for (let i = open; i < css.length; i++) { if (css[i] === '{') depth++; else if (css[i] === '}' && --depth === 0) return css.slice(open + 1, i); } return ''; };
+const token = (block, name) => (new RegExp(`--${name}:\\s*([^;]+);`).exec(block) || [])[1]?.trim() || '';
+const rgb = value => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+const darkBlock = cssBlock(':root,\n[data-theme="dark"] {'), lightBlock = cssBlock('[data-theme="light"] {');
+const emptyCss = read('design-167.css');
+check('D01: empty sidebar rows use the secondary ink, not the faded 0.35 rule', /\.chats-empty\s*\{\s*color:\s*var\(--fg-secondary\);\s*\}/.test(emptyCss) && /html\[data-scene\] \.sidebar :is\(\.chats-empty, \.chats-archive-empty\)\s*\{\s*color:\s*var\(--fg-secondary\);\s*\}/.test(emptyCss));
+for (const [theme, block] of [['dark', darkBlock], ['light', lightBlock]]) {
+ const bg = rgb(token(block, 'app-bg')), fg = rgb(token(block, 'fg-rgb')), alpha = Number(token(block, 'fg-secondary-opacity'));
+ const shown = fg.map((value, k) => value * alpha + bg[k] * (1 - alpha));
+ check(`D01: empty rows read at 4.5:1 or more on the ${theme} theme`, contrast(shown, bg) >= 4.5);
+ for (const name of ['app-bg', 'chat-bg', 'titlebar-symbols']) {
+  const value = token(block, name);
+  check(`D02: --${name} on the ${theme} theme is a complete rgb() value`, /^rgb\(\d+, \d+, \d+\)$/.test(value) && rgb(value).length === 3);
+ }
+ // The three readers, with their own expressions: splash.js channels(), theme.js hex(), lock-ui.js cover().
+ const read = name => token(block, name);
+ const channels = color => (/rgba?\(([^)]+)\)/.exec(color)?.[1] || '0, 0, 0').split(',').map(Number);
+ const toHex = color => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color); return m ? `#${m.slice(1, 4).map(n => (+n).toString(16).padStart(2, '0')).join('')}` : ''; };
+ const cover = alpha => { const [r, g, b] = read('chat-bg').match(/[\d.]+/g) || [0, 0, 0]; return `rgba(${r}, ${g}, ${b}, ${alpha})`; };
+ const want = theme === 'dark'
+  ? { bg: [15, 16, 20], app: '#0f1014', symbols: '#97958e', cover: 'rgba(21, 22, 27, 0.5)' }
+  : { bg: [241, 240, 236], app: '#f1f0ec', symbols: '#66635b', cover: 'rgba(250, 249, 246, 0.5)' };
+ check(`D02: the ${theme} opening reads the app background (splash.js channels)`, channels(read('app-bg')), want.bg);
+ check(`D02: the ${theme} title bar reads app background and symbols (theme.js hex)`, [toHex(read('app-bg')), toHex(read('titlebar-symbols'))], [want.app, want.symbols]);
+ check(`D02: the ${theme} lock frost reads the chat block (lock-ui.js cover)`, cover(0.5), want.cover);
+}
+const pD = page({ dark: { ground: 'nebula' } }, 'dark'), pL = page({ light: { ground: 'cream' } }, 'light');
+check('Default message bubble follows the chosen ground in dark (+10 x lift) and light (-11)', [
+ pD.root.dataset.ground, pD.style.get('--user-bg'), pL.root.dataset.ground, pL.style.get('--user-bg'),
+], ['nebula', 'rgb(40, 26, 58)', 'cream', 'rgb(244, 238, 225)']);
+const plain = page();
+check('Without a ground pick the bubble keeps the theme default and no data-ground is written', [plain.root.dataset.ground ?? null, plain.style.has('--user-bg')], [null, false]);
 console.log(`look: ${passed} checks passed`);

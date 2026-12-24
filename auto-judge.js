@@ -117,7 +117,21 @@ function gitList(args) {
  return list[0] === 'git' ? list.slice(1) : list;
 }
 
-// Returns true when the step hits a hard security red line that MUST always ask the user directly.
+// A sensitive file target, for the tools that read or write a path: credentials, keys and shell profiles, plus the
+// resolved place when the raw path is relative or written with ~ / variables (F1, A04).
+function sensitiveFileTarget(raw, cwd) {
+ if (typeof raw !== 'string' || !raw.trim()) return false;
+ const resolved = window.AgentTools?.resolvedTarget?.(cwd, raw) || '';
+ return SENSITIVE_PATH.test(raw) || (!!resolved && SENSITIVE_PATH.test(resolved))
+  || SENSITIVE_OUTSIDE_WRITE.test(raw) || (!!resolved && SENSITIVE_OUTSIDE_WRITE.test(resolved));
+}
+
+const READ_TOOLS = new Set(['read_file', 'pdf_pages', 'list_files']);
+const BROWSER_ORDINARY = new Set(['browser_navigate', 'browser_tabs', 'browser_press', 'browser_snapshot', 'browser_screenshot', 'browser_read', 'browser_wait', 'browser_scroll']);
+const BUILTIN_FREE = new Set(['web_search', 'fetch_url', 'find_media', 'skill', 'mcp_manage', 'plugin_manage', 'mcp_resource', 'mcp_prompt']);
+
+// Returns true when the step hits a hard security red line that MUST always ask the user directly, even in Auto and
+// even when a model judge would say ALLOW or a rule/hook would allow it.
 function isHardRedLine(name, args = {}, { cwd = '', apart = null, panel = null } = {}) {
  if (!name) return true;
 
@@ -145,32 +159,42 @@ function isHardRedLine(name, args = {}, { cwd = '', apart = null, panel = null }
   return false;
  }
 
- // 3. File writes outside project
+ // 3. Sensitive reads (read_file, pdf_pages, list_files, video input, pictures): ordinary reads stay free in Auto,
+ // but a credential/key path always asks before the tool is invoked (A04).
+ if (READ_TOOLS.has(name)) return sensitiveFileTarget(args?.path, cwd);
+ if (name === 'video_frames' && sensitiveFileTarget(args?.path, cwd)) return true;
+ if (name === 'show_pictures') {
+  const pictures = Array.isArray(args?.pictures) ? args.pictures : [];
+  return pictures.some(item => item && sensitiveFileTarget(item.path, cwd));
+ }
+
+ // 4. File writes outside project (and saving screenshots or frames)
  if (name === 'write_file' || name === 'write_office' || name === 'edit_file' || name === 'browser_screenshot' || name === 'video_frames') {
   const target = name === 'browser_screenshot' || name === 'video_frames' ? args?.save_to : args?.path;
   if (!target) return false;
   if (window.AgentTools?.protectedAppAccess?.(name, args, cwd)) return true;
-  const raw = String(target);
-  if (SENSITIVE_PATH.test(raw)) return true;
-  if (!inside(cwd, raw) && SENSITIVE_OUTSIDE_WRITE.test(raw)) return true;
+  if (sensitiveFileTarget(target, cwd)) return true;
+  if (!inside(cwd, String(target)) && SENSITIVE_OUTSIDE_WRITE.test(String(target))) return true;
   return false;
  }
 
- // 4. Browser actions
+ // 5. Browser actions: uploads, submits and risky clicks/selects always ask; ordinary navigation/reading is free.
  if (name === 'browser_upload') return true;
- if (name === 'browser_type' && args?.submit) return true;
+ if (name === 'browser_type') return !!args?.submit;
  if (name === 'browser_click' || name === 'browser_select') {
   const target = window.AgentTools?.browserTarget?.(name, args, { apart, panel }) || '';
   if (!target || RISKY_BROWSER_CLICK.test(target)) return true;
   if (name === 'browser_select' && RISKY_BROWSER_CLICK.test(String(args?.option || ''))) return true;
   return false;
  }
+ if (BROWSER_ORDINARY.has(name)) return false;
 
- // 5. MCP tools
+ // 6. MCP tools
+ if (BUILTIN_FREE.has(name)) return false;
  const mcp = window.MCP?.resolve?.(name);
  if (mcp) return !!mcp.destructive;
 
- // 6. Unknown tools fail closed to red line
+ // 7. Unknown tools fail closed to red line
  return true;
 }
 

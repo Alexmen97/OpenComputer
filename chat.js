@@ -4870,15 +4870,20 @@ class Chat {
   // Kept by the turn, not on the call: the call is saved with the chat, and this holds the browser and the chat.
   const stepOf = { name, args, cwd, apart, panel: browserPanel, id: call.id, notes: ruled?.notes || '' };
   (turn.ruleSteps ||= new Map()).set(call.id, stepOf);
-  let asks = AgentTools.needsApproval(name, args, { mode: this.modeOf(conv), cwd, attached: this.attachedFiles(conv), apart, panel: browserPanel });
-  if (asks && this.modeOf(conv) === 'ask' && ruled?.asks !== true) {
+  const chatMode = this.modeOf(conv);
+  let asks = AgentTools.needsApproval(name, args, { mode: chatMode, cwd, attached: this.attachedFiles(conv), apart, panel: browserPanel });
+  if (asks && chatMode === 'ask' && ruled?.asks !== true) {
    const rule = AgentTools.approvalRule?.(name, args, { cwd, apart, panel: browserPanel });
    // Missing, locked or unreadable storage never grants access. Read on every step so a reset applies at once.
    if (rule && this.library.permissions) asks = !(await this.library.permissions(conv.id).catch(() => [])).includes(rule.key);
   }
-  if (ruled?.asks === true) asks = true;
+  // A04: in Auto a sensitive read (and every other rigid prohibition) asks before the tool runs. This comes before
+  // the model judge and any rule or hook allow: neither may replace the user's confirmation.
+  const rigid = chatMode === 'auto' && !!window.AutoJudge?.isHardRedLine?.(name, args, { cwd, apart, panel: browserPanel });
+  if (rigid) asks = true;
+  else if (ruled?.asks === true) asks = true;
   else if (ruled?.asks === false) asks = false;
-  if (asks && this.modeOf(conv) === 'auto' && ruled?.asks !== true && !turn.queue.length && window.AutoJudge?.enabled?.()) {
+  if (asks && chatMode === 'auto' && !rigid && ruled?.asks !== true && !turn.queue.length && window.AutoJudge?.enabled?.()) {
    if (!window.AutoJudge.isHardRedLine(name, args, { cwd, apart, panel: browserPanel })) {
     this.say(turn, view, { verb: I18n.t('deed.checking'), what: '' });
     const judged = await window.AutoJudge.evaluate({ conv, turn, settings: this.settings, name, args, cwd, apart, panel: browserPanel, signal: turn.controller.signal });
@@ -4891,7 +4896,7 @@ class Chat {
    const permitted = await this.rulePermission(conv, turn, { name, args, cwd, apart, panel: browserPanel });
    if (permitted?.deny) return permitted.deny;
    if (permitted?.args) { args = permitted.args; stepOf.args = args; }
-   if (!permitted?.allow) {
+   if (!permitted?.allow || rigid) {
     const answer = await this.approve(conv, turn, view, { name, args, cwd, apart, panel: browserPanel, rule: ruled?.rule || '' });
     if (answer !== 'allow') return answer === 'deny' ? TOOL_NOTES.declined : answer;
    }

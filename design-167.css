@@ -92,6 +92,10 @@
    Tutti i colori e le opacità misurati dalla specifica stanno qui; gli altri fogli non li ripetono.
    ============================================================================================ */
 
+/* D01: le righe vuote della barra laterale tornano al secondario leggibile (6,4:1 chiaro, 8,3:1 scuro). */
+.chats-empty { color: var(--fg-secondary); }
+html[data-scene] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
+
 /* Testo terziario sulle trame: Grafite + Puntini e Sabbia + Puntini. */
 :root[data-texture]:not([data-theme="light"]) { --fg-tertiary-opacity: 0.66; }
 :root[data-theme="light"][data-texture] { --fg-tertiary-opacity: 0.69; }

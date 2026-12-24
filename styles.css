@@ -49,7 +49,7 @@
   color-scheme: dark;
 
   /* C · Quaderno: carta e inchiostro. Canvas e chat profondi, senza ombre pesanti. */
-  --app-bg: #0F1014;
+  --app-bg: rgb(15, 16, 20);
   --frame: none;
   --card-lift: none;
   --row-hover-bg: rgba(255, 255, 255, 0.04);
@@ -61,8 +61,8 @@
   --pass-lift: none;
   --pass-focus-bg: #1B1C22;
   --pass-focus-edge: #A5B4FF;
-  --chat-bg: #15161B;
-  --titlebar-symbols: #97958E;
+  --chat-bg: rgb(21, 22, 27);
+  --titlebar-symbols: rgb(151, 149, 142);
 
   --splash-night: rgb(13, 14, 22);
   --splash-mist-deep: rgb(26, 30, 48);
@@ -180,7 +180,7 @@
   color-scheme: light;
 
   /* C · Quaderno: carta e inchiostro. Canvas e sidebar caldi, chat carta #FAF9F6. */
-  --app-bg: #F1F0EC;
+  --app-bg: rgb(241, 240, 236);
   --frame: none;
   --card-lift: none;
   --row-hover-bg: rgba(0, 0, 0, 0.035);
@@ -192,8 +192,8 @@
   --pass-lift: none;
   --pass-focus-bg: #FFFFFF;
   --pass-focus-edge: #2D3FA0;
-  --chat-bg: #FAF9F6;
-  --titlebar-symbols: #66635B;
+  --chat-bg: rgb(250, 249, 246);
+  --titlebar-symbols: rgb(102, 99, 91);
 
   --splash-night: rgb(243, 244, 250);
   --splash-mist-deep: rgb(200, 203, 230);

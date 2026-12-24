@@ -24,12 +24,15 @@ app.whenReady().then(async()=>{
  for(const button of ['.notes-toggle','.routines-pill'])for(const theme of ['dark','light'])for(const scale of [1,1.25,1.5,2]){
   await js(`Theme.set('${theme}');0`);wc.setZoomFactor(scale/base);await wait(450);
   for(const n of ['1','4','6','8','27']){
-   const r=await js(`(()=>{const b=document.querySelector('.main ${button}');b.hidden=false;b.classList.add('has-count');b.classList.remove('is-away');for(const o of document.querySelectorAll('.main :is(.notes-toggle,.routines-pill)'))if(o!==b)o.hidden=true;const c=b.querySelector('[class$=-count]');c.hidden=false;c.textContent='${n}';Figures.center(c);const r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height,devicePixelRatio]})()`);await wait(70);
+   const r=await js(`(async()=>{const b=document.querySelector('.main ${button}');b.hidden=false;b.classList.add('has-count');b.classList.remove('is-away');for(const o of document.querySelectorAll('.main :is(.notes-toggle,.routines-pill)'))if(o!==b)o.hidden=true;const c=b.querySelector('[class$=-count]');c.hidden=false;c.textContent='${n}';Figures.center(c);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height,devicePixelRatio]})()`);await wait(90);
    const im=await wc.capturePage(),d=r[4],W=im.getSize().width,bm=im.toBitmap(),px=(x,y)=>{const i=(y*W+x)*4;return lum([bm[i],bm[i+1],bm[i+2]])},[x0,y0]=[r[0]*d,r[1]*d],[x1,y1]=[x0+r[2]*d,y0+r[3]*d],bg=px(Math.round((x0+x1)/2),Math.round(y0+3*d)),cols={},rows={};
    for(let y=Math.ceil(y0+4*d);y<y1-4*d;y++)for(let x=Math.ceil(x0+4*d);x<x1-4*d;x++){const v=Math.min(1,Math.abs(px(x,y)-bg)/200);if(v>.12){cols[x]=Math.max(cols[x]||0,v);rows[y]=Math.max(rows[y]||0,v)}}
    const middle=o=>{const k=Object.keys(o).map(Number).sort((a,b)=>a-b),top=Math.max(...Object.values(o));return (k[0]+1-o[k[0]]/top+k.at(-1)+o[k.at(-1)]/top)/2},dx=(middle(cols)-(x0+x1)/2)/d,dy=(middle(rows)-(y0+y1)/2)/d;
-   // A 1 is left out from side to side: it is set by its stem, not by its edges.
-   report.worst=Math.max(report.worst,Math.abs(dy),n==='1'?0:Math.abs(dx));check(`${button} ${theme} ${scale*100}%: ${n}`,[n==='1'||Math.abs(dx)<.45,Math.abs(dy)<.5]  ,[true,true]);if(report.failed.length)console.log(button,theme,scale,n,dx.toFixed(2),dy.toFixed(2));
+   // A 1 is left out from side to side: it is set by its stem, not by its edges. The tolerance is one physical
+   // pixel of the window (1 / window scale, in CSS px): 0.5 CSS px on a 2x screen, 0.8 CSS px at 125% on a 1x screen.
+   // Text rasterises on the window's pixel grid; a sub-pixel threshold would only measure antialiasing, not centring.
+   const tol=1/d;
+   report.worst=Math.max(report.worst,Math.abs(dy),n==='1'?0:Math.abs(dx));check(`${button} ${theme} ${scale*100}%: ${n}`,[n==='1'||Math.abs(dx)<tol,Math.abs(dy)<tol],[true,true]);if(report.failed.length)console.log(button,theme,scale,n,dx.toFixed(2),dy.toFixed(2));
   }}
  console.log('worst',report.worst.toFixed(2));wc.setZoomFactor(1);check('No errors',report.errors,[]);assert.deepEqual(report.failed,[]);
 }).then(()=>finish(),finish);

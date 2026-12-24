@@ -117,9 +117,31 @@ async function main() {
   assert.equal(xlsxRead.office, 'xlsx');
   assert.equal(xlsxRead.sheets, 2);
   assert.ok(xlsxRead.text.includes('## Sheet: Расходы'));
+  assert.ok(xlsxRead.text.includes('| Статья | Сумма | Оплачено |'));
   assert.ok(xlsxRead.text.includes('| Аренда | 120000 | TRUE |'));
   assert.ok(xlsxRead.text.includes('=SUM(B2:B3)'));
   assert.ok(xlsxRead.text.includes('## Sheet: Сводка'));
+  assert.ok(xlsxRead.text.includes('| Показатель | Значение |'));
+
+  // R8.11 schema alignment: the field published by write_office is `headers`; two columns and one data row survive
+  // creation and reopening. The legacy `columns` name keeps working for existing callers.
+  const schemaXlsxPath = path.join(tmp, 'schema-headers.xlsx');
+  await Office.writeOffice(schemaXlsxPath, {
+   title: 'Schema QA',
+   sheets: [{ name: 'Inventario', headers: ['Prodotto', 'Qta'], rows: [['Pane', 2]] }],
+  }, { lang: 'it' });
+  const schemaXlsxRead = await Office.readOffice(schemaXlsxPath);
+  assert.ok(schemaXlsxRead.text.includes('| Prodotto | Qta |'), 'headers from the write_office schema are written');
+  assert.ok(schemaXlsxRead.text.includes('| Pane | 2 |'), 'the data row is kept under the headers');
+  const schemaXml = Office.readZip(fs.readFileSync(schemaXlsxPath)).get('xl/worksheets/sheet1.xml').toString('utf8');
+  assert.ok(schemaXml.includes('ySplit="1"'), 'the headers row is frozen as a header row');
+  const legacyXlsxPath = path.join(tmp, 'legacy-columns.xlsx');
+  await Office.writeOffice(legacyXlsxPath, {
+   title: 'Legacy QA',
+   sheets: [{ name: 'Legacy', columns: ['Colonna A', 'Colonna B'], rows: [['uno', 'due']] }],
+  }, { lang: 'it' });
+  const legacyXlsxRead = await Office.readOffice(legacyXlsxPath);
+  assert.ok(legacyXlsxRead.text.includes('| Colonna A | Colonna B |') && legacyXlsxRead.text.includes('| uno | due |'), 'columns still works');
 
   // 5. Native PPTX generation (true 16:9 screen16x9, bullets, table, speaker notes, dark theme)
   const pptxPath = path.join(tmp, 'pitch.pptx');
