@@ -142,6 +142,10 @@ function flyer(host, size, amount) {
  el.innerHTML = `${seal()}<span class="seal-outline">${Glyphs.padlock}</span>`;
  el.firstElementChild.style.setProperty('--seal', `${size}px`);
  host.append(el);
+ // The card's glass makes it the frame its fixed children are placed in: the flight is counted from the window instead.
+ const seat = el.getBoundingClientRect();
+ el.style.left = `${-seat.left}px`;
+ el.style.top = `${-seat.top}px`;
  setOpen(el.firstElementChild, amount);
  return el;
 }

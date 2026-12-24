@@ -12,7 +12,7 @@ function check(name, value) { assert.ok(value, name); count++; console.log('ok  
 const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 
 async function main() {
- const refs = { 1: 'link "More results"', 2: 'button "Buy now"', 3: 'button "Send"', 4: 'button "Удалить"', 5: 'combobox "Sort"', 6: 'button "Confirm"' };
+ const refs = { 1: 'link "More results"', 2: 'button "Buy now"', 3: 'button "Send"', 4: 'button "Удалить"', 5: 'combobox "Sort"', 6: 'button "Confirm"', 7: 'button "Acquista ora"', 8: 'button "Réserver"', 9: 'button "立即购买"' };
  const c = { window: { opencomputer: { platform: 'win32', tools: {} }, browserPanel: {
   run: async () => ({ text: 'Page: Fixture\nURL: https://fixture.invalid/', refs }), tabsLine: () => '',
   drive() {}, userHolds: () => false, took: () => false,
@@ -26,6 +26,7 @@ async function main() {
  vm.runInContext(read('auto-judge.js'), c);
  const A = c.AgentTools = c.window.AgentTools;
  await A.run('browser_snapshot', {}, { id: 'fixture', cwd: 'C:\\project' });
+ const realRun = A.run.bind(A);
  const opts = { cwd: 'C:\\project' };
  const rule = (name, args = {}, more = {}) => A.approvalRule(name, args, { ...opts, ...more });
  check('Web search has a repeatable action-kind rule', rule('web_search', { query: 'one' }).key === rule('web_search', { query: 'two' }).key);
@@ -45,6 +46,7 @@ async function main() {
  check('Saving frames somewhere else still asks', rule('video_frames', { save_to: 'frames' }).key !== rule('video_frames', { save_to: 'other' }).key);
  check('Ordinary browser links can be remembered', !!rule('browser_click', { ref: 1 }));
  check('Purchase, send, delete and confirmation clicks cannot be remembered', [2, 3, 4, 6].every(ref => !rule('browser_click', { ref })));
+ check('Delicate clicks in Italian, French and Chinese cannot be remembered either', [7, 8, 9].every(ref => !rule('browser_click', { ref })));
  check('Coordinate clicks and stale references cannot bypass approval', !rule('browser_click', { x: 1, y: 1 }) && !rule('browser_click', { ref: 100 }));
  check('Browser references belong to their own agent tab', !rule('browser_click', { ref: 1 }, { apart: {} }));
  check('Typing with submit never uses a remembered typing rule', !!rule('browser_type', { text: 'search' }) && !rule('browser_type', { text: 'send', submit: true }));
@@ -195,6 +197,63 @@ async function main() {
  check('A04: with the smart Auto switch off the sensitive read still asks and the model is never called',
   c.window.AutoJudge.enabled() === false && a04Card === a04CardBefore4 + 1 && a04Runs === a04RunBefore4 && a04Judge === 0);
  c.localStorage.setItem(c.window.AutoJudge.STORAGE_KEY, '1');
+
+ // S02, S03 and S01 (piano 1.6.7 §9): at the real entry point, in Auto with the fake judge answering ALLOW, delicate
+ // clicks in any language, a click by coordinates and a shell command naming a secret file show one card, run
+ // nothing and never ask the model. Synthetic page, paths and commands only.
+ chat.settings.mode = 'auto'; chat.ruleBefore = async () => null; chat.rulePermission = async () => null;
+ chat.sharedRefusal = () => null; chat.say = () => {}; a04Answer = 'deny';
+ const s02 = async run => { const cards = a04Card, runs = a04Runs; await run(); return [a04Card - cards, a04Runs - runs, a04Judge]; };
+ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ check('S02: Auto click on Buy now shows one card, runs nothing and never calls the model',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 2 }))), [1, 0, 0]));
+ check('S03: Auto click on Acquista ora shows one card, runs nothing and never calls the model',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 7 }))), [1, 0, 0]));
+ check('S02: Auto click by coordinates, with no element name, asks the user too',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { x: 120, y: 340 }))), [1, 0, 0]));
+ check('S01: Auto shell command cat .env shows one card, runs nothing and never calls the model',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call(A.shell, { command: 'cat .env', description: 'Read .env' }))), [1, 0, 0]));
+ check('S02: an ordinary link stays free in Auto (no card, no judge)',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 1 }))), [0, 1, 0]));
+ chat.ruleBefore = async () => ({ asks: false, args: null, rule: 'fake-hook-allow', notes: '' });
+ chat.rulePermission = async () => ({ allow: true, args: null });
+ check('S02: a rule/hook allow cannot skip the card for a delicate click',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 7 }))), [1, 0, 0]));
+ check('S01: a rule/hook allow cannot skip the card for cat .env',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call(A.shell, { command: 'cat .env', description: 'Read .env' }))), [1, 0, 0]));
+ chat.ruleBefore = async () => null; chat.rulePermission = async () => null;
+ const autoCards = a04Card, autoRuns = a04Runs;
+ chat.settings.mode = 'ask';
+ check('ASK still asks for a delicate click (no card in Auto, one in Ask)',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 2 }))), [1, 0, 0]));
+ chat.settings.mode = 'full';
+ check('Full access is unchanged: the same click runs without a card or the model',
+  same(await s02(() => chat.useTool(conv, a04Turn(), a04View, call('browser_click', { ref: 2 }))), [0, 1, 0]));
+ chat.settings.mode = 'auto';
+ check('The Auto and Ask/Full checks above left the counters consistent and the model was never asked', a04Card === autoCards + 1 && a04Runs === autoRuns + 1 && a04Judge === 0);
+
+ // The same for a helper (helpers.js): its step goes through Chat.prototype.helperTool, in the parent's Auto mode,
+ // with the fake judge still answering ALLOW; the helper's own browser tab has the same synthetic page.
+ c.Chat = c.window.Chat; c.window.dispatchEvent = () => {}; c.CustomEvent = function CustomEvent() {};
+ vm.runInContext(read('helpers.js'), c);
+ c.Helpers = c.window.Helpers;
+ const helperConv = { id: 'helper-1', record: { id: 'helper-1', folder: 'C:\\project' } };
+ helperConv.turn = { controller: new AbortController(), queue: [], approvals: new Set(), ruleSteps: new Map() };
+ await realRun('browser_snapshot', {}, { id: 'helper-snap', cwd: opts.cwd, apart: helperConv });
+ const helper = { id: 'h1', title: 'Prova', conv: helperConv, messages: [], log: [], files: new Set(), state: 'working' };
+ const parent = { id: 'a', record: live.lib.chat('a'), turn: { controller: new AbortController(), queue: [], approvals: new Set(), part: { view: { status: {}, el: { isConnected: false } } } } };
+ const helperCall = (name, args) => ({ id: 'hcall', function: { name, arguments: JSON.stringify(args) } });
+ check('S02 helper: a helper click on Acquista ora shows one card, runs nothing and never calls the model',
+  same(await s02(() => chat.helperTool(parent, helper, helperCall('browser_click', { ref: 7 }))), [1, 0, 0]));
+ check('S01 helper: a helper shell command cat .env asks the same way',
+  same(await s02(() => chat.helperTool(parent, helper, helperCall(A.shell, { command: 'cat .env', description: 'Read .env' }))), [1, 0, 0]));
+ chat.ruleBefore = async () => ({ asks: false, args: null, rule: 'fake-hook-allow', notes: '' });
+ chat.rulePermission = async () => ({ allow: true, args: null });
+ check('S02 helper: a rule/hook allow cannot skip the card for a helper click either',
+  same(await s02(() => chat.helperTool(parent, helper, helperCall('browser_click', { ref: 2 }))), [1, 0, 0]));
+ chat.ruleBefore = async () => null; chat.rulePermission = async () => null;
+ check('S02 helper: an ordinary link in the helper stays free in Auto',
+  same(await s02(() => chat.helperTool(parent, helper, helperCall('browser_click', { ref: 1 }))), [0, 1, 0]));
  console.log(`\n${count} checks passed`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

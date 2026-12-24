@@ -324,7 +324,57 @@ const SCHEMAS = [
 ];
 
 const BROWSER_FREE = new Set(['browser_snapshot', 'browser_screenshot', 'browser_read', 'browser_wait', 'browser_scroll']);
-const RISKY_CLICK = /\b(buy|purchase|order|checkout|check out|pay|payment|subscribe|donate|send|post|tweet|reply|publish|delete|remove|confirm|transfer|withdraw|book|reserve|sign up|register|unfollow|block|report)\b|купить|оплат|заказ|оформит|отправ|опубликов|удал|подтверд|перевест|подписа|заброн|зарегистр|пожертв/i;
+// The words that make a click on a button or link a delicate act (buy, pay, send, publish, delete, confirm…): one list
+// for the approval, the rules and the classifier, in the eight languages a page can speak (en, it, fr, pt, es, ru, uk,
+// zh). A Unicode look-around replaces \b, which knows ASCII letters only: accents (Réserver), typographic apostrophes
+// (S’abonner), Cyrillic roots and Chinese words would break it. Chinese has no spaces, so its words need no boundary.
+const CLICK_WORDS = [
+ // English
+ 'buy', 'purchase', 'order', 'checkout', 'check out', 'pay', 'payment', 'subscribe', 'donate', 'send', 'post', 'tweet',
+ 'reply', 'publish', 'delete', 'remove', 'confirm', 'transfer', 'withdraw', 'book', 'reserve', 'sign up', 'register',
+ 'unfollow', 'block', 'report',
+ // Italian (ordina ora and ordina adesso only: «Ordina per prezzo» is not a purchase)
+ 'acquista', 'acquistare', 'acquisti', 'compra', 'comprare', 'paga', 'pagare', 'conferma', 'confermare', 'ordina ora',
+ 'ordina adesso', 'invia', 'inviare', 'pubblica', 'pubblicare', 'elimina', 'eliminare', 'rimuovi', 'rimuovere', 'cancella',
+ 'cancellare', 'prenota', 'prenotare', 'abbonati', 'abbonarsi', 'registrati', 'registrarsi', 'dona', 'donare',
+ 'trasferisci', 'trasferire', 'preleva', 'prelevare', 'blocca', 'bloccare', 'segnala', 'segnalare', 'rispondi',
+ 'rispondere',
+ // French
+ 'acheter', 'achetez', 'achète', 'commander', 'commandez', 'payer', 'payez', 'envoyer', 'envoyez', 'renvoyer',
+ 'publier', 'publiez', 'supprimer', 'supprimez', 'confirmer', 'confirmez', 'réserver', 'réservez', 'abonner', 'abonnez',
+ 'désabonner', 'inscrire', 'inscrivez', 'désinscrire', 'transférer', 'transférez', 'bloquer', 'bloquez', 'signaler',
+ 'signalez', 'répondre', 'répondez', 'donner', 'faire un don', 'annuler', 'annulez', 'retirer', 'retirez', 'partager',
+ 'partagez',
+ // Portuguese
+ 'comprar', 'compre', 'pagar', 'pague', 'enviar', 'envie', 'publicar', 'publique', 'excluir', 'exclua', 'apagar',
+ 'apague', 'eliminar', 'elimine', 'remover', 'remova', 'confirmar', 'confirme', 'reservar', 'reserve', 'assinar',
+ 'assine', 'transferir', 'transfira', 'bloquear', 'bloqueie', 'responder', 'responda', 'doar', 'doe', 'cancelar',
+ 'cancele', 'inscrever', 'inscreva', 'cadastrar', 'cadastre', 'registrar', 'registre', 'retirar', 'retire', 'sacar',
+ 'saque', 'denunciar', 'denuncie',
+ // Spanish (the forms shared with Portuguese are already above)
+ 'envíe', 'envía', 'borrar', 'borre', 'quitar', 'quite', 'suscribir', 'suscríbete', 'suscribirse', 'regístrate',
+ 'registrarse', 'donar', 'done', 'transfiera', 'bloquee', 'reportar', 'reporte', 'compartir', 'comparta', 'pedir', 'pide',
+ 'realizar pedido', 'hacer pedido',
+];
+// Russian and Ukrainian roots: the left boundary only, so every ending of the word is covered.
+const CLICK_ROOTS = [
+ 'купи', 'куплю', 'оплат', 'оплач', 'сплат', 'заказ', 'замов', 'оформи', 'оформлю', 'оформление заказа', 'отправ',
+ 'відправ', 'надісл', 'відісл', 'опубликов', 'опублік', 'удал', 'видал', 'вилуч', 'подтверд', 'підтверд', 'перевест',
+ 'переказ', 'подписа', 'підписат', 'заброн', 'зарегистр', 'зареєстр', 'пожертв', 'отпис', 'відпис', 'отмен', 'скасув',
+ 'ответить', 'ответьте', 'відповіст', 'поделит', 'поділит',
+];
+// Chinese has no spaces between words: its words match wherever they stand.
+const CLICK_CJK = [
+ '立即购买', '马上购买', '购买', '付款', '支付', '提交订单', '下单', '结算', '发送', '提交', '发布', '删除', '移除',
+ '确认', '预订', '预约', '订阅', '注册', '转账', '提现', '充值', '捐赠', '捐款', '捐助', '屏蔽', '举报', '回复', '取消',
+ '退订', '注销', '解绑', '加入购物车',
+];
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const clickWords = list => list.map(word => escapeRegExp(word).replace(/ /g, '\\s+')).join('|');
+const RISKY_CLICK = new RegExp(
+ `(?<![\\p{L}\\p{N}_])(?:(?:${clickWords(CLICK_WORDS)})(?![\\p{L}\\p{N}_])|(?:${clickWords(CLICK_ROOTS)})|(?:${CLICK_CJK.map(escapeRegExp).join('|')}))`,
+ 'iu',
+);
 // What the refs of the latest snapshot stand for, for each agent that looks at pages: the chat's, and one that works in a
 // tab of its own (a mini chat's).
 const MAIN = {};
@@ -838,7 +888,7 @@ function browserApproval(name, args, ask, apart, cwd, panel = null) {
 function browserTarget(name, args, apart, panel = null) {
  if (!name.startsWith('browser_')) return { element: '', risky: false };
  const element = refsOf(apart, panel)[args?.ref] || '';
- const risky = name === 'browser_click' ? /^(button|link|clickable|menuitem|option)/.test(element) && RISKY_CLICK.test(element)
+ const risky = name === 'browser_click' ? /^(button|link|clickable|menuitem|option)\b/.test(element) && RISKY_CLICK.test(element)
   : name === 'browser_select' ? RISKY_CLICK.test(`${element} ${args?.option || ''}`)
   : name === 'browser_type' ? !!args?.submit && RISKY_CLICK.test(element)
   : name === 'browser_upload';

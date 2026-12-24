@@ -41,6 +41,7 @@
 .row-menu-line .glyph-retry {
   width: 18px;
   height: 18px;
+  margin: 0 -1px;
   padding: 0;
 }
 
@@ -94,6 +95,12 @@
 
 /* D01: le righe vuote della barra laterale tornano al secondario leggibile (6,4:1 chiaro, 8,3:1 scuro). */
 .chats-empty { color: var(--fg-secondary); }
+/* D15: ora e anteprima nelle righe delle chat usano il terziario del tema, come da specifica §3. */
+.chat-line { color: var(--fg-tertiary); }
+/* D16: gli stessi testi nella finestra «Tutte le chat», e le sue righe vuote. */
+.chats-archive-empty { color: var(--fg-secondary); }
+.chats-archive-preview, .chats-archive-time { color: var(--fg-tertiary); }
+.chats-archive-nav .chats-all-count { color: var(--fg-primary); }
 html[data-scene] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
 
 /* Testo terziario sulle trame: Grafite + Puntini e Sabbia + Puntini. */
@@ -121,6 +128,7 @@ html[data-scene] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(-
 /* Barra animata: bianco 0,96 / 0,86 / 0,80; riga scelta 0,12 con secondario 0,94 e terziario ≥0,92; hover 0,08. */
 html[data-scene] .sidebar,
 html[data-scene] .titlebar {
+  --fg-rgb: 255, 255, 255;
   --fg-primary-opacity: 0.96;
   --fg-secondary-opacity: 0.86;
   --fg-tertiary-opacity: 0.80;
@@ -220,3 +228,11 @@ html[data-theme="light"] .calp-pane { --faint: rgba(var(--ink), 0.76); --late: 1
 
 .calp-side :is(.calp-day, .calp-event, .calp-tool, .calp-none):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .calp-pane :is(.calp-row, .calp-ring):focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: -2px; }
+
+/* D12: nelle tre ore prima di un appuntamento l’attesa va a capo invece di essere tagliata. */
+.calp-clock { white-space: normal; text-wrap: balance; }
+
+/* D13: con «Riduci movimento» le scintille del pulsante IA non restano sopra il suo menu. */
+@media (prefers-reduced-motion: reduce) {
+  .improve-menu-seed { display: none; }
+}

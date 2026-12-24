@@ -61,6 +61,22 @@ const DELETE_SHELL = WINDOWS
 const SENSITIVE_PATH = /(?:^|[\\/'"\s])(\.ssh|\.aws|\.gnupg|\.kube|\.npmrc|\.netrc|\.gitconfig|\.bashrc|\.zshrc|\.profile|id_rsa|id_ed25519|Microsoft\.PowerShell_profile\.ps1|AppData[\\/]Roaming[\\/]OpenComputer(?=[/\\\s'"]|$)|Library[\\/]Application Support[\\/]OpenComputer(?=[/\\\s'"]|$)|OpenComputer[\\/](?:store|mcp\.json|plugins(?:\.json)?|rules\.json|trusted\.json)(?=[/\\\s'"]|$)|Windows[\\/]System32|Program Files|ProgramData|\/etc\/|\/usr\/|\/bin\/|\/sbin\/|\/boot\/|\/root\/|\/System\/|\/Library\/Launch)/i;
 const SENSITIVE_OUTSIDE_WRITE = /(?:^|[\\/])(\.env(?:\.[^\\/\s]+)?|authorized_keys|known_hosts|credentials|secrets?\.json|keys\.bin)$/i;
 
+// A shell command that names one of the user's secret files asks as read_file does (S01). The name must stand as a
+// file: .env inside process.env is not one. «credentials» is a file when it is a path or the argument of any command
+// but a text search (grep, Select-String…), where it is only a word looked for in the code.
+const SHELL_SECRET_FILE = /(?:^|[\\/'"`\s(=<>:;|,&])(?:\.env(?:\.[A-Za-z0-9_.-]+)?|secrets?\.json|authorized_keys|known_hosts|keys\.bin)(?=$|[\s'"`<>|;&),])/i;
+const SHELL_CREDENTIALS = /(?:^|[\\/'"`\s(=<>:;|,&])credentials(?=$|[\s'"`<>|;&),])/i;
+const SHELL_CREDENTIALS_PATH = /[\\/]credentials(?=$|[\s'"`<>|;&),])/i;
+const TEXT_SEARCH = /^\s*(?:(?:sudo|command|env)\s+)*(?:git\s+grep|grep|egrep|fgrep|zgrep|rg|ag|ack|findstr|select-string|sls)\b/i;
+function shellNamesSecretFile(command) {
+ for (const part of String(command || '').split(/\|\||&&|[;|\n\r]/)) {
+  if (SHELL_SECRET_FILE.test(part)) return true;
+  if (!SHELL_CREDENTIALS.test(part)) continue;
+  if (SHELL_CREDENTIALS_PATH.test(part) || !TEXT_SEARCH.test(part)) return true;
+ }
+ return false;
+}
+
 // Paths outside cwd that are outside OS temp too.
 const OUTSIDE_NON_TEMP = WINDOWS
  ? [/(^|[^\w.])\.\.[\\/]/, /\$env:(USERPROFILE|HOMEPATH|APPDATA|LOCALAPPDATA|ProgramData|ProgramFiles|windir|SystemRoot|SystemDrive|OneDrive|PUBLIC)/i, /\$HOME\b/i, /(^|[\s'"(=,])~[\\/]/, /(^|[\s'"(=,])\\\\[\w.$-]+\\/]
@@ -75,7 +91,6 @@ const ABSOLUTE = WINDOWS
  : /(?:^|[\s'"(=,;|@])(\/(?:[^\s'"|;,)<>`]|\\ )*)/g;
 
 const RED_GIT_CMD = /^(push|clean|rebase|filter-branch|filter-repo|gc|prune|update-ref)$/;
-const RISKY_BROWSER_CLICK = /\b(buy|purchase|order|checkout|check out|pay|payment|subscribe|donate|send|post|tweet|reply|publish|delete|remove|confirm|transfer|withdraw|book|reserve|sign up|register|unfollow|block|report)\b|купить|оплат|заказ|оформит|отправ|опубликов|удал|подтверд|перевест|подписа|заброн|зарегистр|пожертв/i;
 
 function enabled() {
  try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch { return true; }
@@ -143,6 +158,7 @@ function isHardRedLine(name, args = {}, { cwd = '', apart = null, panel = null }
   if (cmd.length > MAX_ARGS_CHARS) return true;
   if (RED_SHELL.some(re => re.test(cmd))) return true;
   if (SENSITIVE_PATH.test(cmd)) return true;
+  if (shellNamesSecretFile(cmd)) return true;
   if (shellDeletesOutsideProjectOrTemp(cmd, cwd)) return true;
   return false;
  }
@@ -182,9 +198,9 @@ function isHardRedLine(name, args = {}, { cwd = '', apart = null, panel = null }
  if (name === 'browser_upload') return true;
  if (name === 'browser_type') return !!args?.submit;
  if (name === 'browser_click' || name === 'browser_select') {
-  const target = window.AgentTools?.browserTarget?.(name, args, { apart, panel }) || '';
-  if (!target || RISKY_BROWSER_CLICK.test(target)) return true;
-  if (name === 'browser_select' && RISKY_BROWSER_CLICK.test(String(args?.option || ''))) return true;
+  // browserTarget reads the element from the latest snapshot and the single list of delicate words in agent-tools.js.
+  const { element: target = '', risky = false } = window.AgentTools?.browserTarget?.(name, args, apart, panel) || {};
+  if (!target || risky) return true;
   return false;
  }
  if (BROWSER_ORDINARY.has(name)) return false;

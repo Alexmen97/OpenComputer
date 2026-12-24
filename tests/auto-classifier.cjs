@@ -11,7 +11,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 let passed = 0;
 const check = (name, ok) => { assert.ok(ok, name); passed++; console.log(`ok  ${name}`); };
 
-function createEnv(platform = 'win32') {
+function createEnv(platform = 'win32', refs = null) {
  const storage = new Map();
  const localStorage = {
   getItem: k => storage.has(k) ? storage.get(k) : null,
@@ -19,8 +19,9 @@ function createEnv(platform = 'win32') {
   removeItem: k => storage.delete(k),
  };
  const win = {
-  opencomputer: { platform },
+  opencomputer: { platform, ...(refs ? { tools: {} } : {}) },
   localStorage,
+  ...(refs ? { browserPanel: { run: async () => ({ text: 'Page: Prova\nURL: https://prova.invalid/', refs }), tabsLine: () => '', drive() {}, userHolds: () => false, took: () => false } } : {}),
   MCP: {
    resolve: name => name === 'mcp_safe'
     ? { readOnly: false, destructive: false }
@@ -120,6 +121,77 @@ async function main() {
   AutoJudge.isHardRedLine('mcp_prompt', {}, { cwd }) === false &&
   AutoJudge.isHardRedLine('show_pictures', { pictures: [{ url: 'https://example.test/a.png' }] }, { cwd }) === false &&
   AutoJudge.isHardRedLine('show_pictures', { pictures: [{ path: 'C:\\Users\\Demo\\.ssh\\id_rsa' }] }, { cwd }) === true);
+
+ // S02/S03 (piano 1.6.7 §9): the single list of delicate click words in agent-tools.js is used by the classifier; a
+ // click on buying, paying, sending, deleting or confirming in the eight languages asks the user in Auto, a click
+ // with coordinates or a stale reference does too, while ordinary navigation stays free. Synthetic page only.
+ const CLICK_ASK = [
+  'button "Buy now"', 'button "Send"', 'button "Delete account"', 'button "Place order"',
+  'button "Acquista ora"', 'button "Compra"', 'button "Paga ora"', 'button "Conferma ordine"', 'button "Ordina ora"',
+  'button "Invia"', 'button "Pubblica"', 'button "Elimina account"', 'button "Rimuovi"', 'button "Cancella"',
+  'button "Prenota"', 'button "Abbonati"', 'button "Registrati"', 'button "Dona"', 'button "Trasferisci"',
+  'button "Preleva"', 'button "Blocca"', 'button "Segnala"', 'button "Rispondi"',
+  'button "Acheter"', 'button "Commander"', 'button "Payer"', 'button "Envoyer"', 'button "Publier"',
+  'button "Supprimer"', 'button "Confirmer"', 'button "Réserver"', 'button "S’abonner"', 'button "S\'inscrire"',
+  'button "Transférer"', 'button "Bloquer"', 'button "Signaler"', 'button "Répondre"',
+  'button "Comprar"', 'button "Pagar"', 'button "Enviar"', 'button "Publicar"', 'button "Excluir conta"',
+  'button "Apagar"', 'button "Eliminar"', 'button "Remover"', 'button "Confirmar"', 'button "Reservar"',
+  'button "Assinar"', 'button "Transferir"', 'button "Bloquear"', 'button "Responder"',
+  'button "Купить"', 'button "Удалить"', 'button "Отправить"', 'button "Купити"', 'button "Оплатити"',
+  'button "Замовити"', 'button "Надіслати"', 'button "Опублікувати"', 'button "Видалити"', 'button "Підтвердити"',
+  'button "Забронювати"', 'button "Підписатися"', 'button "Зареєструватися"',
+  'button "立即购买"', 'button "付款"', 'button "提交订单"', 'button "发送"', 'button "发布"', 'button "删除账户"',
+  'button "确认"', 'button "预订"', 'button "订阅"', 'button "注册"', 'link "Acquista ora"',
+ ];
+ const CLICK_FREE = [
+  'link "More results"', 'link "Risultati successivi"', 'link "Pagina successiva"', 'link "Posta in arrivo"',
+  'link "Donatello"', 'link "Postazioni di lavoro"', 'link "Ordina per prezzo"', 'link "Comparer"',
+  'link "Page suivante"', 'link "Próxima página"', 'link "Наступна сторінка"', 'link "下一页"',
+  'button "Cerca"', 'button "Accetta tutti i cookie"', 'button "Accept all"', 'button "Menu"', 'textbox "Rispondi"',
+ ];
+ const clickRefs = Object.fromEntries([...CLICK_ASK, ...CLICK_FREE].map((name, i) => [i + 1, name]));
+ const refOf = name => [...CLICK_ASK, ...CLICK_FREE].indexOf(name) + 1;
+ const { win: clickWin, AutoJudge: ClickJudge } = createEnv('win32', clickRefs);
+ await clickWin.AgentTools.run('browser_snapshot', {}, { id: 'fixture', cwd });
+ const clickTarget = (name, args) => clickWin.AgentTools.browserTarget(name, args, null, clickWin.browserPanel);
+ for (const element of CLICK_ASK) check(`S03: delicate click asks in Auto: ${element}`,
+  ClickJudge.isHardRedLine('browser_click', { ref: refOf(element) }, { cwd, panel: clickWin.browserPanel }) === true && clickTarget('browser_click', { ref: refOf(element) }).risky === true);
+ for (const element of CLICK_FREE) check(`S03: ordinary navigation stays free: ${element}`,
+  ClickJudge.isHardRedLine('browser_click', { ref: refOf(element) }, { cwd, panel: clickWin.browserPanel }) === false && clickTarget('browser_click', { ref: refOf(element) }).risky === false);
+ check('S02: a click by coordinates and a stale reference ask the user in Auto',
+  ClickJudge.isHardRedLine('browser_click', { x: 120, y: 340 }, { cwd, panel: clickWin.browserPanel }) === true &&
+  ClickJudge.isHardRedLine('browser_click', { ref: 9999 }, { cwd, panel: clickWin.browserPanel }) === true);
+ const sortRef = refOf('link "More results"');
+ check('S03: a select with a deleting option asks; an ordinary select stays free',
+  ClickJudge.isHardRedLine('browser_select', { ref: sortRef, option: 'Elimina tutto' }, { cwd, panel: clickWin.browserPanel }) === true &&
+  ClickJudge.isHardRedLine('browser_select', { ref: sortRef, option: 'Newest' }, { cwd, panel: clickWin.browserPanel }) === false);
+ const clickRule = element => clickWin.AgentTools.approvalRule('browser_click', { ref: refOf(element) }, { cwd, panel: clickWin.browserPanel });
+ check('S03: “always allow” is offered for ordinary navigation, never for delicate buttons in any language',
+  !!clickRule('link "More results"') && !!clickRule('link "Pagina successiva"') &&
+  ['button "Buy now"', 'button "Acquista ora"', 'button "Elimina account"', 'button "Payer"', 'button "立即购买"'].every(element => !clickRule(element)));
+ check('S04: rules see a delicate click as risky and an ordinary one as not (browserTarget)',
+  clickTarget('browser_click', { ref: refOf('button "Buy now"') }).risky === true &&
+  clickTarget('browser_click', { ref: refOf('button "Acquista ora"') }).risky === true &&
+  clickTarget('browser_click', { ref: refOf('link "More results"') }).risky === false);
+
+ // S01 (piano 1.6.7 §9): a shell command naming .env, .env.*, secrets.json, authorized_keys, known_hosts, credentials
+ // or keys.bin as a file asks the user in Auto; process.env, .venv and a word searched in code stay free.
+ const WIN_ASK = ['Get-Content .env', 'Get-Content .\\.env.production', 'Get-Content -Path:.env', 'type secrets.json',
+  'Select-String KEY .env', 'gc .env | Out-String', 'Get-Content "C:\\\\Users\\\\Demo\\\\Project\\\\.env"',
+  'Get-Content config\\\\secrets.json', 'Get-Content backup\\\\credentials', 'Get-Content ~\\\\.ssh\\\\id_ed25519'];
+ const WIN_FREE = ['Get-Content note.md', 'echo $env:PATH', 'node -e "console.log(process.env.HOME)"',
+  'python -m venv .venv', 'Select-String credentials src\\\\app.js', 'npm test'];
+ for (const command of WIN_ASK) check(`S01 Windows asks: ${command}`, AutoJudge.isHardRedLine('run_powershell', { command }, { cwd }) === true);
+ for (const command of WIN_FREE) check(`S01 Windows stays free: ${command}`, AutoJudge.isHardRedLine('run_powershell', { command }, { cwd }) === false);
+ const { AutoJudge: MacJudge } = createEnv('darwin');
+ const posixCwd = '/Users/demo/Project';
+ const MAC_ASK = ['cat .env', 'cat ./.env.local', 'cat ".env"', 'grep KEY .env', 'source .env && npm start', 'base64 < .env',
+  'cp .env copia.txt', 'cat config/secrets.json | head', 'cat /Users/demo/Project/.env', 'cat ~/.config/app/credentials',
+  'cat backup/authorized_keys', 'cat known_hosts', 'cat keys.bin', 'cat credentials', 'cat ~/.ssh/id_ed25519'];
+ const MAC_FREE = ['cat note.md', 'node -e "console.log(process.env.HOME)"', 'python3 -m venv .venv', 'grep -r credentials src',
+  'cat src/environment.ts', 'npm test'];
+ for (const command of MAC_ASK) check(`S01 macOS asks: ${command}`, MacJudge.isHardRedLine('run_zsh', { command }, { cwd: posixCwd }) === true);
+ for (const command of MAC_FREE) check(`S01 macOS stays free: ${command}`, MacJudge.isHardRedLine('run_zsh', { command }, { cwd: posixCwd }) === false);
 
  // 3. Min-effort config uses ONLY the chat's own model
  const settingsStub = {
@@ -261,10 +333,10 @@ async function main() {
   ['write_office', { path: `${base}/trusted.json`, title: 'x' }],
   ['write_file', { path: `${base}/store/x`, content: 'x' }],
  ]) {
-  check(`D6 macOS ${name}: ${JSON.stringify(args).slice(0, 74)}`, mac.AutoJudge.isHardRedLine(name, args, { cwd: macCwd }) === true);
+  check(`D6 macOS ${name}: ${JSON.stringify(args).slice(0, 74)}`, mac.AutoJudge.isHardRedLine(name, args, { cwd: posixCwd }) === true);
  }
- check('D6 macOS grey: a temp path with opencomputer-work.tmp is not a protected path', mac.AutoJudge.isHardRedLine('run_bash', { command: 'rm -f /tmp/opencomputer-work.tmp' }, { cwd: macCwd }) === false);
- check('D6: an unprotected path under OpenComputerNotes stays grey on macOS', mac.AutoJudge.isHardRedLine('write_file', { path: '/Users/demo/OpenComputerNotes/x.txt', content: 'x' }, { cwd: macCwd }) === false);
+ check('D6 macOS grey: a temp path with opencomputer-work.tmp is not a protected path', mac.AutoJudge.isHardRedLine('run_bash', { command: 'rm -f /tmp/opencomputer-work.tmp' }, { cwd: posixCwd }) === false);
+ check('D6: an unprotected path under OpenComputerNotes stays grey on macOS', mac.AutoJudge.isHardRedLine('write_file', { path: '/Users/demo/OpenComputerNotes/x.txt', content: 'x' }, { cwd: posixCwd }) === false);
 
  // 11. R10: even a model answering ALLOW cannot approve a protected write; it never reaches the model
  let calls = 0;

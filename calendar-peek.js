@@ -350,7 +350,7 @@ class CalendarPeek {
    title.title = time.title;
    const clock = time.allDay ? t('cal.allDay') : fmt.span(time);
    const going = !time.allDay && fmt.soon(time, now);
-   item.append(sign, title, alarm, el('div', 'calp-clock', first || !fresh ? (going ? `${clock} · ${going}` : clock) : `${this.away(numberOf(date) - numberOf(today))} · ${time.allDay ? clock : fmt.clock(time.start)}`));
+   item.append(sign, title, alarm, el('div', 'calp-clock', first || !fresh ? (going ? `${clock}\u00a0· ${going}` : clock) : `${this.away(numberOf(date) - numberOf(today))} · ${time.allDay ? clock : fmt.clock(time.start)}`));
    nodes.push(item);
   }
   if (!events.length) {

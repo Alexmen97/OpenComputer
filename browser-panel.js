@@ -808,6 +808,8 @@ class BrowserPanel {
   this.keepCursor(CURSOR.idle);
   const press = () => {
    this.cursorArrow.animate([{ scale: 1 }, { scale: 0.86, offset: 0.4 }, { scale: 1 }], { duration: CURSOR.press, easing: 'ease-out' });
+   // D14: with reduced motion the ring has no animation to end with and would stay. The pointer alone shows the place.
+   if (reducedMotion()) return;
    const ring = element('span', 'browser-ripple');
    ring.style.translate = `${x}px ${y}px`;
    stage.append(ring);
