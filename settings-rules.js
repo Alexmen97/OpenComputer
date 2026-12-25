@@ -60,7 +60,7 @@ const G = {
  up: '<svg viewBox="30 30 60 60" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 84V37"/><path d="M41 56 60 37 79 56"/></svg>',
  cross: svg('<path d="M7 7l10 10M17 7L7 17"/>', 2.2),
  grip: svg('<path d="M9 7h.1M15 7h.1M9 12h.1M15 12h.1M9 17h.1M15 17h.1"/>', 3),
- ghost: '<svg viewBox="0 0 60 62" aria-hidden="true"><path d="M30 9V4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="3.2" r="2.6" fill="currentColor"/><rect x="5" y="10" width="50" height="34" rx="8" fill="currentColor"/><rect x="8" y="13" width="44" height="26" rx="5" fill="var(--chat-bg, #191919)"/><ellipse cx="21" cy="24" rx="3.4" ry="4" fill="currentColor"/><ellipse cx="39" cy="24" rx="3.4" ry="4" fill="currentColor"/><path d="M26 32q4 3.5 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M26 47h8v6h-8zM21 53h18l4 5H17z" fill="currentColor" opacity="0.8"/></svg>',
+ computer: svg('<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M12 18v3m-4 0h8M15.5 6l1-2"/><circle cx="17" cy="3" r="0.9" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.15" fill="currentColor" stroke="none"/>', 1.8),
 };
 // Each glyph moved so the box of its ink, stroke and caps included, stands in the middle of its 24 field: measured from
 // the rendered glyphs (harness rules-glyphs-scenario.js), not guessed. The play triangle stays where its eye-centre is.
@@ -220,7 +220,7 @@ class RulesSettings {
    <p class="settings-lead rules-lead">${esc(t('lead'))}</p>
    ${project ? `<div class="rules-seg is-scope" role="tablist"><span class="rules-seg-glide" aria-hidden="true"></span><button type="button" class="rules-seg-tab" data-scope="user" aria-selected="${this.scope === 'user'}">${L(t('mine'))}</button><button type="button" class="rules-seg-tab" data-scope="project" aria-selected="${this.scope === 'project'}">${L(t('project', { name: project.split(/[\\/]/).filter(Boolean).pop() || project }))}</button></div>` : ''}
    ${held ? `<div class="rules-banner is-wrong is-trust">${G.warn}<div class="rules-banner-text"><b>${esc(t('heldTitle'))}</b><p>${esc(t('heldText'))}</p>${commands.length ? `<ul>${commands.map(command => `<li><code>${esc(String(command).replace(/\s+/g, ' ').slice(0, 90))}</code></li>`).join('')}</ul>` : ''}</div><button type="button" class="rules-btn is-primary" data-action="trust">${L(t('trust'))}</button></div>` : ''}
-   <div class="rules-ask">${G.ghost.replace('<svg', '<svg class="rules-ask-ghost"')}<textarea class="rules-ask-input" rows="1" spellcheck="true" placeholder="${esc(t('ask'))}" aria-label="${esc(t('ask'))}"></textarea><button type="button" class="rules-send" aria-label="${esc(t('make'))}">${G.up}</button></div>
+   <div class="rules-ask">${G.computer.replace('<svg', '<svg class="rules-ask-computer"')}<textarea class="rules-ask-input" rows="1" spellcheck="true" placeholder="${esc(t('ask'))}" aria-label="${esc(t('ask'))}"></textarea><button type="button" class="rules-send" aria-label="${esc(t('make'))}">${G.up}</button></div>
    <p class="settings-status rules-status" role="status">${esc(status)}</p>
    <h3 class="rules-title">${esc(t('all'))}</h3>
    <div class="rules-grid">
@@ -420,7 +420,7 @@ class RulesSettings {
   const wrong = Rules.issues(rule);
   const banner = wrong.length
    ? `<div class="rules-banner is-wrong">${G.warn}<div class="rules-banner-text"><b>${esc(t('cannotRun'))}</b><ul>${wrong.map(item => `<li>${esc(I18n.has(`rules.problem.${item.code}`) ? t(`problem.${item.code}`, item) : item.text)}</li>`).join('')}</ul></div><button type="button" class="rules-btn is-primary" data-action="adapt">${L(t('adapt'))}</button></div>`
-   : words ? `<div class="rules-banner">${G.ghost}<span>${esc(t('fromWords', { words }))}</span></div>`
+   : words ? `<div class="rules-banner">${G.computer}<span>${esc(t('fromWords', { words }))}</span></div>`
    : pasted ? `<div class="rules-banner">${G.reply}<span>${esc(t(pasted === 'claude' ? 'fromClaudeCode' : 'fromPaste'))}</span></div>` : '';
   this.root.innerHTML = `
    <div class="rules-editor">
@@ -429,7 +429,7 @@ class RulesSettings {
      <input class="rules-name" value="${esc(rule.name || '')}" placeholder="${esc(t('untitled'))}" aria-label="${esc(t('name'))}" spellcheck="false">
      ${draft ? '<span></span>' : `<button type="button" class="rules-done" data-action="done" aria-label="${esc(t('done'))}">${G.tick}</button>`}
     </div>
-    <div class="rules-ask is-revise">${G.ghost.replace('<svg', '<svg class="rules-ask-ghost"')}<textarea class="rules-revise-input" rows="1" spellcheck="true" placeholder="${esc(t('revise'))}" aria-label="${esc(t('revise'))}"></textarea><button type="button" class="rules-send" data-action="revise" aria-label="${esc(t('reviseGo'))}">${G.up}</button></div>
+    <div class="rules-ask is-revise">${G.computer.replace('<svg', '<svg class="rules-ask-computer"')}<textarea class="rules-revise-input" rows="1" spellcheck="true" placeholder="${esc(t('revise'))}" aria-label="${esc(t('revise'))}"></textarea><button type="button" class="rules-send" data-action="revise" aria-label="${esc(t('reviseGo'))}">${G.up}</button></div>
     ${banner}
     <div class="rules-chain">${this.chainHtml(rule)}</div>
     <button type="button" class="rules-add" data-action="add">${G.plus}${L(t('addStep'))}</button>

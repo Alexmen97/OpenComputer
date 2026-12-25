@@ -1,21 +1,5 @@
 /* What an empty chat can begin with (scenarios.js): plain lines under the message field, in its own type, each from
    where the field's words begin. The field and the ghost over it stand a little higher for them. */
-.main {
-  --scenario-lift: 0px;
-}
-
-.main.has-scenarios {
-  --scenario-lift: 58px;
-}
-
-.main.is-empty.has-scenarios .composer {
-  margin-bottom: calc(var(--scenario-lift) * 2);
-}
-
-.main.has-scenarios .welcome {
-  margin-top: calc(var(--scenario-lift) * -1);
-}
-
 .scenario-list {
   position: absolute;
   top: calc(100% + 22px);
@@ -66,7 +50,7 @@
 }
 
 .scenario-lead {
-  color: rgba(var(--fg-rgb), 0.54);
+  color: var(--fg-tertiary);
   transition: color 0.24s ease;
 }
 
@@ -88,7 +72,7 @@
 
 /* The one under the pointer comes forward, the others step back. */
 .scenario-list:hover .scenario-line:not(:hover) .scenario-words {
-  opacity: 0.42;
+  opacity: 0.72;
 }
 
 .scenario-line:hover .scenario-words,
@@ -191,37 +175,6 @@ html[data-theme="dark"] .scenario-pick {
 
 .composer-field.has-pick > .composer-input::selection {
   background: transparent;
-}
-
-/* A low window has room for fewer of them, a very low one for none. */
-@media (max-height: 760px) {
-  .main.has-scenarios {
-    --scenario-lift: 42px;
-  }
-
-  .scenario-line:nth-child(n + 4) {
-    display: none;
-  }
-}
-
-@media (max-height: 660px) {
-  .main.has-scenarios {
-    --scenario-lift: 26px;
-  }
-
-  .scenario-line:nth-child(n + 3) {
-    display: none;
-  }
-}
-
-@media (max-height: 580px) {
-  .main.has-scenarios {
-    --scenario-lift: 0px;
-  }
-
-  .scenario-list {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

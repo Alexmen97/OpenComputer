@@ -15,6 +15,7 @@
     "test:scenarios-ui": "electron tests/scenarios-ui.cjs",
     "test:opening-ui": "electron tests/opening-ui.cjs",
     "test:flight-ui": "electron tests/model-flight-ui.cjs",
+    "test:gather-ui": "electron tests/gather-ui.cjs",
     "test:brand-ui": "electron tests/brand-theme-ui.cjs",
     "test:effort-ui": "electron tests/chat-effort-ui.cjs",
     "test:visuals-ui": "electron tests/native-visuals-ui.cjs",

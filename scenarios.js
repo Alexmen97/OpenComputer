@@ -192,7 +192,7 @@ class Scenarios {
   clearInterval(this.timer);
   clearTimeout(this.wait);
   clearTimeout(this.asking);
-  this.asking = setTimeout(() => { if (this.list && !document.hidden) this.own?.make().catch(() => {}); }, CALM);
+  this.asking = setTimeout(() => { if (this.on && this.list && !document.hidden) this.own?.make().catch(() => {}); }, CALM);
   if (!reducedMotion()) this.wait = setTimeout(() => { this.turn(); this.timer = setInterval(() => this.turn(), TURN.every); }, TURN.first);
  }
 
@@ -200,6 +200,7 @@ class Scenarios {
   const list = this.list;
   clearInterval(this.timer);
   clearTimeout(this.wait);
+  clearTimeout(this.asking);
   if (!list) return;
   this.list = null;
   if (!this.main.classList.contains('is-empty')) this.kept = null;

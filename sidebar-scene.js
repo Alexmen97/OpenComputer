@@ -26,7 +26,7 @@ const THUMB = 96;
 const COLUMN = 11, ROWS = 120, NEAR = 1.15, FAR = 13;
 
 // deep, base, light: the cloth in the shade, lit, and where the light lies flat on it. fog: what it is lost in.
-// tone: which theme's words stand on it, the dark one's unless said; grain: how much of it, 0.17 unless said.
+// tone: which theme's words stand on it, the dark one's unless said; grain, crest, cap: the cloth's texture and light.
 // folds: how close they stand across and along, amp: how high, turn: which way they run, from: where in the field. All
 // of them are near each other in these: one far off made the whole field race past while one wallpaper became another.
 const SCENES = {
@@ -34,7 +34,7 @@ const SCENES = {
  dune: { deep: '3f140a', base: 'a04a1f', light: 'bd8456', fog: '0f0b0a', folds: [0.64, 0.33], amp: 1.0, turn: 0.55, from: [20.8, 6.3], speed: 0.85 },
  dusk: { deep: '2a0f6b', base: '8840bd', light: 'b688cc', fog: '0c0a14', folds: [0.70, 0.34], amp: 1.0, turn: 0.62, from: [21.2, 6.2], speed: 1 },
  silk: { deep: '241f2d', base: '5d5669', light: '807b88', fog: '0c0b0f', folds: [0.66, 0.32], amp: 0.98, turn: 0.66, from: [21.0, 6.6], speed: 0.9 },
- aurora: { deep: '0a2b1f', base: '1f8154', light: '559a7b', fog: '0a0d0c', folds: [0.72, 0.36], amp: 1.0, turn: 0.58, from: [20.6, 7.5], speed: 1 },
+ aurora: { deep: '0a2b1f', base: '1f8154', light: '559a7b', fog: '0a0d0c', folds: [0.72, 0.36], amp: 1.0, turn: 0.58, from: [20.6, 7.5], speed: 1, cap: 0.10 },
 };
 // For the light theme: matt cloth in the greys of good rooms, taupe, stone, smoke, sage and chalk rose, their shade of
 // another undertone than their light. Each is a step darker than any light ground of the chat (look.js), so the chat lies
@@ -44,7 +44,7 @@ const SUITS = {
  cream: ['stone', 'taupe', 'sage'], sand: ['taupe', 'sage'], apricot: ['taupe', 'stone'], petal: ['stone', 'taupe'],
  lilac: ['mist', 'taupe'], sky: ['stone', 'mist'], cloud: ['mist', 'taupe'], mint: ['stone', 'sage'],
 };
-const PALE = { tone: 'light', grain: 0.06 };
+const PALE = { tone: 'light', grain: 0.06, crest: 0.68, cap: 0 };
 Object.assign(SCENES, {
  taupe: { ...PALE, deep: 'baacae', base: 'd5c9c6', light: 'e4dfd8', fog: 'e0d9d3', folds: [0.64, 0.33], amp: 1.0, turn: 0.55, from: [20.8, 6.3], speed: 0.85 },
  stone: { ...PALE, deep: 'b2b1a8', base: 'cfccc4', light: 'e2dfd9', fog: 'dddad4', folds: [0.66, 0.32], amp: 0.98, turn: 0.66, from: [21.0, 6.6], speed: 0.9 },
@@ -52,11 +52,11 @@ Object.assign(SCENES, {
  sage: { ...PALE, deep: 'abb4a7', base: 'cacec2', light: 'e0e0d9', fog: 'dadbd3', folds: [0.72, 0.36], amp: 1.0, turn: 0.58, from: [20.6, 7.5], speed: 1 },
  rose: { ...PALE, deep: 'c0aaac', base: 'd8c8c5', light: 'e5ded9', fog: 'e2d8d3', folds: [0.70, 0.34], amp: 1.0, turn: 0.62, from: [21.2, 6.2], speed: 1 },
 });
-for (const scene of Object.values(SCENES)) { scene.tone ||= 'dark'; scene.grain ||= 0.17; }
+for (const scene of Object.values(SCENES)) { scene.tone ||= 'dark'; scene.grain ||= 0.17; scene.crest ??= 0.34; scene.cap ??= 0.11; }
 // The OpenComputer theme's (theme.js), which never change.
 const BRAND = { dark: 'dune', light: 'stone' };
 const COLORS = ['deep', 'base', 'light', 'fog'];
-const NUMBERS = ['amp', 'turn', 'grain'];
+const NUMBERS = ['amp', 'turn', 'grain', 'crest', 'cap'];
 
 const VERTEX = `
 precision highp float;
@@ -103,7 +103,7 @@ void main() {
 const FRAGMENT = `
 precision highp float;
 uniform vec3 deep, base, light, fog;
-uniform float grain, guard;
+uniform float grain, crest, cap;
 varying vec3 slope;
 varying float away, rise;
 
@@ -117,13 +117,14 @@ void main() {
  // Light from the left and from before it, softly: the far side of each fold falls into its own deep tone.
  float lit = dot(normalize(slope), vec3(-0.637, 0.637, -0.4316));
  vec3 color = mix(deep, base, smoothstep(0.02, 0.8, lit));
- // The dark scenes keep the 1.6.7 soft cap and gentler crests; the five light scenes keep the upstream values.
- color = mix(color, light, mix(0.68, 0.34, guard) * smoothstep(0.8, 1.03, lit));
+ // The dark scenes keep a soft cap and gentler crests; the five light scenes keep the upstream values.
+ color = mix(color, light, crest * smoothstep(0.8, 1.03, lit));
  color *= 0.9 + 0.14 * smoothstep(-0.6, 0.7, rise);
  // Farther off the cloth sinks into the dark, fold after fold.
  color = mix(color, fog, smoothstep(3.6, 11.5, away));
  float lum = dot(color * color, vec3(0.2126, 0.7152, 0.0722));
- if (guard > 0.5 && lum > 0.055) color *= sqrt((0.11 - 0.055 * exp((0.055 - lum) / 0.055)) / lum);
+ float half_ = cap * 0.5;
+ if (cap > 0.0 && lum > half_) color *= sqrt((cap - half_ * exp((half_ - lum) / half_)) / lum);
  // The grain of the cloth, and what keeps so slow a change of tone from showing steps.
  color *= 1.0 + (hash(floor(gl_FragCoord.xy)) - 0.5) * grain;
  gl_FragColor = vec4(color, 1.0);
@@ -155,7 +156,7 @@ function painter(canvas, keep = false) {
  const knot = gl.getAttribLocation(program, 'knot');
  gl.enableVertexAttribArray(knot);
  gl.vertexAttribPointer(knot, 2, gl.FLOAT, false, 0, 0);
- const at = Object.fromEntries(['span', 'middle', 'time', 'guard', ...NUMBERS, 'folds', 'from', ...COLORS].map(name => [name, gl.getUniformLocation(program, name)]));
+ const at = Object.fromEntries(['span', 'middle', 'time', ...NUMBERS, 'folds', 'from', ...COLORS].map(name => [name, gl.getUniformLocation(program, name)]));
  let columns = 0;
  // The net is laid column after column, so a stretch of the picture is drawn by its own columns alone.
  function weave(count) {
@@ -177,7 +178,6 @@ function painter(canvas, keep = false) {
    gl.uniform2f(at.span, left, right);
    gl.uniform1f(at.middle, (left + right) / 2);
    gl.uniform1f(at.time, time);
-   gl.uniform1f(at.guard, scene.tone === 'light' ? 0 : 1);
    for (const name of NUMBERS) gl.uniform1f(at[name], scene[name]);
    gl.uniform2fv(at.folds, scene.folds);
    gl.uniform2fv(at.from, scene.from);

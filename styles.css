@@ -634,12 +634,12 @@ html[data-theme="dark"] .splash-mark[data-mark="plant"] {
   opacity: 0;
 }
 
-.splash-ghost {
+.splash-mascot {
   width: 100%;
   height: 100%;
 }
 
-.splash-ghost-body,
+.splash-mascot-body,
 .splash computer-thinking {
   width: 100%;
   height: 100%;
@@ -648,14 +648,14 @@ html[data-theme="dark"] .splash-mark[data-mark="plant"] {
 @property --opening-eye {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgb(21, 22, 27);
+  initial-value: #15161B;
 }
 
 /* Its eyes are of the ground behind it: the opening's, and the chat's own by the time it lands there. */
 .splash computer-thinking {
   --opening-eye: var(--opening-bg, var(--chat-bg));
-  --computer-eye: var(--opening-eye);
-  transition: --opening-eye 0.6s ease;
+  --computer-eye-white: color-mix(in srgb, white 92%, var(--opening-eye));
+  transition: --opening-eye 600ms ease;
 }
 
 .splash.is-opening computer-thinking {
@@ -10925,16 +10925,6 @@ html[data-field="own"] .composer {
 
 .is-splash .welcome {
   visibility: hidden;
-}
-
-@media (max-height: 540px) {
-  .welcome {
-    display: none;
-  }
-
-  .main.is-empty .composer {
-    margin-top: var(--folder-space);
-  }
 }
 
 .composer-field {

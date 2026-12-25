@@ -11,7 +11,7 @@ for(const name of ['profile','session'])fs.mkdirSync(path.join(output,name),{rec
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');app.commandLine.appendSwitch('disable-features','CalculateNativeWinOcclusion');
 app.setPath('userData',path.join(output,'profile'));app.setPath('sessionData',path.join(output,'session'));shell.writeShortcutLink=()=>true;
 function finish(error){if(finished)return;finished=true;console.log(JSON.stringify({output,checks:report.checks.length,failed:report.failed,errors:report.errors.slice(0,3),error:error?String(error.stack||error).slice(0,700):null}));app.exit(error?1:0)}
-process.on('uncaughtException',finish);process.on('unhandledRejection',finish);setTimeout(()=>finish(Error('Scenarios check timeout')),100000);
+process.on('uncaughtException',finish);process.on('unhandledRejection',finish);setTimeout(()=>finish(Error('Scenarios check timeout')),140000);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // The suite lays out a 1200x860 window in CSS points; this display would otherwise fit the app to 125%.
 fs.writeFileSync(path.join(output,'profile','size.json'),JSON.stringify({choice:1}));
@@ -53,7 +53,29 @@ app.whenReady().then(async()=>{
  await js("chat.newChat();syncAll();0");await wait(300);
  // The keys alone.
  await js("document.querySelector('.scenario-line').focus();0");wc.sendInputEvent({type:'keyDown',keyCode:'Enter'});wc.sendInputEvent({type:'char',keyCode:'\r'});wc.sendInputEvent({type:'keyUp',keyCode:'Enter'});await wait(900);now=await said();check('Enter on a line puts it in and sends nothing',[now[0].length>5,now[2],await js("chat.active.list.childElementCount")],[true,true,0]);await wipe();
- for(const [w,h,n] of [[1200,740,3],[1200,640,2],[1200,560,0],[700,860,4]]){win.setContentSize(w,h);wc.sendInputEvent({type:'mouseMove',x:w-60,y:90});await wait(700);const l=await lines();check(w+'x'+h+': as many as there is room for',l.length,n);if(n)check(w+'x'+h+': in their place',await tidy(),well);await shot('size-'+w+'-'+h)}
+ for(const [w,h,n] of [[1200,740,4],[1200,640,4],[1200,560,4],[1200,500,4],[700,860,4]]){win.setContentSize(w,h);wc.sendInputEvent({type:'mouseMove',x:w-60,y:90});await wait(700);const l=await lines();check(w+'x'+h+': as many as there is room for',l.length,n);if(n&&h>=700)check(w+'x'+h+': in their place',await tidy(),well);await shot('size-'+w+'-'+h)}
+ // Sotto 540 px di finestra si arriva con lo zoom: a 500 px restano quattro idee, a 499 si ritirano, a 419 cede la mascotte.
+ win.setContentSize(1200,540);await wait(400);
+ wc.setZoomFactor(540/500);await wait(500);
+ check('500 CSS px tall: four ideas still stand',[await js('Math.round(innerHeight)'),(await lines()).length],[500,4]);
+ wc.setZoomFactor(540/495);await wait(500);
+ check('Below 500 CSS px tall: the ideas step aside, the mascot stays',await js("[Math.round(innerHeight)<=499,getComputedStyle(document.querySelector('.scenario-list')).display,getComputedStyle(document.querySelector('.welcome')).display]"),[true,'none','block']);
+ wc.setZoomFactor(2.5);await wait(500);
+ check('419 CSS px tall or less: the mascot gives way to the field',await js("[Math.round(innerHeight)<=419,getComputedStyle(document.querySelector('.welcome')).display]"),[true,'none']);
+ wc.setZoomFactor(1);win.setContentSize(1200,860);await wait(500);
+ // 1.6.8 geometry: mascot, field and four ideas in Agent and Chat at 900x540 and 500x540.
+ const geom=()=>js("(()=>{const b=e=>{const r=e.getBoundingClientRect();return [Math.round(r.top*10)/10,Math.round(r.bottom*10)/10]},w=b(document.querySelector('.welcome')),c=b(document.querySelector('.composer')),lines=[...document.querySelectorAll('.scenario-line')].filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().bottom*10)/10);return {w,c,lines}})()");
+ const near=(v,want,tol=2.5)=>Math.abs(v-want)<=tol;
+ await js("workspaceMode.apply('ghost',{animate:false});syncAll();0");await wait(600);
+ for(const [w,h] of [[900,540],[500,540],[900,700],[1440,900]]){win.setContentSize(w,h);wc.sendInputEvent({type:'mouseMove',x:w-50,y:60});await wait(700);const g=await geom();
+  check(`${w}x${h} Agent: four ideas under the field`,g.lines.length,4);
+  if(w===900&&h===540)check('900x540 Agent: mascot, field and fourth idea at the spec positions',[near(g.w[0],90),near(g.w[1],195),near(g.c[0],255),near(g.c[1],346),near(g.lines.at(-1),504)],Array(5).fill(true));
+  if(w===500&&h===540)check('500x540 Agent: fourth idea ends at 504',near(g.lines.at(-1),504,3));}
+ await js("workspaceMode.apply('chat',{animate:false});syncAll();0");await wait(1100);
+ for(const [w,h] of [[900,540],[500,540]]){win.setContentSize(w,h);wc.sendInputEvent({type:'mouseMove',x:w-50,y:60});await wait(700);const g=await geom();
+  check(`${w}x${h} Chat: four ideas under the field`,g.lines.length,4);
+  if(w===900&&h===540)check('900x540 Chat: mascot, field and fourth idea at the spec positions',[near(g.w[0],110.5),near(g.w[1],215.5),near(g.c[0],275.5),near(g.c[1],325.5),near(g.lines.at(-1),483.5)],Array(5).fill(true));
+  if(w===500&&h===540)check('500x540 Chat: fourth idea ends at 505',near(g.lines.at(-1),505,3));}
  win.setContentSize(1200,860);await wait(500);
  await js("settings.models=settings.models.map((m,k)=>k?{...m,media:'image'}:m);chat.setModel('m1');syncComposer();0");await wait(500);check('A model that draws is offered none',await lines(),[]);await js("chat.setModel('m0');syncComposer();0");await wait(900);check('one that writes is',(await lines()).length,4);check('and the field\'s words are where they were',await tidy(),well);
  await js("settings.open();settings.page('composer',true);0");await wait(500);await shot('settings');await click('[data-part="scenarios"] .memory-switch');await wait(400);check('The switch puts them away',[await lines(),await js("localStorage.getItem('opencomputer.scenarios')"),await js("document.querySelector('.main').classList.contains('has-scenarios')")],[[],'off',false]);

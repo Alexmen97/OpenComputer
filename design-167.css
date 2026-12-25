@@ -27,6 +27,12 @@
   font-weight: 400;
 }
 
+/* ---- 1.6.8 · Tema OpenComputer: il campo prende il fondo del tema e il nostro bordo opaco (spec 1.4) ---------------- */
+html[data-field="own"] .composer { --composer-bg: var(--tint-bg); --composer-border: #8F919F; }
+html[data-theme="light"][data-field="own"] .composer { --composer-border: #6B685D; }
+.theme-hint { margin: 12px 0 0; }
+.theme-hint + .look-row { margin-top: 26px; border-top: 1px solid rgba(var(--fg-rgb), 0.06); }
+
 /* ---- 2. Mascotte, simboli, aiutanti ----------------------------------------------------- */
 /* Microschermo della riga della chat a 18 px; il componente toglie da sé l'antenna sotto soglia. */
 .chat-mark computer-thinking {
@@ -136,7 +142,17 @@ html[data-scene]:not([data-tone="light"]) .titlebar {
 }
 
 /* In the light theme the opaque sidebar ground applies only with no animated scene behind it. */
-html[data-scene]:not([data-tone="light"]) .sidebar { background: transparent; --cal-red: #FFBEB5; --danger-rgb: 255, 190, 181; }
+html[data-scene]:not([data-tone="light"]) .sidebar { background: transparent; --cal-red: 255, 190, 181; --danger-rgb: 255, 190, 181; --selection-rgb: 184, 197, 255; }
+html[data-scene]:not([data-tone="light"]) .sidebar :is(.chat-bolt, .chat-guard, .chat-fork, .chat-routine, .chats-heading-action, .chats-all-trigger-chev) { color: rgba(255, 255, 255, 0.66); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row.is-unread :is(.chat-bolt, .chat-guard, .chat-fork, .chat-routine) { color: rgb(var(--selection-rgb)); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-heading-action:is(:hover, :focus-visible),
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-all-trigger:is(:hover, :focus-visible) .chats-all-trigger-chev { color: rgba(255, 255, 255, 0.92); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:not(.is-renaming):is(:hover, :focus-within, .is-confirming, .is-carding) .chat-action:not(.is-on):not(:hover):not(:focus-visible) { color: rgba(255, 255, 255, 0.66); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row.is-confirming .chat-action.is-delete,
+html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder.is-confirming .chats-folder-action.is-delete { color: rgb(var(--danger-rgb)); }
+html[data-scene]:not([data-tone="light"]) .sidebar .chat-row.is-carding .chat-action.is-lock { color: rgba(255, 255, 255, 0.92); }
+html[data-scene]:not([data-tone="light"]) .titlebar-name { color: rgba(255, 255, 255, 0.80); }
+html[data-scene]:not([data-tone="light"]) .titlebar-name .glyph-ghost { color: rgba(255, 255, 255, 0.92); }
 
 html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:not(.is-active):hover,
 html[data-scene]:not([data-tone="light"]) .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.08); }
@@ -145,10 +161,10 @@ html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:not(.is-active):hov
 html[data-scene]:not([data-tone="light"]) .chats-list .chat-row.is-active {
   background: rgba(255, 255, 255, 0.12);
   box-shadow: none;
-  --fg-secondary-opacity: 1;
-  --fg-tertiary-opacity: 1;
-  --fg-secondary: rgb(var(--fg-rgb));
-  --fg-tertiary: rgb(var(--fg-rgb));
+  --fg-secondary-opacity: 0.94;
+  --fg-tertiary-opacity: 0.92;
+  --fg-secondary: rgba(var(--fg-rgb), 0.94);
+  --fg-tertiary: rgba(var(--fg-rgb), 0.92);
 }
 
 /* Indicatore bianco di 2 px all'inizio della riga scelta, centrato e dentro il raggio. */
@@ -188,23 +204,60 @@ html[data-scene]:not([data-tone="light"]) .sidebar .chat-row:focus-visible { out
 html[data-tone="light"] .sidebar,
 html[data-tone="light"] .titlebar {
   --fg-rgb: 26, 26, 31;
-  --fg-primary-opacity: 0.9;
-  --fg-secondary-opacity: 0.8;
-  --fg-tertiary-opacity: 0.68;
+  --fg-primary-opacity: 0.95;
+  --fg-secondary-opacity: 0.86;
+  --fg-tertiary-opacity: 0.80;
   --fg-quaternary-opacity: 0.16;
+  --link-rgb: 45, 63, 160;
+  --selection-rgb: 45, 63, 160;
+  --cal-red: 122, 16, 28;
+  --danger-rgb: 122, 16, 28;
   color: var(--fg-primary);
   text-shadow: none;
 }
 
 html[data-tone="light"] .sidebar { background: transparent; }
 html[data-tone="light"] .sidebar :is(.chats-empty, .chats-archive-empty) { color: var(--fg-secondary); }
-html[data-tone="light"] .chats-list .chat-row.is-active { background: rgba(255, 255, 255, 0.6); box-shadow: none; }
+
 html[data-tone="light"] .sidebar .chat-row:not(.is-active):hover,
 html[data-tone="light"] .sidebar .chats-folder-head:hover { background: rgba(255, 255, 255, 0.45); }
-html[data-tone="light"] .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.86); }
+html[data-tone="light"] .sidebar .chat-row:not(.is-active):hover { --fg-tertiary: rgba(var(--fg-rgb), 0.80); }
+
+html[data-tone="light"] .chats-list .chat-row.is-active,
+html[data-tone="light"] .sidebar .chats-folder.is-open > .chats-folder-head,
+html[data-tone="light"] .sidebar .chats-folder.is-calendar.is-open .chats-folder-head {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+}
+
+/* Indicatore indaco di 2 px all'inizio della riga scelta, come quello bianco degli sfondi scuri. */
+html[data-tone="light"] .chats-list .chat-row.is-active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 2px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 1px;
+  background: rgb(var(--link-rgb));
+  pointer-events: none;
+}
+
+html[data-tone="light"] .sidebar :is(.chat-bolt, .chat-guard, .chat-fork, .chat-routine, .chats-heading-action, .chats-all-trigger-chev) { color: rgba(var(--fg-rgb), 0.72); }
+html[data-tone="light"] .sidebar .chat-row.is-unread :is(.chat-bolt, .chat-guard, .chat-fork, .chat-routine) { color: rgb(var(--selection-rgb)); }
+html[data-tone="light"] .sidebar .chats-heading-action:is(:hover, :focus-visible),
+html[data-tone="light"] .sidebar .chats-all-trigger:is(:hover, :focus-visible) .chats-all-trigger-chev { color: rgb(var(--fg-rgb)); }
+html[data-tone="light"] .sidebar .chat-row:not(.is-renaming):is(:hover, :focus-within, .is-confirming, .is-carding) .chat-action:not(.is-on):not(:hover):not(:focus-visible) { color: rgba(var(--fg-rgb), 0.72); }
+html[data-tone="light"] .sidebar .chat-row.is-confirming .chat-action.is-delete,
+html[data-tone="light"] .sidebar .chats-folder.is-confirming .chats-folder-action.is-delete { color: rgb(var(--danger-rgb)); }
+html[data-tone="light"] .sidebar .chat-row.is-carding .chat-action.is-lock { color: rgba(var(--fg-rgb), 0.92); }
+html[data-tone="light"] .titlebar-name { color: rgba(var(--fg-rgb), 0.80); }
+html[data-tone="light"] .titlebar-name .glyph-ghost { color: rgba(var(--fg-rgb), 0.90); }
 html[data-tone="light"] .sidebar :is(.chats-folder-icon, .chats-folder-action) { color: rgba(var(--fg-rgb), 0.9); }
 html[data-tone="light"] .sidebar .chats-folder-head:hover .chats-folder-icon,
 html[data-tone="light"] .sidebar .chats-folder-action:is(:hover, :focus-visible) { color: rgb(var(--fg-rgb)); }
+
 html[data-tone="light"] .sidebar :focus-visible,
 html[data-tone="light"] .titlebar :focus-visible { outline: 2px solid rgb(var(--link-rgb)); outline-offset: 2px; }
 html[data-tone="light"] .sidebar .chat-row:focus-visible { outline: 2px solid rgb(var(--link-rgb)); outline-offset: -2px; box-shadow: none; }
@@ -261,3 +314,52 @@ html[data-theme="light"] .calp-pane { --faint: rgba(var(--ink), 0.76); --late: 1
 @media (prefers-reduced-motion: reduce) {
   .improve-menu-seed { display: none; }
 }
+
+
+/* ---- 1.6.8 · Chat vuota (spec 4) ------------------------------------------------------------------------------------ */
+.scenario-lead { color: var(--fg-tertiary); }
+.scenario-list:hover .scenario-line:not(:hover) .scenario-words { opacity: 0.72; }
+
+.scenario-list { display: flex; }
+.scenario-list .scenario-line { display: block; }
+.main.has-scenarios { --scenario-lift: 58px; }
+.welcome { display: block; }
+.main.is-empty.has-scenarios .composer { margin-bottom: calc(var(--scenario-lift) * 2); }
+.main.is-empty .composer { margin-top: var(--welcome-space); }
+/* Con un testo lungo in una finestra bassa la mascotte si ferma sotto il bordo del foglio invece di uscirne. */
+.main.has-scenarios .welcome {
+  top: max(14px, calc((100% - var(--composer-space, 140px) + var(--composer-bottom-gap) - var(--welcome-space)) / 2 - var(--scenario-lift)));
+  margin-top: 0;
+}
+
+@media (max-height: 620px) {
+  .main.has-scenarios { --scenario-lift: 66px; }
+}
+
+/* Sotto i 500 px si arriva solo con lo zoom della pagina su uno schermo piccolo: prima escono le righe, poi la mascotte. */
+@media (max-height: 499px) {
+  .main.has-scenarios { --scenario-lift: 0px; }
+  .scenario-list { display: none; }
+}
+
+@media (max-height: 419px) {
+  .welcome { display: none; }
+  .main.is-empty .composer { margin-top: var(--folder-space); }
+}
+
+/* La fila dei modelli vuota mostrava una gobba di 10 × 6 px sul bordo del campo: il suo display vinceva su [hidden]. */
+.multi-roster-track[hidden] { display: none !important; }
+
+/* «Confronta» e il suo segno: stesso colore del testo guida del campo, senza velo. */
+html[data-workspace="chat"]:not(.is-quick) .composer:not(.is-asking):not(.has-multi) .composer-multi-add:not([hidden]):not(:hover, :focus-visible) { color: rgb(var(--composer-fg-rgb)); }
+
+/* Con «Riduci movimento» la mascotte della chat vuota entra ferma, senza transizione. */
+@media (prefers-reduced-motion: reduce) {
+  .welcome.is-shown,
+  .welcome.is-leaving {
+    transition: none;
+  }
+}
+
+/* Apertura in finestra stretta: nome sotto la mascotte, lettere gia visibili. */
+.splash.is-stacked .splash-word span { opacity: 1; }

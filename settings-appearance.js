@@ -47,7 +47,8 @@ class AppearanceSettings {
   this.root = root;
   root.innerHTML = `
    <p class="settings-lead">${escapeHtml(I18n.t('settings.appearance.lead'))}</p>
-   <div class="theme-options" role="radiogroup" aria-label="${escapeHtml(I18n.t('settings.theme'))}">${CHOICES.map(option).join('')}</div>`;
+   <div class="theme-options" role="radiogroup" aria-label="${escapeHtml(I18n.t('settings.theme'))}" aria-describedby="theme-hint">${CHOICES.map(option).join('')}</div>
+   <p class="settings-hint theme-hint" id="theme-hint">${escapeHtml(I18n.t('settings.theme.hint'))}</p>`;
   // A colour, a texture or a wallpaper picked in the brand theme turns it into the plain theme (theme.js): its card is marked then.
   Theme.onChange(() => { if (this.options) this.paint(); });
   this.options = [...root.querySelectorAll('.theme-option')];

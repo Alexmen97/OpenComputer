@@ -10,7 +10,7 @@ const GRAINS = 1250;
 // The part of them that goes round the computer and not into it.
 const LOOSE = 0.1;
 // The computer as tall as this (px), and how far round it the marks go.
-const TALL = 88, ROUND = { x: 98, y: 30, tilt: -0.2, turn: 0.62 };
+const TALL = 104, ROUND = { x: 98, y: 30, tilt: -0.2, turn: 0.62 };
 // Coming together: each grain sets out within `spread` ms and is drawn by a soft spring; `swirl` sends it round first.
 const COME = { spread: 520, spring: [30, 8.6], swirl: 1.5 };
 // Going into the words: the computer is gone within `spread` ms, a grain takes `flight` ms.
@@ -19,26 +19,24 @@ const GO = { spread: 1300, flight: [380, 720] };
 const FALL = 60;
 // Calm, matt colours: most grains have the page's own ink, a few are tinted.
 const TINTS = ['#b39abc', '#8eaecd', '#d3a672', '#92b89a'];
-// The computer's own outline in a 58 by 60 box: the rounded screen, the neck and the foot, from computer-thinking.js.
-const BODY = 'M12 2H46A9 9 0 0 1 55 11V35A9 9 0 0 1 46 44H12A9 9 0 0 1 3 35V11A9 9 0 0 1 12 2Z M23 44H35V51H23Z M17 51H41L45 57H13Z';
-// The two eyes of the screen, left out of the dust.
-const EYES = [[20, 23], [38, 23]];
+// The computer's own outline in a 120 by 124 box: the hollow screen, the stand, the base and the antenna, from
+// computer-thinking.js moved down by 18 units so the antenna stays on the sheet.
+const BODY = 'M29 26h62a22 22 0 0 1 22 22v36a22 22 0 0 1-22 22H29A22 22 0 0 1 7 84V48A22 22 0 0 1 29 26ZM30 34h60a15 15 0 0 1 15 15v32a15 15 0 0 1-15 15H30a15 15 0 0 1-15-15V49a15 15 0 0 1 15-15ZM53 106h14v7H53ZM48 113h24q4 0 6 3l5 8H37l5-8q2-3 6-3ZM80 26L84.9 12.6H90L85 26ZM82.2 6.4a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0-12.4 0Z';
+// Eyes and smile: denser dust, so the face reads before the frame.
+const FACE = 'M30 59a10 12 0 1 0 20 0a10 12 0 1 0-20 0ZM70 59a10 12 0 1 0 20 0a10 12 0 1 0-20 0ZM49 76Q60 87 71 76Q73.5 74.5 75 77Q76 79 74 81Q60 95 46 81Q44 79 45 77Q46.5 74.5 49 76Z';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const between = ([low, high]) => low + Math.random() * (high - low);
 const soft = x => x * x * (3 - 2 * x);
 
-// Places all over the computer, thicker along its edge, none in its eyes; from its middle, one unit being its height.
+// Places all over the computer, thicker in its face; from its middle, one unit being its height.
 let shape = null;
 function places() {
  if (shape) return shape;
- const canvas = Object.assign(document.createElement('canvas'), { width: 58, height: 60 }), g = canvas.getContext('2d'), path = new Path2D(BODY);
- const inside = (x, y) => g.isPointInPath(path, x, y) && !EYES.some(([ex, ey]) => ((x - ex) / 4.8) ** 2 + ((y - ey) / 5.8) ** 2 < 1);
- g.lineWidth = 5;
- const list = [];
+ const g = document.createElement('canvas').getContext('2d'), body = new Path2D(BODY), face = new Path2D(FACE), list = [];
  for (let tries = 0; list.length < 2400 && tries < 60000; tries++) {
-  const x = Math.random() * 58, y = Math.random() * 60;
-  if (inside(x, y) && (Math.random() < 0.5 || g.isPointInStroke(path, x, y))) list.push([(x - 29) / 60, (y - 30) / 60]);
+  const x = Math.random() * 120, y = Math.random() * 124;
+  if (g.isPointInPath(face, x, y) || (Math.random() < 0.78 && g.isPointInPath(body, x, y, 'evenodd'))) list.push([(x - 60) / 124, (y - 62) / 124]);
  }
  return shape = list;
 }

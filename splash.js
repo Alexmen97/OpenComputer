@@ -27,9 +27,13 @@ const root = document.documentElement;
 const splash = document.querySelector('.splash');
 const bar = () => window.Theme?.titleBar();
 const wait = ms => new Promise(resolve => setTimeout(resolve, Math.max(0, ms)));
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let finished = false;
 
 // The app is on its own from here; work held back while the opening played can start.
 function finish() {
+ if (finished) return;
+ finished = true;
  root.classList.remove('is-splash');
  splash?.remove();
  bar();
@@ -37,6 +41,10 @@ function finish() {
 }
 
 if (!splash || !root.classList.contains('is-splash')) {
+ finish();
+ return;
+}
+if (reducedMotion()) {
  finish();
  return;
 }
@@ -141,7 +149,7 @@ function draw(mark, at, duration) {
 }
 
 async function play() {
- const fly = splash.querySelector('.splash-fly'), box = splash.querySelector('.splash-ghost'), body = splash.querySelector('.splash-ghost-body');
+ const fly = splash.querySelector('.splash-fly'), box = splash.querySelector('.splash-mascot'), body = splash.querySelector('.splash-mascot-body');
  const word = splash.querySelector('.splash-word'), mascot = splash.querySelector('computer-thinking');
  bar();
  await Promise.all([customElements.whenDefined('computer-thinking'), Promise.race([document.fonts.load('600 96px Allo', 'OpenComputer'), wait(600)])]);
@@ -160,6 +168,17 @@ async function play() {
   return spans;
  };
  const letters = split(word), soft = split(haze);
+ // The name at 60 px, or smaller so mascot + 26 px gap + name fit within 86% of the window, leaving 7% each side.
+ // It is visible but at opacity zero while measured; word and haze shrink together.
+ const nameWidth = word.offsetWidth;
+ // With zoom or a very narrow window, the useful width falls under 288 px: a static two-row group, mascot over name.
+ const stacked = 0.86 * innerWidth < 288;
+ const nameSize = Math.max(1, Math.min(60, stacked
+  ? 60 * (0.86 * innerWidth) / nameWidth
+  : 60 * (0.86 * innerWidth - fly.offsetWidth - WORD.gap) / (nameWidth + (letters.length - 1) * WORD.spread * 60)));
+ word.style.fontSize = haze.style.fontSize = `${nameSize.toFixed(2)}px`;
+ const wordHeight = word.offsetHeight;
+ if (stacked) splash.classList.add('is-stacked');
 
  // The mascot waits, small, in its place in the last line.
  const home = lines.at(-1).slot.getBoundingClientRect(), middle = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -208,20 +227,32 @@ async function play() {
 
  // The mascot makes room and its name comes into focus beside it, the letters drawing together as they sharpen.
  await until(WORD.at);
- mascot.blink();
- const shift = (WORD.gap + word.offsetWidth) / 2;
- word.style.left = haze.style.left = `calc(50% - ${shift}px + ${fly.offsetWidth / 2 + WORD.gap}px)`;
- mascot.look(...GAZE.word, 2000);
- box.animate({ translate: ['0 0', `${-shift}px 0`] }, { ...SHIFT, fill: 'forwards' });
- // Each letter moves on its own, so drawing them together never lays the word out again.
- const spread = parseFloat(getComputedStyle(word).fontSize) * WORD.spread;
- letters.forEach((letter, k) => {
-  const timing = { duration: WORD.duration, delay: k * WORD.stagger, easing: 'ease-out', fill: 'both' };
-  for (const el of [letter, soft[k]]) el.animate([{ transform: `translateX(${k * spread}px)` }, { transform: 'none' }], { duration: WORD.track, easing: WORD.easing, fill: 'both' });
-  soft[k].animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], timing);
-  letter.animate([{ opacity: 0 }, { opacity: 0, offset: 0.18 }, { opacity: 1 }], timing);
- });
- await wait(letters.length * WORD.stagger + WORD.duration + HOLD);
+ if (stacked) {
+  // Static group centred on two rows: mascot above, name below, 16 px apart, name at most 86% of the window.
+  const gap = 16, wordTop = Math.max(0, (innerHeight - (fly.offsetHeight + gap + wordHeight)) / 2 + fly.offsetHeight + gap);
+  word.style.left = '50%';
+  word.style.top = `${wordTop}px`;
+  word.style.transform = 'translateX(-50%)';
+  haze.style.display = 'none';
+  fly.animate([{ top: `${innerHeight / 2}px` }, { top: `${(innerHeight - (fly.offsetHeight + gap + wordHeight)) / 2 + fly.offsetHeight / 2}px` }], { ...SHIFT, fill: 'forwards' });
+  word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORD.duration, easing: 'ease-out', fill: 'both' });
+  await wait(SHIFT.duration + HOLD);
+ } else {
+  mascot.blink();
+  const shift = (WORD.gap + word.offsetWidth) / 2;
+  word.style.left = haze.style.left = `calc(50% - ${shift}px + ${fly.offsetWidth / 2 + WORD.gap}px)`;
+  mascot.look(...GAZE.word, 2000);
+  box.animate({ translate: ['0 0', `${-shift}px 0`] }, { ...SHIFT, fill: 'forwards' });
+  // Each letter moves on its own, so drawing them together never lays the word out again.
+  const spread = parseFloat(getComputedStyle(word).fontSize) * WORD.spread;
+  letters.forEach((letter, k) => {
+   const timing = { duration: WORD.duration, delay: k * WORD.stagger, easing: 'ease-out', fill: 'both' };
+   for (const el of [letter, soft[k]]) el.animate([{ transform: `translateX(${k * spread}px)` }, { transform: 'none' }], { duration: WORD.track, easing: WORD.easing, fill: 'both' });
+   soft[k].animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], timing);
+   letter.animate([{ opacity: 0 }, { opacity: 0, offset: 0.18 }, { opacity: 1 }], timing);
+  });
+  await wait(letters.length * WORD.stagger + WORD.duration + HOLD);
+ }
  for (const animation of splash.getAnimations({ subtree: true })) animation.finish();
  await open(fly, word, soft, mascot);
  finish();
@@ -232,12 +263,15 @@ function open(fly, word, soft, mascot) {
  const welcome = document.querySelector('.main.is-empty .welcome'), mark = welcome?.querySelector('computer-thinking');
  for (const animation of welcome?.getAnimations() || []) animation.finish();
  const target = welcome && getComputedStyle(welcome).display !== 'none' ? welcome.querySelector('.welcome-flight').getBoundingClientRect() : null;
- const now = fly.getBoundingClientRect(), current = splash.querySelector('.splash-ghost-body').getBoundingClientRect();
- const app = document.querySelector('.app');
+ const now = fly.getBoundingClientRect(), current = splash.querySelector('.splash-mascot-body').getBoundingClientRect();
+ const app = document.querySelector('.app'), stacked = splash.classList.contains('is-stacked');
  // The name goes out of focus as it leaves: the sharp letters fade and the soft ones show for a moment. The mascot sets
  // off once the name is half gone, so it doesn't fly across it.
- word.animate([{ opacity: 1, transform: 'translateY(-54%)' }, { opacity: 0, transform: 'translateY(-54%) scale(0.98)' }], { duration: LEAVE.word, easing: 'ease-out', fill: 'forwards' });
- for (const letter of soft) letter.animate([{ opacity: 0 }, { opacity: LEAVE.haze, offset: 0.3 }, { opacity: 0 }], { duration: LEAVE.word + 60, easing: 'ease-out', fill: 'forwards' });
+ if (stacked) word.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LEAVE.word, easing: 'ease-out', fill: 'forwards' });
+ else {
+  word.animate([{ opacity: 1, transform: 'translateY(-54%)' }, { opacity: 0, transform: 'translateY(-54%) scale(0.98)' }], { duration: LEAVE.word, easing: 'ease-out', fill: 'forwards' });
+  for (const letter of soft) letter.animate([{ opacity: 0 }, { opacity: LEAVE.haze, offset: 0.3 }, { opacity: 0 }], { duration: LEAVE.word + 60, easing: 'ease-out', fill: 'forwards' });
+ }
  splash.querySelector('.splash-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN.duration, delay: 80, easing: 'ease', fill: 'forwards' });
  app.animate([{ opacity: 0, transform: 'scale(0.975)' }, { opacity: 1, transform: 'none' }], OPEN);
  setTimeout(bar, OPEN.duration / 2);

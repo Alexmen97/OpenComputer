@@ -39,20 +39,11 @@
   box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.16);
 }
 
-/* The ghost's eyes are holes in it: the colour of what is under the field. */
-.rules-ghost-eye {
-  fill: var(--chat-bg);
-}
-
-.rules-banner .rules-ghost-eye {
-  fill: var(--chat-bg);
-}
-
 .rules-lead {
   margin: 0 0 16px;
 }
 
-.rules-ask-ghost {
+.rules-ask-computer {
   flex: none;
   width: 20px;
   height: 20px;
@@ -152,7 +143,7 @@
   to { --rules-spin: 360deg; }
 }
 
-.rules-ask.is-building .rules-ask-ghost {
+.rules-ask.is-building .rules-ask-computer {
   animation: rules-bob 1.3s ease-in-out infinite;
 }
 
@@ -991,7 +982,7 @@ input.rules-tok.is-code {
 
 @media (prefers-reduced-motion: reduce) {
   .rules-ask.is-building::before,
-  .rules-ask.is-building .rules-ask-ghost,
+  .rules-ask.is-building .rules-ask-computer,
   .rules-editor.is-adapting .rules-chain::after {
     animation: none;
   }
@@ -1223,15 +1214,15 @@ input.rules-tok.is-code {
   margin: -6px 4px 12px;
 }
 
-.rules-ask.is-filled .rules-ask-ghost {
+.rules-ask.is-filled .rules-ask-computer {
   width: 0;
   margin-right: -10px;
   opacity: 0;
   transform: scale(0.6);
 }
 
-/* The ghost stands on the middle of the send button, whatever the field's height. */
-.rules-ask .rules-ask-ghost {
+/* The computer stands on the middle of the send button, whatever the field's height. */
+.rules-ask .rules-ask-computer {
   margin-bottom: 7px;
 }
 

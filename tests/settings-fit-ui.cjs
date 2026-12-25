@@ -36,6 +36,14 @@ app.whenReady().then(async()=>{
   check(lang+': nothing is cut off and nothing scrolls by itself',bad,[]);
   await js("settings.page('rules',true);0");await wait(80);
   for(const w of [600,1200]){win.setContentSize(w,860);await wait(160);check(lang+' '+w+': the rule field is one line high',await js("(f=>f.offsetHeight<=36&&f.placeholder.length>4)(document.querySelector('.rules-ask-input'))"));}
+  if(lang==='it'){
+   await js("settings.page('about',true);0");await wait(160);
+   check('About: computer icon, Alessandro Striano as author and copyright',await js("(()=>{const a=document.querySelector('.about-fact[data-fact=author] dd')?.textContent||'',i=document.querySelector('.about-icon');return [i?.getAttribute('src'),i?.complete&&i?.naturalWidth===1024,a.includes('Alessandro Striano'),(document.querySelector('.about-rights')?.textContent||'').includes('Alessandro Striano'),(document.querySelector('.about-licence')?.textContent||'').includes('Alessandro Striano')]})()"),['desktop/icon.png',true,true,true,true]);
+   await js("settings.page('appearance',true);0");await wait(120);
+   check('Appearance: the theme hint is linked to the theme control',await js("[document.getElementById('theme-hint')?.textContent===I18n.t('settings.theme.hint'),document.querySelector('.theme-options')?.getAttribute('aria-describedby')==='theme-hint']"),[true,true]);
+   await js("settings.page('rules',true);0");await wait(120);
+   check('Rules: the field and banner use the 24-unit computer symbol',await js("(()=>{const c=document.querySelector('.rules-ask-computer');return [!!c,c?.getAttribute('viewBox')==='0 0 24 24',!document.querySelector('.rules-ask-ghost,.rules-ghost-eye')]})()"),[true,true,true]);
+  }
   if(lang==='ru'){await shot('rules');check('and has no model in it',await js("document.querySelectorAll('.rules-model').length"),0);check('A rule is written by the model used last',await js("settings.dialog.open&&document.querySelector('.rules-ask-input')!=null&&chat.config(chat.active).id"),'m0');await js("(f=>{f.value='Не трогай папку с фото и всегда спрашивай меня перед тем, как удалить хоть один файл из неё или переименовать его, даже если кажется, что это копия';f.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('.rules-ask-input'));0");await wait(150);check('What is written makes the field grow, with no bar',await js("(f=>f.offsetHeight>40&&f.offsetWidth-f.clientWidth<3&&f.scrollHeight<=f.clientHeight+1)(document.querySelector('.rules-ask-input'))"));await shot('rules-long');await js("settings.page('composer',true);0");await wait(200);await shot('composer')}
  }
  check('No errors',report.errors,[]);assert.deepEqual(report.failed,[]);

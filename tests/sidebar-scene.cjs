@@ -102,7 +102,7 @@ check('The dark theme is offered the dark ones, the light one its own first', [p
 
 // ---- The light ones: the words of the sidebar read on the deepest fold, and each is of the family of a chat's ground
 {
- const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), css = read('styles.css').replace(/\r\n/g, '\n');
+ const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), css = read('design-167.css').replace(/\r\n/g, '\n');
  const light = color => { const [r, g, b] = color.map(value => { const v = value / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
  const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
  const block = css.slice(css.indexOf('html[data-tone="light"] .sidebar,')), of = name => Number(block.match(new RegExp(`--fg-${name}-opacity: ([\\d.]+)`))[1]);
@@ -117,6 +117,17 @@ check('The dark theme is offered the dark ones, the light one its own first', [p
  check('and every ground is offered real ones', ['cloud', 'cream', 'sand', 'apricot', 'petal', 'lilac', 'sky', 'mint'].filter(ground => { const own = p.scene.suited(ground, 'light'); return !own.length || own.some(id => !p.scene.options('light')[0].includes(id)); }), []);
 }
 
+// ---- 1.6.8: grain, crest and cap per tone, Aurora at 0.10, and the shader formula from the spec
+{
+ const dark = page({ saved: 'ocean' }); dark.run(100);
+ const aurora = page({ saved: 'aurora' }); aurora.run(100);
+ const light = page({ saved: 'stone', theme: 'light' }); light.run(100);
+ check('Dark cloth: grain 0.17, crest 0.34, cap 0.11', [dark.state.grain, dark.state.crest, dark.state.cap].map(v => Number(v.toFixed(2))), [0.17, 0.34, 0.11]);
+ check('Aurora has its lower cap 0.10', [aurora.state.grain, aurora.state.crest, Number(aurora.state.cap.toFixed(2))], [0.17, 0.34, 0.10]);
+ check('Light cloth: grain 0.06, crest 0.68, cap 0', [light.state.grain, light.state.crest, Number(light.state.cap.toFixed(2))], [0.06, 0.68, 0]);
+ const src = read('sidebar-scene.js');
+ check('Shader uses crest and the per-scene cap formula, no guard', /crest \* smoothstep\(0\.8, 1\.03, lit\)/.test(src) && /float half_ = cap \* 0\.5;/.test(src) && /if \(cap > 0\.0 && lum > half_\) color \*= sqrt\(\(cap - half_ \* exp\(\(half_ - lum\) \/ half_\)\) \/ lum\);/.test(src) && !/guard/.test(src));
+}
 const words = ['settings.look.scene', 'look.scene.none', ...p.scene.names.map(name => `look.scene.${name}`)];
 check('Every language names them', ['', '-ru', '-uk', '-fr', '-it', '-pt', '-zh'].map(lang => words.filter(word => !read(`i18n${lang}.js`).includes(`'${word}'`)).length), [0, 0, 0, 0, 0, 0, 0]);
 console.log(`sidebar-scene: ${passed} checks passed`);

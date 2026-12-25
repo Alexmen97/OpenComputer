@@ -78,6 +78,8 @@ function world({ version, seen = null, tour = null, chats = 0, tourDuringLoad = 
   const helperLine = (sr.match(/^ helper: svg\(.*$/m) || [''])[0];
   check('QA-02: the agent sign is the computer with antenna and face, not a ghost', agentLine.includes('<rect x="4.25" y="7" width="15.5" height="11.25"') && !agentLine.includes('M6.25 19.75V11a5.75'));
   check('QA-03: the helper sign in Rules is two computers, not a ghost', helperLine.includes('<rect x="3.5" y="10.25" width="12" height="8"') && !helperLine.includes('M4 18V11a6 6'));
+  const compLine = (sr.match(/^ computer: svg\(.*$/m) || [''])[0];
+  check('QA-04: the Rules field and banner use the 24-unit computer symbol, no old ghost class', compLine.includes('<rect x="3.5" y="6" width="17" height="12" rx="3"') && compLine.includes('M12 18v3m-4 0h8M15.5 6l1-2') && /\.computer\.replace\(/.test(sr) && sr.includes('<div class="rules-banner">${G.computer}') && !/^\s*ghost:/m.test(sr) && !/rules-ask-ghost/.test(sr + read('settings-rules.css')));
  }
 
  // The public repository starts at v1.6.0: older cards have no tag of ours to link to; from 1.6.0 on the link stays.

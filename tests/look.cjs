@@ -97,6 +97,23 @@ for (const theme of ['dark', 'light']) for (const id of p.ChatTexture.names) {
  check(`${id} is faint on the ${theme} theme, yet there`, [most > 6, most <= 40], [true, true]);
  if (!['dots', 'grid'].includes(id)) check(`${id} joins its edges on the ${theme} theme`, seam / width < 10 + 2 * inside / width);
 }
+// ---- Design 1.6.8: the dust draws the 120x124 computer with face and hollow frame; reduced motion skips it.
+{
+ const gather = read('gather.js'), multi = read('multi-chat.css');
+ check('Dust: TALL 104, 120x124 hollow body, face and evenodd dust', /const TALL = 104/.test(gather) && gather.includes("M29 26h62a22 22 0 0 1 22 22v36") && gather.includes('M30 59a10 12') && /isPointInPath\(body, x, y, 'evenodd'\)/.test(gather) && /list\.length < 2400/.test(gather));
+ check('Dust: reduced motion skips the canvas, multi-chat names computer-thinking', /static able\(\) \{\s*return !reducedMotion\(\) && !document\.hidden;\s*\}/.test(gather) && !new RegExp(['ghost','thinking'].join('-')).test(multi) && /\.multi-card\.is-fuse \.multi-card-status computer-thinking/.test(multi));
+}
+// ---- Design 1.6.8: the brand field recipe, opaque borders and the empty-chat/composer rules
+{
+ const fdark = page(null, 'dark', 'brand').Look.field('dark'), flight = page(null, 'light', 'brand').Look.field('light'), css = read('design-167.css');
+ check('The brand message field is #323235 dark and #FDFAF3 light', [fdark, flight], [[50, 50, 53], [253, 250, 243]]);
+ check('Brand field borders are opaque, dark #8F919F and light #6B685D', /html\[data-field="own"\] \.composer \{[^}]*--composer-border: #8F919F;[^}]*\}/.test(css) && /html\[data-theme="light"\]\[data-field="own"\] \.composer \{ --composer-border: #6B685D; \}/.test(css));
+ check('Empty roster stays hidden and Compare is at full ink', /\.multi-roster-track\[hidden\] \{ display: none !important; \}/.test(css) && /\.composer-multi-add:not\(\[hidden\]\):not\(:hover, :focus-visible\) \{ color: rgb\(var\(--composer-fg-rgb\)\); \}/.test(css));
+ const styles = read('styles.css');
+ check('Opening eyes use --computer-eye-white with color-mix and 600 ms opening-eye', /--computer-eye-white: color-mix\(in srgb, white 92%, var\(--opening-eye\)\);/.test(styles) && /transition: --opening-eye 600ms ease;/.test(styles) && !/--computer-eye: var\(--opening-eye\);/.test(styles));
+ check('Splash CSS uses mascot names', /\.splash-mascot \{/.test(styles) && /\.splash-mascot-body,/.test(styles) && !/splash-ghost/.test(styles) && !/splash-ghost/.test(read('index.html')) && !/splash-ghost/.test(read('splash.js')));
+ check('Sidebar hover row actions keep R13 contrast opacity in dark and light scenes', /html\[data-scene\]:not\(\[data-tone="light"\]\) \.sidebar \.chat-row[^\n]*\.chat-action[^\n]*color: rgba\(255, 255, 255, 0\.66\)/.test(css) && /html\[data-tone="light"\] \.sidebar \.chat-row[^\n]*\.chat-action[^\n]*color: rgba\(var\(--fg-rgb\), 0\.72\)/.test(css));
+}
 const words = [...ids('bubble'), ...ids('ground'), ...p.ChatTexture.names].map(id => `look.${id}`).concat('settings.theme.brand', 'settings.look.texture', 'look.texture.none');
 check('Every language names them', ['', '-ru', '-uk', '-fr', '-it', '-pt', '-zh'].map(lang => words.filter(word => !read(`i18n${lang}.js`).includes(`'${word}'`))), [[], [], [], [], [], [], []]);
 // ---- Design 1.6.7 D01/D02: empty rows readable in both themes; six default colours in rgb() form readable by
