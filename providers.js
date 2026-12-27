@@ -206,11 +206,13 @@ async function stream(config, options) {
 // cost, for a chat that keeps count of its own tokens.
 // `waited`: the user waits on this answer in the middle of a reply (a chat's summary, the look at a plan's step), so it
 // goes at the chat's own speed; a job done behind the user's back (a title, the facts kept) takes the standard one.
-async function complete(config, { messages, signal, maxTokens = 40, onUsage, waited = false }) {
+// `retries`: false turns off the shared replays for 408, 409, 429, 5xx, stream errors and a broken network, for a caller
+// that must make one attempt only (the personal ideas). A provider's request-local 400 compatibility stays in that attempt.
+async function complete(config, { messages, signal, maxTokens = 40, onUsage, waited = false, retries = true }) {
  const once = begin => config.provider === 'deepseek'
   ? DeepSeek.complete({ key: config.key, model: config.model, messages, signal, maxTokens, ...heard(begin) })
   : sideComplete(config, { messages, signal, maxTokens, waited, ...heard(begin) });
- const result = counted(config, await endure(config, once, { signal }));
+ const result = counted(config, await (retries ? endure(config, once, { signal }) : once(() => {})));
  onUsage?.(result.usage);
  return config.provider === 'deepseek' ? result.content : result.content.trim();
 }

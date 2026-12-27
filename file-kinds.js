@@ -50,6 +50,8 @@ const KIND_KEYS = {
  Table: 'table', Text: 'text', Document: 'document', Spreadsheet: 'spreadsheet', Presentation: 'presentation',
  PDF: 'pdf', Book: 'book', Image: 'image', Audio: 'audio', Video: 'video', Archive: 'archive', Design: 'design',
  Font: 'font', App: 'app', Code: 'code', Data: 'data', Script: 'script',
+ 'Build script': 'buildScript', 'Shell script': 'shellScript', 'Batch file': 'batchFile', Stylesheet: 'stylesheet',
+ Config: 'config', 'Rich Text': 'richText', Subtitles: 'subtitles', 'Disk image': 'diskImage', File: 'file',
 };
 
 const TYPES = {};
@@ -156,14 +158,17 @@ function describe(name, mime = '') {
  }
  label = label.toUpperCase().slice(0, 5) || (type.glyph === 'image' ? 'IMG' : 'FILE');
  const shown = type.name || (ext ? `${ext.toUpperCase()} file` : KIND_NAMES[type.glyph] || 'File');
- return { ext, label, glyph: type.glyph, tone: TONES[type.tone], name: shown, nameKey: KIND_KEYS[shown] };
+ const nameKey = type.name ? KIND_KEYS[type.name] : ext ? 'ext' : KIND_KEYS[shown];
+ return { ext, label, glyph: type.glyph, tone: TONES[type.tone], name: shown, nameKey };
 }
 
 // The name of a file's kind in the app's language. A name with no translation (Python, JavaScript) is the same
 // everywhere and comes back as it is.
 function title(info) {
  if (!info) return '';
- return info.nameKey && window.I18n ? window.I18n.t(`fileKind.${info.nameKey}`) : info.name;
+ if (!info.nameKey || !window.I18n) return info.name;
+ if (info.nameKey === 'ext') return window.I18n.t('fileKind.ext', { ext: String(info.ext || info.label || '').toUpperCase() });
+ return window.I18n.t(`fileKind.${info.nameKey}`);
 }
 
 function icon(info) {

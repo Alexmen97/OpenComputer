@@ -53,7 +53,7 @@ class SendButton extends IconButton {
  // The same slot sends a message or stops work. Typing during work still sends a suggestion, never a stop; `suggest`:
  // whether words are a suggestion to an agent at work now, or a plain message (only its helpers work).
  configure({busy=false,empty=true,stopping=false,suggest=busy}={}){
-  const stop=!!busy&&!!empty,caption=stop?'End':suggest&&!empty?I18n.t('composer.suggest'):'';
+  const stop=!!busy&&!!empty,caption=stop?I18n.t('composer.end'):suggest&&!empty?I18n.t('composer.suggest'):'';
   this.toggleAttribute('working',!!busy);
   this.toggleAttribute('stop',stop);
   this.toggleAttribute('disabled',stop?!!stopping:!!empty);
@@ -62,7 +62,7 @@ class SendButton extends IconButton {
   // A compact composer may have been measured while hidden; refresh its size and language even with unchanged mode.
   this.attributeChangedCallback();
  }
- defaultLabel(){return this.hasAttribute('stop')?`End · ${I18n.t(this.hasAttribute('disabled')?'composer.stopping':'composer.stop')}`:this.getAttribute('caption')||I18n.t('button.send')}
+ defaultLabel(){const label=this.getAttribute('caption')||I18n.t('composer.end');return this.hasAttribute('stop')?`${label} · ${I18n.t(this.hasAttribute('disabled')?'composer.stopping':'composer.stop')}`:this.getAttribute('caption')||I18n.t('button.send')}
  // The very same 190/24 spring as the suggestion. Measure its travel in pixels so changing caption lengths is smooth too.
  sync(){
   this.endBitmap=null;
@@ -81,11 +81,11 @@ class SendButton extends IconButton {
   // Put together from its parts: where the text around has features of its own switched (the chat does), the browser gives
   // no font in one piece, and the word was drawn in the canvas's own ten pixels.
   ctx.scale(dpr,dpr);ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  // Use the target palette, not a possibly interpolating send-to-End foreground color.
+  // Use the target palette, not a possibly interpolating send-to-stop foreground color.
   ctx.fillStyle=`rgb(${getComputedStyle(this.button).getPropertyValue('--send-end-ink').trim()||'255,255,255'})`;
   ctx.letterSpacing=style.letterSpacing;ctx.fontKerning=style.fontKerning;
   const e=ctx.measureText('E'),x=Math.round(size*dpr),baseline=Math.round((glyph.height+(e.actualBoundingBoxAscent-e.actualBoundingBoxDescent)*dpr)/2);
-  ctx.fillText('End',x/dpr,baseline/dpr);
+  ctx.fillText(this.words.textContent||I18n.t('composer.end'),x/dpr,baseline/dpr);
   const image=ctx.getImageData(0,0,glyph.width,glyph.height),rows=new Uint8Array(glyph.height);
   let first=glyph.height,last=-1,best=0,colour=[255,255,255];
   for(let y=0;y<glyph.height;y++)for(let col=x;col<Math.min(glyph.width,Math.ceil(x+e.width*dpr));col++){

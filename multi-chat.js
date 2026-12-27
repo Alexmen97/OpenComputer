@@ -1180,10 +1180,13 @@ class MultiTurnView {
   });
  }
 
- // The End pill grows from its right edge; give its host the pill's full width so it pushes the name, never covers it.
+ // The stop pill grows from its right edge in the app's language; give its host the pill's full width so it pushes
+ // the name, never covers it.
  showStop(button) {
   button.configure?.({ busy: true, empty: true });
-  requestAnimationFrame(() => { if (button.long) button.style.width = `${button.long}px`; });
+  const fit = () => { if (button.long) button.style.width = `${button.long}px`; };
+  fit();
+  requestAnimationFrame(fit);
  }
 
  setCardLive(slotId, running) {

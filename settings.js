@@ -483,12 +483,20 @@ class Settings {
  }
 
  // The models of a server whose window is too small for the agent to work in, and so not in the model picker, said
- // under the address so the user learns why, and that a larger window written by hand brings them back.
+ // under the address so the user learns why. A declared maximum below NEED cannot be changed by a larger hand-written
+ // window; a small window with no such ceiling still comes back when the user writes a larger size.
  cramped(provider) {
   if (!isServed(provider)) return '';
   const small = (this.catalog[provider] || []).filter(model => model.context > 0 && model.context < Providers.NEED);
   if (!small.length) return '';
-  return I18n.t('settings.window.small', { models: small.slice(0, 3).map(model => `${model.name} (${model.context.toLocaleString('en-US')})`).join(', '), need: Providers.NEED.toLocaleString('en-US') });
+  const capped = model => Number(model.limit) > 0 && Number(model.limit) < Providers.NEED;
+  const fixed = small.filter(capped), moveable = small.filter(model => !capped(model));
+  const need = Providers.NEED.toLocaleString('en-US');
+  const models = list => list.slice(0, 3).map(model => `${model.name} (${model.context.toLocaleString('en-US')})`).join(', ');
+  const lines = [];
+  if (moveable.length) lines.push(I18n.t('settings.window.small', { models: models(moveable), need }));
+  if (fixed.length) lines.push(I18n.t('settings.window.limit', { models: models(fixed), need }));
+  return lines.join(' ');
  }
 
  // Whether a provider has been given what it is reached by: its key, or for a service at an address, the address.

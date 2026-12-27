@@ -9,8 +9,7 @@
 // told to the model the next time, so that it does not come back.
 const KEY = 'scenarios';
 const SWITCH = 'opencomputer.scenarios';
-const HOURS = 60 * 60 * 1000;
-const PACE = { fresh: 20 * HOURS, failed: 3 * HOURS, wait: 50000 };
+const PACE = { wait: 50000 };
 // `tokens` is the most it may take, a model that cannot but think first included: SubQ took 4,100 at its least.
 const WANT = { each: 6, least: 2, past: 60, tokens: 6000 };
 // Of a line: its beginning, an example, and the two together.
@@ -147,7 +146,7 @@ class OwnScenarios {
   const messages = [{ role: 'system', content: PROMPT(NAMES[lang] || 'English', past) }, { role: 'user', content: `The records:\n${this.memory.items.map(item => `- ${item.text}`).join('\n')}` }];
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), PACE.wait);
   try {
-   const lines = parse(await this.complete(selected, { messages, maxTokens: WANT.tokens, signal: stop.signal }), past);
+   const lines = parse(await this.complete(selected, { messages, maxTokens: WANT.tokens, signal: stop.signal, retries: false }), past);
    // Turned off, or put under a password, while the model was writing.
    if (!this.allowed) return false;
    if (lines.chat.length >= 2 || lines.agent.length >= 2) {

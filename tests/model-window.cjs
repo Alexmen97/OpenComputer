@@ -45,6 +45,33 @@ check('...one with enough, and one whose window nobody told, are', ['deepseek:bi
 check('A chat on a model no longer offered moves to one that is', s.find('local:qwen') === null && s.resolve('local:qwen') !== 'local:qwen');
 check('Settings name the server\'s models left out', s.cramped('local') === 'settings.window.small');
 
+// D17: a server's declared maximum below NEED stays fixed; a small model without that ceiling keeps the old notice.
+{
+ const calls = [], previousT = c.I18n.t;
+ c.I18n.t = (key, params) => { calls.push({ key, params }); return key; };
+ const warn = Object.create(Settings.prototype);
+ Object.assign(warn, {
+  catalog: {
+   custom: [{ name: 'tiny', context: 32768, limit: 32768 }, { name: 'small-limit', context: 65536, limit: 65536 }],
+   'custom-mixed': [
+    { name: 'by-hand', context: 32768, limit: 0 },
+    { name: 'tiny', context: 32768, limit: 32768 },
+    { name: 'high-ceiling', context: 65536, limit: 131072 },
+    { name: 'at-need', context: 65536, limit: Providers.NEED },
+   ],
+  },
+ });
+ const need = Providers.NEED.toLocaleString('en-US');
+ check('A model with a server limit below NEED gets the new fixed-limit notice', warn.cramped('custom') === 'settings.window.limit' && calls.length === 1 && calls[0].key === 'settings.window.limit' && calls[0].params.models === 'tiny (32,768), small-limit (65,536)' && calls[0].params.need === need);
+ calls.length = 0;
+ check('Both small models without a low limit and models with one produce both sentences', warn.cramped('custom-mixed') === 'settings.window.small settings.window.limit' && calls.length === 2 && calls[0].key === 'settings.window.small' && calls[0].params.models === 'by-hand (32,768), high-ceiling (65,536), at-need (65,536)' && calls[1].key === 'settings.window.limit' && calls[1].params.models === 'tiny (32,768)');
+ c.I18n.t = previousT;
+ const hand = Object.create(Settings.prototype);
+ Object.assign(hand, { hand: { custom: { names: [], context: 131072 } } });
+ const listed = hand.byHand('custom', [{ id: 'custom:tiny', provider: 'custom', api: 'tiny', name: 'tiny', context: 32768, limit: 32768 }]);
+ check('A larger hand-written size still cannot exceed a server limit below NEED', listed[0].context === 32768 && listed[0].limit === 32768);
+}
+
 // A window written by hand smaller than the agent needs is not taken.
 {
  const kept = { 'local.context': '32768', 'custom.context': '200000' };

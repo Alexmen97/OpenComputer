@@ -10,29 +10,29 @@ class IconFixture{
  wake(){}
  dispatchEvent(e){this.events.push(e);this.listeners.get(e.type)?.(e);return true}addEventListener(k,fn){this.listeners.set(k,fn)}
 }
-const t=key=>({'button.send':'Отправить','composer.suggest':'Отправить рекомендацию','composer.stop':'Остановить агента','composer.stopping':'Остановка агента'}[key]||key);
+const t=key=>({'button.send':'Отправить','composer.suggest':'Отправить рекомендацию','composer.stop':'Остановить агента','composer.stopping':'Остановка агента','composer.end':'Стоп'}[key]||key);
 const c={window:{matchMedia:()=>({matches:false})},IconButton:IconFixture,I18n:{t},customElements:{get:k=>classes.get(k),define:(k,v)=>classes.set(k,v)},CustomEvent:class{constructor(type,options){Object.assign(this,{type,...options})}},console,AbortController,Skills:{blocks:()=>''},Usage:{parts:()=>null},UserContext:{pictures:()=>[]}};vm.createContext(c);vm.runInContext(read('send-button.js'),c);const S=classes.get('send-button');const button=()=>new S();
 const b=button();check('The shared send component observes its stop mode',S.observedAttributes.includes('stop'));
 check('End keeps the exact existing width and press spring constants',JSON.stringify(b.springs.wide)==='[190,24]'&&JSON.stringify(b.springs.press)==='[230,27]');
 b.configure();check('Empty idle composer stays disabled without End or a caption',b.hasAttribute('disabled')&&!b.hasAttribute('stop')&&!b.hasAttribute('caption')&&!b.hasAttribute('working'));
 b.configure({empty:false});b.activate();check('A normal draft still sends an ordinary message',b.events.at(-1).type==='composer-send'&&!b.hasAttribute('disabled')&&!b.hasAttribute('caption'));
 check('Composer actions still bubble across the shadow boundary',b.events.at(-1).bubbles&&b.events.at(-1).composed);
-b.configure({busy:true,empty:true});check('An empty working composer offers an enabled End',b.hasAttribute('stop')&&b.hasAttribute('working')&&b.getAttribute('caption')==='End'&&!b.hasAttribute('disabled'));
-check('Accessible name contains visible End and localized action',b.defaultLabel()==='End · Остановить агента');
-const originalT=c.I18n.t;c.I18n.t=key=>key==='composer.stop'?'Stop agent':originalT(key);b.configure({busy:true,empty:true});check('Reconfiguration refreshes language even when End and all mode attributes are unchanged',b.button.label==='End · Stop agent');c.I18n.t=originalT;b.configure({busy:true,empty:true});
+b.configure({busy:true,empty:true});check('An empty working composer offers an enabled localized stop button',b.hasAttribute('stop')&&b.hasAttribute('working')&&b.getAttribute('caption')==='Стоп'&&!b.hasAttribute('disabled'));
+check('Accessible name contains the visible localized word and action',b.defaultLabel()==='Стоп · Остановить агента');
+const originalT=c.I18n.t;c.I18n.t=key=>key==='composer.end'?'Ferma':key==='composer.stop'?'Fermare l’agente':originalT(key);b.configure({busy:true,empty:true});check('Reconfiguration refreshes the visible word and accessible name when only the language changes',b.getAttribute('caption')==='Ferma'&&b.words.textContent==='Ferma'&&b.button.label==='Ferma · Fermare l’agente');c.I18n.t=originalT;b.configure({busy:true,empty:true});
 check('The stop glyph is a square and its words are positioned after it',b.html.includes('class="stop-mark"')&&b.css.includes(':host([stop]) .caption{left:'));
-const extent=b.targets(1,false).wide;check('End grows using measured caption width, not a fixed guessed width',extent===39.5&&b.long===73.5);
-check('End does not lift its stop symbol like an upward send arrow',b.targets(1,false).lift===0);
+const extent=b.targets(1,false).wide;check('The stop pill grows using the measured localized caption width, not a fixed guessed width',extent===47&&b.long===81);
+check('The stop pill does not lift its symbol like an upward send arrow',b.targets(1,false).lift===0);
 b.render({wide:extent/2,lift:0,press:0});check('The same spring renders intermediate widths rather than jumping',parseFloat(b.button.style.width)===34+extent/2&&Number(b.words.style.opacity)>0&&Number(b.words.style.opacity)<1);
 b.render({wide:extent,lift:0,press:1});check('Expanded End shows the whole caption and keeps pressed feedback',b.words.style.opacity==='1'&&b.button.style.transform==='scale(0.94)');
 const n=b.events.length;b.activate();b.activate();check('End emits stop, never send, and blocks an immediate second press',b.events.length===n+1&&b.events.at(-1).type==='composer-stop'&&b.hasAttribute('disabled'));
-b.configure({busy:true,empty:true,stopping:true});check('A pending cancellation remains disabled and is announced',b.hasAttribute('disabled')&&b.defaultLabel()==='End · Остановка агента');
+b.configure({busy:true,empty:true,stopping:true});check('A pending cancellation remains disabled and is announced',b.hasAttribute('disabled')&&b.defaultLabel()==='Стоп · Остановка агента');
 b.configure({busy:true,empty:false});check('Typing during work restores recommendation sending, not stopping',!b.hasAttribute('stop')&&!b.hasAttribute('disabled')&&b.getAttribute('caption')===t('composer.suggest')&&b.hasAttribute('working'));
 const longer=b.targets(1,false).wide;check('Different caption lengths have different spring targets',longer>extent);
 b.activate();check('Recommendations dispatch the original send event',b.events.at(-1).type==='composer-send');
-b.configure({busy:true,empty:true});check('Returning from a recommendation to End animates toward the shorter width',b.targets(0,false).wide===extent);
+b.configure({busy:true,empty:true});check('Returning from a recommendation to the stop pill animates toward the measured width',b.targets(0,false).wide===extent);
 b.configure({busy:false,empty:true});check('Completion restores the disabled ordinary send arrow',!b.hasAttribute('stop')&&!b.hasAttribute('working')&&!b.hasAttribute('caption')&&b.hasAttribute('disabled')&&b.targets(0,false).wide===0);
-check('The old caption remains available while its collapse fades out',b.words.textContent==='End');
+check('The old localized caption remains available while its collapse fades out',b.words.textContent==='Стоп');
 b.configure({empty:false});check('Idle sending keeps its existing hover animation',b.targets(1,false).lift===1&&b.targets(1,true).lift===0);
 const other=button();other.configure({busy:true,empty:true});check('One composer cannot change another composer’s state',!b.hasAttribute('stop')&&other.hasAttribute('stop'));
 // Exercise the actual main sync method, not a rewritten controller.
@@ -40,7 +40,7 @@ let text='',files=0;const classesNoop={toggle(){}};const active={id:'active',tur
 Object.assign(c,{chat,composerSend:button(),composerText:{text:()=>text},attachments:{get count(){return files}},composerActions:{classList:classesNoop},composerField:{dataset:{predicted:''},classList:classesNoop},composerInput:{value:'',setAttribute(){}},composerPlaceholder:{textContent:'',firstChild:{textContent:''}}});
 c.connectCard=null;c.scenarios=null;c.compareInvite=null;const mainSource=read('script.js'),at=mainSource.indexOf('function syncComposer()'),end=mainSource.indexOf('// Each chat keeps',at);vm.runInContext(mainSource.slice(at,end),c);
 c.syncComposer();check('Main controller reflects idle state',c.composerSend.hasAttribute('disabled')&&!c.composerSend.hasAttribute('stop'));
-const newTurn=()=>({controller:new AbortController(),approvals:new Set(),queue:[],pills:[]});active.turn=newTurn();c.syncComposer();check('Main controller shows End on the active running chat',c.composerSend.hasAttribute('stop')&&!c.composerSend.hasAttribute('disabled'));
+const newTurn=()=>({controller:new AbortController(),approvals:new Set(),queue:[],pills:[]});active.turn=newTurn();c.syncComposer();check('Main controller shows the localized stop button on the active running chat',c.composerSend.hasAttribute('stop')&&!c.composerSend.hasAttribute('disabled')&&c.composerSend.getAttribute('caption')==='Стоп');
 text='Уточни вывод';c.syncComposer();check('Main controller still sends a typed recommendation',!c.composerSend.hasAttribute('stop')&&c.composerSend.getAttribute('caption')===t('composer.suggest'));
 text='';files=1;c.syncComposer();check('An attachment-only recommendation is not treated as an empty Stop request',!c.composerSend.hasAttribute('stop')&&!c.composerSend.hasAttribute('disabled'));
 files=0;active.turn.controller.abort();c.syncComposer();check('Main controller disables End while its existing request is cancelling',c.composerSend.hasAttribute('stop')&&c.composerSend.hasAttribute('disabled'));
@@ -61,12 +61,12 @@ check('Pending approval, skill and question cards use the existing cancellation 
 check('Stop does not clear the user’s queued recommendation',active.turn.queue.length===1&&active.turn.queue[0].prompt==='keep');
 const calls=cancel.length;c.composerSend.activate();check('A repeated stop press cannot repeat cancellation work',cancel.length===calls);
 for(const source of [miniSource,quickSource])check('Compact composer has the actual stop event binding',source.includes("this.send.addEventListener('composer-stop', () => { this.chat.stop(); this.sync(); });"));
-for(const file of ['i18n.js','i18n-ru.js','i18n-fr.js','i18n-it.js'])check(file+': localized stop and stopping labels exist',read(file).includes("'composer.stop':")&&read(file).includes("'composer.stopping':"));
+for(const file of ['i18n.js','i18n-ru.js','i18n-fr.js','i18n-it.js','i18n-pt.js','i18n-uk.js','i18n-zh.js'])check(file+': localized end, stop and stopping labels exist',read(file).includes("'composer.end':")&&read(file).includes("'composer.stop':")&&read(file).includes("'composer.stopping':"));
 const rgb=read('styles.css').match(/--send-end-bg:\s*(\d+),\s*(\d+),\s*(\d+)/).slice(1).map(Number),linear=rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}),contrast=1.05/(.2126*linear[0]+.7152*linear[1]+.0722*linear[2]+.05);check('End uses the darker red color requested in the reference',rgb.join(',')==='196,43,58');check('White stop icon retains at least 4.5:1 text contrast',contrast>=4.5);check('Square and caption share cap-height sizing and semibold weight',b.css.includes('--end-cap:round(up,1cap,1px)')&&b.css.includes('text-box:trim-both cap alphabetic')&&b.css.includes('font-weight:600'));
 // Font pixels are controlled here; the full application test measures real Chromium/native pixels.
-let reads=0;const draw=[];
+let reads=0;const draw=[],measured=[],drawn=[];
 class CanvasFixture{
- constructor(){this.width=0;this.height=0;this.style={};this.context={globalAlpha:1,scale(){},measureText:()=>({width:9,actualBoundingBoxAscent:10,actualBoundingBoxDescent:0}),fillText(){},clearRect(){},
+ constructor(){this.width=0;this.height=0;this.style={};this.context={globalAlpha:1,scale(){},measureText:text=>{measured.push(text);return{width:9,actualBoundingBoxAscent:10,actualBoundingBoxDescent:0}},fillText:(text,x,y)=>drawn.push({text,x,y}),clearRect(){},
   getImageData:()=>{reads++;const data=new Uint8ClampedArray(this.width*this.height*4),x=Math.round(34*(c.window.devicePixelRatio||1));for(let y=4;y<=14;y++)for(let col=x;col<x+7;col++){const i=(y*this.width+col)*4;data[i]=data[i+1]=data[i+2]=255;data[i+3]=y===4?80:y===14?120:255}return{data}},
   createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:data=>{this.data=data.data},drawImage:(image,x,y)=>draw.push({image,x,y,alpha:this.context.globalAlpha})};}
  getContext(){return this.context}
@@ -77,7 +77,11 @@ check('Hidden or disconnected End safely retains its CSS fallback',b.prepareEnd(
 b.isConnected=true;c.window.devicePixelRatio=1.5;const bitmap=b.prepareEnd(34,1.5);
 check('End bitmap uses device pixels rather than a guessed CSS cap size',bitmap.glyph.width===Math.ceil(b.long*1.5)&&bitmap.glyph.height===51&&bitmap.n===11);
 check('End raster uses its target white palette, never an in-flight black send color',bitmap.glyph.context.fillStyle==='rgb(255,255,255)');
-check('Stop square keeps the exact first and last alpha rows of E',bitmap.top===4&&bitmap.square.data[(5*4)+3]===80&&bitmap.square.data[((10*11+5)*4)+3]===120);
+check('Stop square keeps the exact first and last alpha rows of capital E',bitmap.top===4&&bitmap.square.data[(5*4)+3]===80&&bitmap.square.data[((10*11+5)*4)+3]===120);
+check('prepareEnd measures capital E for the square and draws the localized word',measured.length===1&&measured[0]==='E'&&drawn.length===1&&drawn[0].text==='Стоп');
+c.I18n.t=key=>key==='composer.end'?'Arrêter':originalT(key);b.configure({busy:true,empty:true});const frenchBitmap=b.prepareEnd(34,1.5);
+check('A language change draws the new word while the square still comes from capital E',frenchBitmap?.n===bitmap.n&&measured.at(-1)==='E'&&drawn.at(-1).text==='Arrêter');
+c.I18n.t=originalT;b.configure({busy:true,empty:true});
 check('The cap-sized stop square retains rounded corners',bitmap.square.data[3]===0&&bitmap.square.data[((5*11+5)*4)+3]===255);
 b.endBitmap=bitmap;const before=reads;b.paintEnd(34,1);b.paintEnd(34,1);
 check('Unchanged End frames reuse the bitmap without scanning font pixels again',reads===before&&draw.length===2);
@@ -85,4 +89,13 @@ check('The shared End layer snaps a fractional origin onto the device pixel grid
 b.paintEnd(34,.5);check('Caption keeps its existing reveal while the square stays opaque',draw.at(-2).alpha===1&&draw.at(-1).alpha===.5&&draw.at(-1).x===6);
 c.window.devicePixelRatio=2;b.paintEnd(34,1);check('A device-scale change rebuilds the cached End raster',b.endBitmap.dpr===2&&reads===before+1&&b.ink.width===Math.ceil(b.long*2));
 b.refreshEnd();check('Resize and font refresh invalidate only the visual cache',b.endBitmap===null&&b.hasAttribute('stop')&&!b.button.disabled);
+// The model comparison reuses the same stop pill: its host must take the full width of the localized word.
+const multi=read('multi-chat.js'),m0=multi.indexOf('\n showStop(button) {'),m1=multi.indexOf('\n setCardLive(',m0);
+assert.ok(m0>0&&m1>m0,'actual showStop method exists');
+const showStop=vm.runInContext(`({${multi.slice(m0+1,m1)}}).showStop`,c),frames=[];c.requestAnimationFrame=fn=>{frames.push(fn);return frames.length};
+const comparison=button();comparison.style={};showStop(comparison);
+check('Model comparison gives the stop pill its full measured width at once and on the next frame',comparison.style.width===`${comparison.long}px`&&comparison.long===81&&frames.length===1);
+c.I18n.t=key=>key==='composer.end'?'Arrêter':originalT(key);showStop(comparison);frames.splice(0).forEach(fn=>fn());
+check('Model comparison widens the host for a longer localized word without covering the model name',comparison.style.width===`${comparison.long}px`&&comparison.long===103.5&&comparison.long>81);
+c.I18n.t=originalT;b.configure({busy:true,empty:true});
 console.log(`\n${count} checks passed`);

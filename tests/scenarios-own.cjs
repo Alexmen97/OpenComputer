@@ -26,7 +26,7 @@ function world({ items = ['Builds a desktop app', 'Likes jazz'], on = true, mode
   complete: async (model, options) => {
    w.calls++;
    w.seenDisk = w.disk ? JSON.parse(JSON.stringify(w.disk)) : w.disk;
-   w.asked.push({ model: model.id, text: options.messages.map(message => message.content).join('\n') });
+   w.asked.push({ model: model.id, text: options.messages.map(message => message.content).join('\n'), retries: options.retries });
    const answer = answers.shift(); if (answer instanceof Error) throw answer;
    if (typeof answer === 'function') { const made = await answer(); return typeof made === 'string' ? made : JSON.stringify(made ?? {}); }
    return typeof answer === 'string' ? answer : JSON.stringify(answer ?? {});
@@ -49,6 +49,7 @@ function world({ items = ['Builds a desktop app', 'Likes jazz'], on = true, mode
  let w = world({ answers: [good('a')] });
  check('The first time a model is asked', [await w.own.make(), w.asked.length, w.asked[0].model], [true, 1, 'a']);
  check('with the records and in the app\'s language', [w.asked[0].text.includes('- Likes jazz'), w.asked[0].text.includes('in English')], [true, true]);
+ check('each personal-ideas request turns off provider retries', [w.asked[0].retries, 'fresh' in c.OwnScenarios.PACE, 'failed' in c.OwnScenarios.PACE], [false, false, false]);
  check('The attempt is in the profile before the model is called', w.seenDisk?.day, '2026-12-24');
  check('The stored state keeps no memory text', ['Builds a desktop app', 'Likes jazz'].filter(text => JSON.stringify(w.disk).includes(text)), []);
  const legacy = world({ disk: { at: 1, failed: 0, mark: 'en\nLikes jazz', lang: 'en', chat: [{ lead: 'Old ', examples: ['one', 'two'] }], agent: [] } });
