@@ -1,34 +1,34 @@
 **Visualizza, esplora e impara in un modo nuovo, con OpenComputer.**
 
-![Una chat spiega come si forma la pioggia con uno schema in tre passaggi](images/readme-visualization.png)
+![Una chat spiega come funziona l’indice di un database con uno schema e un grafico](images/readme-hero.png)
 
 # OpenComputer
 
-![Versione 1.6.7](https://img.shields.io/badge/versione-1.6.7-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione 1.6.8](https://img.shields.io/badge/versione-1.6.8-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.7 beta**
+**v1.6.8 beta**
 
-[Windows versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
+[Windows versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
 
-[Windows ARM versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-arm64-Setup.exe), per Windows 11 con processore ARM
+[Windows ARM versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-arm64-Setup.exe), per Windows 11 con processore ARM
 
-[macOS versione 1.6.7](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/OpenComputer-1.6.7-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
+[macOS versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
 
 Su Linux puoi preparare il pacchetto dal codice seguendo [Compilalo tu](#compilalo-tu).
 
 ### Novità di questa versione
 
-- **Sfondo animato e colori nuovi.** Un velo di colore si muove piano dietro la barra laterale. La chat ha dieci sfondi scuri, tra cui un nero pieno, e otto chiari. Per i messaggi ci sono diciannove colori. Si aggiungono sette trame e il carattere Allo.
-- **Note su una foto.** Cerchia un punto di una foto prima di inviarla e scrivi che cosa farne. Il modello vede i segni e legge le note.
-- **Calendario piccolo e nuovo selettore dei modelli.** Un riquadro di vetro accanto alla barra laterale mostra il mese, il giorno e i tuoi impegni. Servizi e modelli stanno in due colonne.
-- **Quando qualcosa ferma il lavoro.** Una riga spiega che il saldo è esaurito, che la chiave è sbagliata o che la connessione è caduta, e offre un modo per riprendere. Puoi passare a un altro modello in cui entra la chat, anche se hai raggiunto il limite d’uso di quello precedente.
-- **Un agente più capace.** Legge e scrive da solo file Word, Excel e PowerPoint, fa lavorare insieme fino a dieci aiutanti e in Auto lascia proseguire più passaggi ordinari. «Invia ora» lascia terminare il comando o la chiamata MCP in corso.
+- **OpenComputer, il tema dell’app.** Segue l’aspetto chiaro o scuro del sistema. Fondo, trama e tessuto della barra laterale cambiano insieme. Il tema resta disponibile anche dopo una personalizzazione.
+- **Idee per cominciare.** Una chat vuota propone idee diverse in Chat e in Agente. Scegline una, sostituisci l’esempio e invia.
+- **Una risposta da più modelli.** Chiedi a un massimo di quattro modelli in parallelo e unisci il meglio. Le risposte diventano polvere, la polvere forma un computer e lascia spazio alla risposta riunita.
+- **I file dell’agente si aprono nell’app.** Con Ctrl+Invio, o Comando+Invio su Mac, il nuovo messaggio entra subito nel lavoro in corso. Quando la risposta è pronta, l’attività dell’agente si richiude con una transizione più morbida.
+- **Chat più fluida.** I modelli locali in grado di leggere immagini le ricevono anche quando il server locale omette di dichiararlo. Le settimane, il pulsante che ferma il lavoro e i nomi dei tipi di file seguono la lingua dell’app, e il testo della chat selezionata risalta meglio su Aurora.
 
-L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.7).
+L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.8).
 
 Le versioni precedenti sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases). Visita la stessa pagina per scaricare gli aggiornamenti, che l’app non cerca in automatico.
 
-Gli installer sono privi di firma di distribuzione. Al primo avvio Windows può mostrare l’avviso SmartScreen e macOS può chiedere di confermare l’apertura. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.7.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.7/SHA256SUMS-1.6.7.txt).
+Gli installer Windows sono privi di firma di distribuzione e il DMG macOS è privo di notarizzazione. Windows può mostrare un avviso SmartScreen e Gatekeeper può bloccare l’apertura su macOS. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.8.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/SHA256SUMS-1.6.8.txt).
 
 OpenComputer è un agente desktop aperto per Windows, macOS e Linux. Esegue comandi, modifica file, usa Git e lavora sul web in un browser tutto suo. Mostra quello che spiega con grafici, schemi, foto e video accanto al testo.
 
@@ -62,11 +62,11 @@ Gli aiutanti lavorano in parallelo nella stessa cartella, ognuno con una scheda 
 
 ## Un agente fatto per visualizzare
 
-OpenComputer è un agente fatto per visualizzare. Quando una cosa si capisce meglio vedendola che leggendola, la risposta arriva con un disegno accanto, e tutta l’app è costruita perché leggere e lavorare con i documenti sia comodo. Puoi iniziare a scrivere anche senza scegliere una cartella. Trovi la nuova conversazione sotto «Chat», in cima all’elenco. Ha una cartella propria per i file che l’agente produce. Una chat su un progetto vive invece nella cartella di quel progetto.
+OpenComputer è un agente fatto per visualizzare. Quando una cosa si capisce meglio vedendola che leggendola, la risposta arriva con un disegno accanto, e tutta l’app è costruita perché leggere e lavorare con i documenti sia comodo. Puoi iniziare a scrivere anche senza scegliere una cartella. Trovi la nuova conversazione sotto «Chat», in cima all’elenco. Ha una cartella propria per i file che l’agente produce. Una chat su un progetto vive invece nella cartella di quel progetto. Sotto il campo di una chat vuota trovi quattro idee. In ogni idea puoi sostituire l’esempio con il tuo.
 
 ## Più modelli insieme
 
-In Chat, da due a quattro modelli rispondono alla stessa domanda, uno accanto all’altro. Ognuno ha il proprio impegno e la propria finestra di contesto, e ognuno compatta la conversazione per conto suo. Scegli la risposta da tenere e le altre spariscono. Oppure usa «Unisci il meglio» per averne una sola con le parti migliori, anche partendo dai passaggi che hai segnato. Sotto una risposta di una chat a modello singolo, «Confronta con…» fa la stessa domanda a un altro modello.
+In Chat, da due a quattro modelli rispondono alla stessa domanda, uno accanto all’altro. Ognuno ha il proprio impegno e la propria finestra di contesto, e ognuno compatta la conversazione per conto suo. Scegli la risposta da tenere e le altre spariscono. Oppure usa «Unisci il meglio» per avere una sola risposta con le parti migliori, anche a partire dai passaggi che hai segnato. Le risposte diventano polvere e disegnano il computer mentre si prepara quella riunita. Sotto una risposta di una chat a modello singolo, «Confronta con…» fa la stessa domanda a un altro modello.
 
 ![Due modelli rispondono alla stessa domanda, uno accanto all’altro](images/readme-models.png)
 
@@ -80,11 +80,11 @@ A riscrivere è il modello della chat, con una breve richiesta che consuma token
 
 ## I file si aprono nell’app
 
-Dentro OpenComputer puoi aprire i file della chat. Sfoglia le pagine di un PDF, leggi tabelle, codice e Markdown formattati, oppure riproduci audio e video con i rispettivi comandi. Di un documento Word, Excel o PowerPoint vedi il testo e le tabelle. Le frecce passano da un file all’altro senza tornare al messaggio.
+Premi un documento creato dall’agente per aprirlo in OpenComputer. I link si aprono nel browser, le cartelle nel gestore dei file. Sfoglia le pagine di un PDF, leggi tabelle, codice e Markdown formattati, oppure riproduci audio e video con i rispettivi comandi. Di un documento Word, Excel o PowerPoint vedi il testo e le tabelle. Le frecce passano da un file all’altro senza tornare al messaggio.
 
 ![Una tabella CSV aperta nel visualizzatore, con fornitore, importo e consegna](images/readme-files.png)
 
-## Come funziona OpenComputer
+## Il codice di OpenComputer
 
 OpenComputer implementa in JavaScript e CSS l’interfaccia, la formattazione Markdown, i grafici e il funzionamento dell’agente. Il motore disegna anche gli schemi scritti nella sintassi di Mermaid con codice proprio.
 
@@ -98,7 +98,9 @@ Per avviare il codice servono Electron, che dà all’app una finestra, e l’SD
 
 ## Mostra quello che spiega
 
-Chiedi come funziona qualcosa e la risposta può mostrare l’insieme in uno schema, gli andamenti in un grafico e i numeri importanti in riquadri. Il motore conosce più di cinquanta tipi di disegno, da una giornata di pasti e dall’itinerario di un viaggio ai grafici della fisica e di altre scienze. Lo schema in cima mostra come si forma la pioggia in tre passaggi. Il sole scalda l’acqua, il vapore sale e forma le nuvole, poi le gocce diventano abbastanza pesanti da cadere.
+Chiedi come funziona qualcosa e la risposta può mostrare l’insieme in uno schema, gli andamenti in un grafico e i numeri importanti in riquadri. Il motore conosce più di cinquanta tipi di disegno, da una giornata di pasti e dall’itinerario di un viaggio ai grafici della fisica e di altre scienze. Nell’immagine in alto, uno schema segue una ricerca attraverso un indice e un grafico confronta quante righe si leggono in un esempio illustrativo. Qui sotto, lo schema della pioggia segue tre passaggi. Il sole scalda l’acqua, il vapore sale e forma le nuvole, poi le gocce diventano abbastanza pesanti da cadere.
+
+![Una chat spiega come si forma la pioggia con uno schema in tre passaggi](images/readme-visualization.png)
 
 ## Uno schema con il dettaglio dentro
 
@@ -210,19 +212,23 @@ La memoria è l’altro lato della stessa cosa. In **Impostazioni → Memoria** 
 
 ## Un compositore che ti aiuta a scrivere
 
-Dopo una risposta, OpenComputer può suggerire il tuo prossimo messaggio. Premi `Tab` o la freccia destra per metterlo nel campo, dove puoi cambiarlo prima di inviarlo. Niente viene inviato da solo. La previsione è accesa dall’inizio, e ognuna è una breve richiesta che consuma token. Si spegne in **Impostazioni → Composizione**, alla voce «Prevedi il mio prossimo messaggio».
+Dopo una risposta, OpenComputer può suggerire il tuo prossimo messaggio. Premi `Tab` o la freccia destra per metterlo nel campo, dove puoi cambiarlo prima di inviarlo. Niente viene inviato da solo. La previsione è accesa dall’inizio, e ognuna è una breve richiesta che consuma token. Si spegne in **Impostazioni → Composizione**, alla voce «Previsione dei messaggi».
 
-Quello che scrivi mentre l’agente lavora aspetta in coda. Con «Invia ora» l’agente lo legge subito, e il comando o la chiamata MCP già partiti arrivano in fondo.
+Quello che scrivi mentre l’agente lavora aspetta in coda. Con «Invia ora» l’agente lo legge subito, e il comando o la chiamata MCP già partiti arrivano in fondo. Il pulsante rosso «Ferma» interrompe il lavoro.
+
+Da **Impostazioni → Composizione** puoi disattivare anche **Idee in una nuova chat**. Con memoria attiva e almeno due ricordi, OpenComputer può chiedere al solo modello della chat idee basate sulla memoria salvata, con un tentativo per profilo per giorno di calendario locale. Se il servizio risponde con un errore, l’app non ripete la richiesta e il tentativo del giorno è usato. Se hai chat protette da password, o se manca un modello valido, restano le idee dell’app.
 
 ![Le impostazioni di Composizione con la previsione del prossimo messaggio](images/readme-composer.png)
 
 ## Rendilo tuo
 
-In **Impostazioni → Aspetto** puoi usare il tema chiaro, quello scuro o quello del sistema, e cambiare la dimensione dell’interfaccia. Ogni tema conserva i suoi colori per i messaggi e lo sfondo della chat. Puoi aggiungere una delle sette trame oppure usare un’immagine tua. Dietro la barra laterale puoi scegliere uno sfondo animato tra Oceano, Duna, Crepuscolo, Seta e Aurora. Ogni tema mantiene l’aspetto iniziale finché non lo personalizzi.
+In **Impostazioni → Aspetto** trovi **OpenComputer**, il tema che segue l’aspetto chiaro o scuro del sistema, oltre a Chiaro, Scuro e Sistema. Una nuova installazione parte con il tema OpenComputer e in Chat. Chi aggiorna ritrova il proprio tema. OpenComputer resta disponibile come scelta anche dopo che hai personalizzato l’aspetto.
+
+Puoi cambiare la dimensione dell’interfaccia, il colore dei tuoi messaggi, il fondo, la trama della chat e aggiungere un’immagine. Ogni tema conserva le sue scelte. Dietro la barra laterale ci sono dieci tessuti animati. Pietra, Foschia, Rosa gesso, Salvia e Tortora sono chiari. Oceano, Duna, Crepuscolo, Seta e Aurora sono scuri.
 
 ![Le impostazioni di Aspetto con colori, sfondi, trame e sfondi animati](images/readme-appearance.png)
 
-![Una chat in tema chiaro con sfondo verde tenue, trama a rilievo e sfondo animato Aurora nella barra laterale](images/readme-light.png)
+![Una chat in tema chiaro con sfondo verde tenue, trama a rilievo e sfondo animato Pietra nella barra laterale](images/readme-light.png)
 
 ## Tre modi per far agire
 
@@ -242,7 +248,7 @@ Auto non riconosce ogni rischio. Per acquisti, invii e dati delicati scegli **Ch
 
 ## Scegli il modello
 
-Scegli tra i modelli disponibili tramite i provider collegati. Nel selettore i servizi stanno a sinistra e i loro modelli a destra. Puoi anche collegare un server di modelli locale come Ollama, LM Studio o llama.cpp, o un’API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server. Se non hai ancora collegato niente, «Collega un modello per iniziare» ti porta alla configurazione.
+Scegli tra i modelli disponibili tramite i provider collegati. Nel selettore i servizi stanno a sinistra e i loro modelli a destra. Puoi anche collegare un server di modelli locale come Ollama, LM Studio o llama.cpp, o un’API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server. I modelli locali che possono leggere immagini le ricevono anche quando il loro server omette di dichiarare la capacità. Se non hai ancora collegato niente, «Collega un modello per iniziare» ti porta alla configurazione.
 
 ![Il selettore a due colonne con i servizi a sinistra e i modelli a destra](images/readme-model-picker.png)
 
@@ -262,11 +268,15 @@ Accedi con il tuo account ChatGPT oppure collega OpenAI, Claude (Anthropic), Dee
 
 Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo quando la cifratura è disponibile, e l’elenco dei modelli arriva da ogni provider. Puoi proteggere qualsiasi chat con una password. Il suo contenuto viene cifrato sul tuo computer. Se dimentichi la password, la chat non si può recuperare.
 
-OpenComputer non raccoglie né invia statistiche d’uso.
+## Statistiche d’uso
+
+I contatori di token e costo sono locali. Li trovi nel menu della chat e in **Impostazioni → Utilizzo**. OpenComputer non invia statistiche d’uso.
 
 ## Si apre con il computer
 
-L’app parte con una schermata propria. Il computer attraversa la nebbia, poi compare il nome OpenComputer.
+All’avvio compare una di sette frasi su un’idea, un modello e un computer. I marchi fra le parole si raccolgono nella mascotte. Il computer prende il nome OpenComputer e raggiunge la chat. Con la riduzione del movimento attiva l’app apre direttamente la chat.
+
+Hugging Face, Claude e Anthropic sono marchi dei rispettivi titolari. OpenComputer non è affiliato a questi servizi. Le fonti dei marchi sono elencate in [`brands/SOURCES.txt`](brands/SOURCES.txt).
 
 ![La mascotte computer e il campo del messaggio in una nuova chat](images/readme-welcome.png)
 
@@ -286,6 +296,14 @@ npm start
 - Su **Linux**, `npm run dist:linux` crea `dist/OpenComputer-<versione>-linux.tar.gz`
 
 Per compilare i pacchetti Mac e Linux su GitHub, crea una copia del repository con Fork, attiva le Actions, apri **Build** e premi **Run workflow**. I file compaiono nella pagina di quell’esecuzione.
+
+## Sostieni il progetto
+
+OpenComputer è gratuito. Una segnalazione riproducibile, una correzione o un contributo alla documentazione aiutano a migliorare le prossime versioni. Per partecipare usa le [segnalazioni del progetto](https://github.com/Alexmen97/OpenComputer/issues).
+
+## Ringraziamenti
+
+Grazie a chi ha segnalato problemi nell’app, nella gestione delle chiavi e nel browser, e a chi ha provato la chat rapida, confrontato strumenti per i documenti o proposto correzioni. Leggere il codice, riprodurre un difetto e spiegare come si presenta è un contributo al progetto.
 
 ## Chi usa il nome OpenComputer
 
