@@ -267,7 +267,7 @@ if (MAIN_WINDOW) {
       store: ChatStore,
       memory: Memory,
       lang: () => I18n.lang,
-      guarded: () => !!library.guarded?.(),
+      guarded: () => !library.chatsKnown || library.chats.some(c => library.isProtected(c.id)),
       // Only the chat's own model: if it cannot answer, the app's own lines stand alone.
       models: () => {
         const first = settings.find(chat.model);

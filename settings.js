@@ -491,8 +491,8 @@ class Settings {
   if (!small.length) return '';
   const capped = model => Number(model.limit) > 0 && Number(model.limit) < Providers.NEED;
   const fixed = small.filter(capped), moveable = small.filter(model => !capped(model));
-  const need = Providers.NEED.toLocaleString('en-US');
-  const models = list => list.slice(0, 3).map(model => `${model.name} (${model.context.toLocaleString('en-US')})`).join(', ');
+  const locale = I18n.lang || 'en', need = Providers.NEED.toLocaleString(locale);
+  const models = list => list.slice(0, 3).map(model => `${model.name} (${model.context.toLocaleString(locale)})`).join(', ');
   const lines = [];
   if (moveable.length) lines.push(I18n.t('settings.window.small', { models: models(moveable), need }));
   if (fixed.length) lines.push(I18n.t('settings.window.limit', { models: models(fixed), need }));
@@ -882,7 +882,7 @@ class Settings {
    // A window written smaller than the agent needs is not taken: said once the field is left, not at every digit typed.
    if (name === 'context') input.addEventListener('change', () => {
     const typed = Math.round(Number(input.value.trim().replace(/[\s,._]/g, ''))) || 0;
-    if (typed > 0 && typed < Providers.NEED) this.setStatus(provider, I18n.t('settings.window.least', { need: Providers.NEED.toLocaleString('en-US') }), 'error');
+    if (typed > 0 && typed < Providers.NEED) this.setStatus(provider, I18n.t('settings.window.least', { need: Providers.NEED.toLocaleString(I18n.lang || 'en') }), 'error');
    });
   }
   for (const node of root.querySelectorAll('.settings-status')) {

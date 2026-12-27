@@ -1451,7 +1451,7 @@ html[data-theme="light"] .multi-card:not(.is-fuse) .t-green { --tone: 128, 218, 
   --icon-opacity: 1;
   --icon-hover-opacity: 1;
   --icon-disabled-opacity: 1;
-  --send-end-bg: 255, 77, 87;
+  --send-end-bg: 196, 43, 58;
   --send-end-ink: 255, 255, 255;
   flex: none;
 }

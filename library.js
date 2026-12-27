@@ -38,6 +38,9 @@ class Library {
   this.onChange = onChange;
   this.folders = [];
   this.chats = [];
+  // False until the index has been read once, and again if a read fails: a new profile with no index is a known empty list,
+  // while a list not yet read or unreadable must not look like one with no protected chat.
+  this.chatsKnown = false;
   // Chats started without a project folder: each has a folder of its own in here, named in its `space`.
   this.home = { path: '', collapsed: false };
   this.timer = 0;
@@ -54,10 +57,12 @@ class Library {
  }
 
  async load() {
-  const [index, home] = await Promise.all([
-   this.store.read(INDEX).catch(() => null),
+  const [read, home] = await Promise.all([
+   Promise.resolve().then(() => this.store.read(INDEX)).then(index => ({ known: true, index }), () => ({ known: false, index: null })),
    window.opencomputer?.chatsFolder?.().catch(() => '') ?? '',
   ]);
+  const index = read.index;
+  this.chatsKnown = read.known;
   this.home = { path: typeof home === 'string' ? home : '', collapsed: !!index?.home?.collapsed };
   this.folders = (Array.isArray(index?.folders) ? index.folders : []).filter(folder => typeof folder?.path === 'string');
   this.chats = (Array.isArray(index?.chats) ? index.chats : []).filter(chat => chat?.id && typeof chat.folder === 'string');
@@ -79,8 +84,14 @@ class Library {
  // yet stays as it is here. A chat this window knows keeps its own record either way, as open chats hold on to it.
  async reload() {
   await this.ready;
-  const index = await this.store.read(INDEX).catch(() => null);
-  if (!index) return;
+  let index;
+  try { index = await this.store.read(INDEX); }
+  catch { this.chatsKnown = false; this.onChange(); return; }
+  if (!index) {
+   if (!this.chatsKnown) { this.chatsKnown = true; this.chats = []; this.folders = []; this.onChange(); }
+   return;
+  }
+  this.chatsKnown = true;
   const dirty = !!this.timer, mine = new Map(this.chats.map(chat => [chat.id, chat]));
   const theirs = (Array.isArray(index.chats) ? index.chats : []).filter(chat => chat?.id && typeof chat.folder === 'string' && !this.gone.has(chat.id));
   const chats = theirs.map(chat => {

@@ -136,6 +136,7 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
   return context.window;
  };
  const END = { en: 'End', it: 'Ferma', fr: 'Arrêter', pt: 'Parar', ru: 'Стоп', uk: 'Стоп', zh: '停止' };
+ const BELOW = { en: ['below', 'above'], it: ['qui sotto', 'qui sopra'], fr: ['ci-dessous', 'ci-dessus'], pt: ['abaixo', 'acima'], ru: ['ниже', 'выше'], uk: ['нижче', 'вище'], zh: ['下方', '上方'] };
  const FILES = {
   en: { build: 'Build script', shell: 'Shell script', batch: 'Batch file', stylesheet: 'Stylesheet', config: 'Config', rich: 'Rich Text', subtitles: 'Subtitles', disk: 'Disk image', ext: '{ext} file', file: 'File' },
   it: { build: 'Script di compilazione', shell: 'Script della shell', batch: 'File batch', stylesheet: 'Foglio di stile', config: 'Configurazione', rich: 'Testo formattato', subtitles: 'Sottotitoli', disk: 'Immagine disco', ext: 'File {ext}', file: 'File' },
@@ -160,13 +161,14 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
   check(`${lang}: composer.end has the agreed visible word`, I.t('composer.end'), END[lang]);
   const en = load('en').I18n, names = key => (String(I.t(key)).match(/\{\w+\}/g) || []).sort().join();
   check(`${lang}: context notices fill in the same names as English`, ['settings.window.small', 'settings.window.limit'].every(key => names(key) === (String(en.t(key)).match(/\{\w+\}/g) || []).sort().join()), true);
+  check(`${lang}: both context notices point below the field`, ['settings.window.small', 'settings.window.limit'].every(key => I.t(key).includes(BELOW[lang][0]) && !I.t(key).includes(BELOW[lang][1])), true);
   const described = Object.fromEntries(samples.map(([file, english, bucket]) => [file, { info: K.describe(file), english, bucket }]));
   check(`${lang}: FileKinds.describe keeps every English name`, samples.every(([file, english]) => described[file].info.name === english), true);
   check(`${lang}: visible generic file kinds use the app language`, samples.every(([file]) => K.title(described[file].info) === (lang === 'en' ? described[file].english : FILES[lang][described[file].bucket])), true);
   check(`${lang}: LNK fallback and generic File are translated`, K.title(K.describe('sonda.lnk')) === FILES[lang].ext.replace('{ext}', 'LNK') && K.describe('sonda.lnk').name === 'LNK file' && K.describe('sonda.xyz').name === 'XYZ file' && K.title(K.describe('sonda.xyz')) === FILES[lang].ext.replace('{ext}', 'XYZ') && K.title({ name: 'File', nameKey: 'file' }) === FILES[lang].file, true);
   check(`${lang}: languages and formats stay as they are`, K.title(K.describe('sonda.py')) === 'Python' && K.title(K.describe('sonda.ps1')) === 'PowerShell' && K.title(K.describe('sonda.lock')) === 'Lockfile' && K.title(K.describe('sonda.dockerfile')) === 'Dockerfile', true);
  }
- check('Italian fixed-limit notice matches the plan wording', load('it').I18n.t('settings.window.limit', { models: 'X (32.768)', need: '107.000' }), 'Non sono nella scelta del modello: X (32.768). Il loro contesto massimo è sotto i 107.000 token che servono all’agente, e una dimensione maggiore qui sopra non lo cambia.');
+ check('Italian fixed-limit notice matches the plan wording', load('it').I18n.t('settings.window.limit', { models: 'X (32.768)', need: '107.000' }), 'Non sono nella scelta del modello: X (32.768). Il loro contesto massimo è sotto i 107.000 token che servono all’agente, e una dimensione maggiore qui sotto non lo cambia.');
 }
 
 // A count in the calendar is said in the language of the page: where that has no form for the number, its one wording

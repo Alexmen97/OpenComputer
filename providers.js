@@ -191,7 +191,7 @@ function heard(begin, onContent, onReasoning, onCalling) {
 
 async function stream(config, options) {
  // A model whose window is smaller than the agent's instructions would lose them without a word: said before it is asked.
- if (config.window && config.window < NEED) throw new ProviderError(I18n.t('error.window', { window: config.window.toLocaleString('en-US'), need: NEED.toLocaleString('en-US') }));
+ if (config.window && config.window < NEED) { const locale = I18n.lang || 'en'; throw new ProviderError(I18n.t('error.window', { window: config.window.toLocaleString(locale), need: NEED.toLocaleString(locale) })); }
  const { messages, tools, signal, onReasoning, onContent, onCalling, onRetry, retryBudget } = options;
  const result = await endure(config, begin => {
   const live = heard(begin, onContent, onReasoning, onCalling);
