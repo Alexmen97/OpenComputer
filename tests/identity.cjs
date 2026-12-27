@@ -2,7 +2,8 @@
 // Every provider can tell OpenComputer's requests (desktop/identity.js): the real modules ask a server on this computer,
 // and what they said of themselves is read there.
 const assert = require('node:assert/strict');
-const http = require('node:http'), Module = require('node:module');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), Module = require('node:module');
+const root = path.join(__dirname, '..');
 const load = Module._load;
 Module._load = function (name, ...rest) { return name === 'electron' ? { app: { getPath: () => require('node:os').tmpdir(), getVersion: () => '1' }, ipcMain: { handle() {}, on() {} }, net: {}, protocol: {}, dialog: {}, shell: {} } : load.call(this, name, ...rest); };
 const { HOME, USER_AGENT, OPENROUTER, setup } = require('../desktop/identity');
@@ -10,6 +11,14 @@ let passed = 0;
 const check = (name, got, want = true) => { assert.deepEqual(got, want, name); passed++; };
 
 (async () => {
+ const files = ['index.html', 'script.js', 'split-view.js', 'computer-thinking.js', 'welcome-computer.js'];
+ const sources = files.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]);
+ const oldModule = ['welcome', 'ghost'].join('-') + '.js', oldClass = ['Welcome', 'Ghost'].join('');
+ check('Welcome module and class use the computer name, with no old references',
+  fs.existsSync(path.join(root, 'welcome-computer.js')) && !fs.existsSync(path.join(root, oldModule))
+  && sources.every(([, text]) => !text.includes(oldModule) && !text.includes(oldClass))
+  && sources[0][1].includes('<script src="welcome-computer.js"></script>')
+  && sources[1][1].includes('new WelcomeComputer(') && sources[2][1].includes('new WelcomeComputer('));
  const seen = [];
  const server = http.createServer((request, response) => { seen.push(request.headers); request.resume(); response.writeHead(401, { 'Content-Type': 'application/json' }); response.end('{"error":{"message":"no"}}'); });
  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

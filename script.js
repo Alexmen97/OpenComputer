@@ -117,7 +117,7 @@ if (MAIN_WINDOW) library.ready.then(() => setTimeout(() => chat.fillPreviews().c
 if (MAIN_WINDOW && (window.opencomputer?.update)) updatePill = new UpdatePill({ main, bridge: window.opencomputer?.update, onMove: () => planIsland?.fit() });
 const lockScreen = new LockScreen({ main, chat, composer, onOpen: () => composerInput.focus({ preventScroll: true }) });
 const lockCard = new LockCard({ chat, library, scroller: document.querySelector('.chats-scroll'), screen: lockScreen });
-new WelcomeGhost({ main, root: document.querySelector('.welcome'), input: composerInput });
+new WelcomeComputer({ main, root: document.querySelector('.welcome'), input: composerInput });
 // After an update, what the new version brings, once (whats-new.js).
 if (MAIN_WINDOW) WhatsNew.start({ library, onDone: () => composerInput.focus({ preventScroll: true }) });
 folderPill = new FolderPill({ button: document.querySelector('.composer-folder'), library, chat });

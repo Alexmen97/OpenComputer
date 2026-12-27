@@ -216,7 +216,7 @@ Dopo una risposta, OpenComputer può suggerire il tuo prossimo messaggio. Premi 
 
 Quello che scrivi mentre l’agente lavora aspetta in coda. Con «Invia ora» l’agente lo legge subito, e il comando o la chiamata MCP già partiti arrivano in fondo. Il pulsante rosso «Ferma» interrompe il lavoro.
 
-Da **Impostazioni → Composizione** puoi disattivare anche **Idee in una nuova chat**. Con memoria attiva e almeno due ricordi, OpenComputer può chiedere al solo modello della chat idee basate sulla memoria salvata, con un tentativo per profilo per giorno di calendario locale. Se il servizio risponde con un errore, l’app non ripete la richiesta e il tentativo del giorno è usato. Se hai chat protette da password, o se manca un modello valido, restano le idee dell’app.
+Da **Impostazioni → Composizione** puoi disattivare anche **Idee in una nuova chat**. Con memoria attiva e almeno due ricordi, OpenComputer può chiedere al solo modello della chat idee basate sulla memoria salvata, con un tentativo per profilo per giorno di calendario locale. Se il servizio risponde con un errore, l’app non ripete la richiesta e il tentativo del giorno è usato. Solo se il servizio rifiuta un’opzione, la richiesta riparte una volta senza quell’opzione, verso lo stesso modello. Se hai chat protette da password, o se manca un modello valido, restano le idee dell’app.
 
 ![Le impostazioni di Composizione con la previsione del prossimo messaggio](images/readme-composer.png)
 

@@ -15,7 +15,7 @@ const TYPING_GAZE = 1400;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-class WelcomeGhost {
+class WelcomeComputer {
  constructor({ main, root, input }) {
   this.main = main;
   this.root = root;
@@ -124,5 +124,5 @@ class WelcomeGhost {
  }
 }
 
-window.WelcomeGhost = WelcomeGhost;
+window.WelcomeComputer = WelcomeComputer;
 })();

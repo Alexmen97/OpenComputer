@@ -165,6 +165,15 @@ function omitUnsupported(body, problem) {
  return true;
 }
 
+// A 400 that names an optional reasoning/cache parameter, for the one compatibility retry of a single-attempt job.
+// Normal chat requests still use omitUnsupported above, which keeps its stricter parameter checks.
+function optionProblem(body, problem) {
+ if (problem.status !== 400) return false;
+ if (['unsupported_parameter', 'unknown_parameter'].includes(problem.code) && omitUnsupported(body, problem)) return true;
+ const where = `${problem.code || ''} ${problem.param || ''} ${problem.message || ''}`;
+ return (!!body.reasoning && /reason|think|effort|summary/i.test(where)) || (!!body.include && /include/i.test(where));
+}
+
 // `alive` hears every piece the connection brings, signs of life included, which carry no event.
 async function* events(body, alive = () => {}) {
  const decoder = new TextDecoder();
@@ -274,9 +283,18 @@ async function answer(request, context) {
    throw error('network', 0, 'network');
   }
  };
- let response = await post();
+ let response = await post(), attempts = 1;
  while (!response.ok) {
   const problem = await failure(response);
+  if (request.retries === false) {
+   // Personal ideas: one compatibility send only, without any optional reasoning/cache option; a second refusal ends it.
+   if (attempts >= 2 || !optionProblem(body, problem)) throw problem;
+   delete body.reasoning;
+   delete body.include;
+   attempts++;
+   response = await post();
+   continue;
+  }
   if (request.provider === 'chatgpt' || !omitUnsupported(body, problem)) throw problem;
   // Each pass removes a rejected parameter once. Nothing is learned across requests, models or accounts.
   response = await post();

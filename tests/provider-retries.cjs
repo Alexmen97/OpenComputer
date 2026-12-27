@@ -46,7 +46,7 @@ function harness(plan, { deepseek = null } = {}) {
 }
 
 function openAIBridge() {
- let listener, posts = 0; const bodies = [];
+ let listener, posts = 0; const bodies = [], requests = [];
  const engine = { module: { exports: {} }, exports: {}, require, TextDecoder, AbortController, setTimeout, clearTimeout, fetch: async (_url, init) => {
   posts++; bodies.push(JSON.parse(init.body));
   if (posts === 1) return { ok: false, status: 400, json: async () => ({ error: { code: 'unsupported_parameter', param: 'reasoning', message: 'Unsupported parameter: reasoning' } }) };
@@ -60,6 +60,7 @@ function openAIBridge() {
  const bridge = {
   onEvent: fn => listener = fn, abort: () => {},
   start: (id, asked) => {
+   requests.push(JSON.parse(JSON.stringify(asked)));
    queueMicrotask(async () => {
     try {
      const result = await engine.module.exports.stream(asked, { onEvent: event => listener({ id, ...event }), chatgpt: async () => ({ access: 'fixture' }), version: 'fixture', apiUrl: 'http://127.0.0.1:1/v1', codexUrl: 'http://127.0.0.1:1/codex' });
@@ -74,14 +75,14 @@ function openAIBridge() {
   AbortController, DOMException, CustomEvent: class {}, localStorage: { getItem: () => null }, setTimeout, clearTimeout,
  };
  vm.createContext(c); vm.runInContext(read('providers.js'), c);
- return { api: c.window.Providers, get posts() { return posts; }, bodies };
+ return { api: c.window.Providers, get posts() { return posts; }, bodies, requests };
 }
 
 (async () => {
  const ok = harness([{ content: '  OK  ' }]);
- check('complete trims a short answer and sends one request by default', await ok.api.complete(config, { messages, maxTokens: 40 }) === 'OK' && ok.attempts === 1 && ok.waits.length === 0);
+ check('complete trims a short answer and sends one request by default', await ok.api.complete(config, { messages, maxTokens: 40 }) === 'OK' && ok.attempts === 1 && ok.waits.length === 0 && ok.requests[0].retries === true);
  const single = harness([{ content: '  OK  ' }]);
- check('complete with retries:false returns the answer as usual', await single.api.complete(config, { messages, maxTokens: 40, retries: false }) === 'OK' && single.attempts === 1 && single.waits.length === 0);
+ check('complete with retries:false returns the answer as usual and forwards the flag to the adapter', await single.api.complete(config, { messages, maxTokens: 40, retries: false }) === 'OK' && single.attempts === 1 && single.waits.length === 0 && single.requests[0].retries === false);
 
  for (const status of [408, 409, 429, 500, 502, 503, 504, 529]) {
   const plan = attempt => attempt === 1 ? { error: { status, code: '', message: 'temporary' } } : { content: 'OK' };
@@ -127,7 +128,7 @@ function openAIBridge() {
 
  const fallback = openAIBridge();
  const fallbackResult = await fallback.api.complete({ provider: 'openai', id: 'fixture', model: 'gpt-fixture', key: 'fixture', effort: 'high', efforts: ['low', 'high'], output: 4096, ready: true }, { messages, maxTokens: 40, retries: false });
- check('a 400 request-option fallback stays inside the single retries:false attempt', fallbackResult === 'OK' && fallback.posts === 2 && !fallback.bodies[1].reasoning && !fallback.bodies[1].include);
+ check('a 400 request-option fallback stays inside the single retries:false attempt', fallbackResult === 'OK' && fallback.posts === 2 && fallback.requests.length === 1 && fallback.requests[0].retries === false && !fallback.bodies[1].reasoning && !fallback.bodies[1].include);
 
  console.log(`\n${count} checks passed`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

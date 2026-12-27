@@ -52,7 +52,7 @@ class SplitPane {
   this.composer = $('.composer');
   this.sendButton = $('.composer-send');
   this.text = new ComposerText(this.input, $('.composer-mirror'));
-  this.welcome = new WelcomeGhost({ main, root: $('.welcome'), input: this.input });
+  this.welcome = new WelcomeComputer({ main, root: $('.welcome'), input: this.input });
   new SkillPicker({ input: this.input, text: this.text, anchor: this.composer, onPick: () => this.sync() });
   new SmoothHeight(this.field, this.input);
   Predictions.room({ field: this.field, input: this.input, placeholder: $('.composer-placeholder') });

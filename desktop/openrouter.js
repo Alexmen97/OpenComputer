@@ -340,10 +340,11 @@ async function stream(request, { signal, onEvent = () => {}, apiUrl = API_URL } 
  // The request goes with the extras the model is not known to turn down. Turned down for one of them before anything
  // was answered, it goes again without that one; the extra dropped last before it went through is the one the model
  // doesn't take.
- const strictSpeed = request.fast === true && ['standard', 'fast'].includes(request.speed);
+ const strictSpeed = request.fast === true && ['standard', 'fast'].includes(request.speed), single = request.retries === false;
  const model = request.model, extras = { marks: !refused.marks.has(model), thinking: strictSpeed || !refused.thinking.has(model) };
- let response, dropped = '';
+ let response, dropped = '', attempts = 0;
  for (;;) {
+  attempts++;
   const body = build(request, extras);
   response = await post(request, body, { signal, apiUrl });
   if (response.ok) break;
@@ -352,10 +353,17 @@ async function stream(request, { signal, onEvent = () => {}, apiUrl = API_URL } 
   const asked = { marks: !!body.cache_control, thinking: !!body.reasoning };
   const extra = problem.status !== 400 ? '' : ['marks', 'thinking'].find(name => asked[name] && NAMED[name].test(problem.message)) || '';
   if (!extra) throw problem;
+  // A single-attempt job allows one more send after a 400 about an option, without cache marks or reasoning options.
+  if (single) {
+   if (attempts >= 2) throw problem;
+   extras.marks = false;
+   extras.thinking = false;
+   continue;
+  }
   extras[extra] = false;
   dropped = extra;
  }
- if (dropped) refused[dropped].add(model);
+ if (dropped && !single) refused[dropped].add(model);
  const calls = [], details = [];
  const result = { content: '', reasoning: '', toolCalls: [], finishReason: null, usage: null };
  let answered = '', ended = false;

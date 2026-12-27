@@ -321,7 +321,7 @@ const refusedChat = { reasoning: new Set(), streamOptions: new Set() };
 
 async function streamChatCompletions(request, route, { signal, onEvent = () => {}, sessionHeaders }) {
  const reasoningField = route.reasoningField || 'reasoning_content';
- const cacheKey = `${request.provider}:${request.model}`;
+ const cacheKey = `${request.provider}:${request.model}`, single = request.retries === false;
  const extras = {
   reasoning: !refusedChat.reasoning.has(cacheKey),
   streamOptions: !refusedChat.streamOptions.has(cacheKey),
@@ -344,8 +344,9 @@ async function streamChatCompletions(request, route, { signal, onEvent = () => {
   return body;
  };
  const headers = { Authorization: `Bearer ${request.key}`, 'Content-Type': 'application/json', Accept: 'text/event-stream', ...sessionHeaders };
- let response, dropped = '';
+ let response, dropped = '', attempts = 0;
  for (;;) {
+  attempts++;
   const body = buildBody();
   response = await safeFetch(`${route.baseUrl}/chat/completions`, { method: 'POST', signal, headers, body: JSON.stringify(body) });
   if (response.ok) break;
@@ -354,10 +355,17 @@ async function streamChatCompletions(request, route, { signal, onEvent = () => {
    : body.stream_options && /stream_options|include_usage/i.test(problem.message) ? 'streamOptions'
    : body.reasoning_effort !== undefined && /reason|effort|think/i.test(problem.message) ? 'reasoning' : '';
   if (!drop) throw problem;
+  // A single-attempt job allows one more send after a 400 about an option, without optional stream or reasoning fields.
+  if (single) {
+   if (attempts >= 2) throw problem;
+   extras.streamOptions = false;
+   extras.reasoning = false;
+   continue;
+  }
   extras[drop] = false;
   dropped = drop;
  }
- if (dropped) refusedChat[dropped].add(cacheKey);
+ if (dropped && !single) refusedChat[dropped].add(cacheKey);
  const calls = [], result = { content: '', reasoning: '', toolCalls: [], finishReason: null, usage: null };
  let ended = false;
  try {
@@ -514,7 +522,7 @@ function geminiConvert(messages, { model, vision = true } = {}) {
 const refusedGeminiThinking = new Set();
 
 async function streamGemini(request, route, { signal, onEvent = () => {}, sessionHeaders }) {
- const cacheKey = `${request.provider}:${request.model}`;
+ const cacheKey = `${request.provider}:${request.model}`, single = request.retries === false;
  let withThinking = !refusedGeminiThinking.has(cacheKey);
  const { system, contents } = geminiConvert(request.messages, { model: request.model, vision: request.vision !== false });
  const buildBody = () => {
@@ -543,20 +551,21 @@ async function streamGemini(request, route, { signal, onEvent = () => {}, sessio
  };
  const url = `${route.baseUrl}/models/${encodeURIComponent(request.model)}:streamGenerateContent?alt=sse`;
  const headers = { 'x-goog-api-key': request.key, 'Content-Type': 'application/json', Accept: 'text/event-stream', ...sessionHeaders };
- let response, droppedThinking = false;
+ let response, droppedThinking = false, attempts = 0;
  for (;;) {
+  attempts++;
   const body = buildBody();
   response = await safeFetch(url, { method: 'POST', signal, headers, body: JSON.stringify(body) });
   if (response.ok) break;
   const problem = await failure(response, isGo(request.provider) ? 'OpenCode Go' : 'OpenCode');
-  if (problem.status === 400 && body.generationConfig?.thinkingConfig && /think/i.test(problem.message)) {
+  if (problem.status === 400 && body.generationConfig?.thinkingConfig && /think/i.test(problem.message) && (!single || attempts < 2)) {
    withThinking = false;
    droppedThinking = true;
    continue;
   }
   throw problem;
  }
- if (droppedThinking) refusedGeminiThinking.add(cacheKey);
+ if (droppedThinking && !single) refusedGeminiThinking.add(cacheKey);
  const result = { content: '', reasoning: '', toolCalls: [], finishReason: null, usage: null };
  const nativeParts = [];
  let callSeq = 0, rawFinish = '';

@@ -133,7 +133,7 @@ class ComputerThinking extends HTMLElement {
   this.dataset.tier = width < ANTENNA.minShow ? 'none' : width < ANTENNA.minFull ? 's' : 'full';
  }
 
- // Optional: a push from the outside (flights in welcome-ghost.js and splash.js), vx in -1..1.
+ // Optional: a push from the outside (flights in welcome-computer.js and splash.js), vx in -1..1.
  kick(vx) {
   this.ant.v += clamp(Number(vx) || 0, -1, 1) * 40;
  }

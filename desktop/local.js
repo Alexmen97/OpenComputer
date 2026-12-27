@@ -424,13 +424,15 @@ function finished(result, calls, stale) {
 // `thinking`: whether this request carries a word about thinking at all, or the word itself. A "none" turned down is
 // remembered apart: the model may still take its named levels.
 async function asking(request, at, send, thinking = false) {
- const model = `${at} ${request.model}`, quiet = thinking === 'none';
+ const model = `${at} ${request.model}`, quiet = thinking === 'none', single = request.retries === false;
  const pictured = request.vision === true && request.messages.some(message => Array.isArray(message.content) && message.content.some(part => part.type === 'image_url'));
  const loud = !!thinking && !refusedThinking.has(model);
  // `least`: "none" is not taken, so the least thinking is asked for in its place; silence would leave it to think at will.
+ // For personal ideas (`single`), the second and last send drops all optional reasoning instead of trying "low".
  const asked = { tools: !refusedTools.has(model) && !!request.tools?.length, pictures: pictured && !refusedPictures.has(model), thinking: loud && !(quiet && refusedQuiet.has(model)), least: loud && quiet && refusedQuiet.has(model) };
- let stale = false;
+ let stale = false, attempts = 0;
  for (;;) {
+  attempts++;
   const response = await send(asked);
   if (response.ok) return { response, stale };
   const problem = await failure(response);
@@ -438,10 +440,18 @@ async function asking(request, at, send, thinking = false) {
   const blind = asked.pictures && /(image|vision|multimodal|multi-modal|mmproj).*(support|provide|accept|allow|capab)|(support|accept|allow).*(image|vision|multimodal|multi-modal)/is.test(problem.message);
   const turned = blind ? 'pictures' : problem.status !== 400 ? '' : asked.tools && /tool|function/i.test(problem.message) ? 'tools' : asked.pictures && /image|vision|multimodal|multi-modal/i.test(problem.message) ? 'pictures' : (asked.thinking || asked.least) && /think|reason|effort/i.test(problem.message) ? 'thinking' : '';
   if (!turned) throw problem;
+  // A single-attempt job allows one more send only after a 400 about an option; any second failure ends it.
+  if (single && (attempts >= 2 || problem.status !== 400)) throw problem;
   const only = turned === 'thinking' && quiet && !asked.least;
-  ({ tools: refusedTools, pictures: refusedPictures, thinking: only ? refusedQuiet : refusedThinking })[turned].add(model);
+  if (single) {
+   // Never mark the model as unable to think when the ideas skipped its named levels. A refused "none" may still be
+   // remembered apart, so the chat keeps its levels and only drops the quiet option.
+   if (turned === 'thinking') { if (only) refusedQuiet.add(model); }
+   else ({ tools: refusedTools, pictures: refusedPictures })[turned].add(model);
+  } else ({ tools: refusedTools, pictures: refusedPictures, thinking: only ? refusedQuiet : refusedThinking })[turned].add(model);
   asked[turned] = false;
-  if (turned === 'thinking') asked.least = only;
+  if (single) { asked.thinking = false; asked.least = false; }
+  else if (turned === 'thinking') asked.least = only;
   stale = true;
  }
 }

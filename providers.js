@@ -135,12 +135,13 @@ async function endure(config, run, { signal, onRetry, retryBudget = { used: 0 } 
 }
 
 // `once`: a request nothing will follow, so there is no point in paying a provider to keep its start in a cache.
-function viaMain(config, { messages, tools, signal, onReasoning, onContent, onActivity, maxTokens, session, once = false, aside = false }) {
+// `retries`: sent to the desktop adapters too: false limits their request-local option compatibility to two sends.
+function viaMain(config, { messages, tools, signal, onReasoning, onContent, onActivity, maxTokens, session, once = false, aside = false, retries = true }) {
  if (!bridge) return Promise.reject(new ProviderError(I18n.t('error.desktop', { provider: isCustom(config.provider) ? customName(config.provider) : NAMES[config.provider] })));
  const id = `llm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
  const request = {
   provider: config.provider, key: config.key, address: config.address, window: config.window, model: config.model, effort: config.effort, vision: config.vision,
-  thinking: config.thinking, output: config.output, route: config.route, fast: config.fast === true, ultraEffort: config.ultraEffort, fastBeta: config.fastBeta || '', speed: config.speed || 'standard', messages, tools, maxTokens, session, once, aside,
+  thinking: config.thinking, output: config.output, route: config.route, fast: config.fast === true, ultraEffort: config.ultraEffort, fastBeta: config.fastBeta || '', speed: config.speed || 'standard', messages, tools, maxTokens, session, once, aside, retries: retries !== false,
  };
  return new Promise((resolve, reject) => {
   const partial = { content: '', reasoning: '', toolCalls: [], finishReason: null, usage: null };
@@ -207,23 +208,24 @@ async function stream(config, options) {
 // `waited`: the user waits on this answer in the middle of a reply (a chat's summary, the look at a plan's step), so it
 // goes at the chat's own speed; a job done behind the user's back (a title, the facts kept) takes the standard one.
 // `retries`: false turns off the shared replays for 408, 409, 429, 5xx, stream errors and a broken network, for a caller
-// that must make one attempt only (the personal ideas). A provider's request-local 400 compatibility stays in that attempt.
+// that must make one attempt only (the personal ideas), and tells the adapters that a request-local 400 for an option
+// allows one more send without the optional reasoning options, never a third.
 async function complete(config, { messages, signal, maxTokens = 40, onUsage, waited = false, retries = true }) {
  const once = begin => config.provider === 'deepseek'
   ? DeepSeek.complete({ key: config.key, model: config.model, messages, signal, maxTokens, ...heard(begin) })
-  : sideComplete(config, { messages, signal, maxTokens, waited, ...heard(begin) });
+  : sideComplete(config, { messages, signal, maxTokens, waited, retries, ...heard(begin) });
  const result = counted(config, await (retries ? endure(config, once, { signal }) : once(() => {})));
  onUsage?.(result.usage);
  return config.provider === 'deepseek' ? result.content : result.content.trim();
 }
 
-function sideComplete(config, { messages, signal, maxTokens, waited = false, ...live }) {
+function sideComplete(config, { messages, signal, maxTokens, waited = false, retries = true, ...live }) {
  const efforts = config.efforts || [];
  const effort = efforts.includes('none') ? 'none' : efforts[0] || 'low';
  // A model that always thinks spends its room on thinking first, so it gets room for both. So does a service's model:
  // its "none" is only offered, and one that turns it down is asked again with nothing said and thinks as it likes.
  const room = config.provider === 'anthropic' || isCustom(config.provider) || config.route?.kind === 'messages' || !efforts.includes('none') ? Math.max(maxTokens, 2048) : maxTokens;
- return viaMain({ ...config, effort, speed: waited ? config.speed : 'standard' }, { messages, signal, maxTokens: room, once: true, ...live });
+ return viaMain({ ...config, effort, speed: waited ? config.speed : 'standard' }, { messages, signal, maxTokens: room, once: true, retries, ...live });
 }
 
 // A prediction of the user's next message (predictions.js): the chat's own request with a word from the app at its end,

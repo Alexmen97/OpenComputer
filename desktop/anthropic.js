@@ -170,14 +170,14 @@ function problem(cause) {
 // writing one costs more than plain input, and nobody would read it. A request beside the chat (`aside`: a prediction
 // of the user's next message) is the chat's own with a word added: it reads the chat's cache at the marks the chat set
 // and writes none at its own end, which no request will ever start with.
-function build(request, quiet = true) {
+function build(request, quiet = true, withThinking = true) {
  const { model, vision = true, messages, tools, maxTokens, output, once = false, aside = false } = request;
  const { system, messages: history } = convert(once ? messages.map(({ cache, ...message }) => message) : messages, vision);
  const params = {
   model,
   max_tokens: Math.min(maxTokens || MAX_OUTPUT, output || MAX_OUTPUT),
   messages: history,
-  ...thinking(request, quiet),
+  ...(withThinking ? thinking(request, quiet) : {}),
  };
  if (request.fast === true && request.speed === 'fast') params.speed = 'fast';
  if (system.length) params.system = system.map((part, k) => ({ type: 'text', text: part, ...(!once && (k === 0 || k === system.length - 1) ? { cache_control: CACHE } : {}) }));
@@ -195,8 +195,8 @@ async function stream(request, { signal, onEvent = () => {}, baseURL, defaultHea
  const { key, model } = request;
  const api = client({ key, baseURL, defaultHeaders });
  let content = '', blocks = 0, began = false;
- const send = ({ fallbacks, quiet }) => {
-  const params = build(request, quiet);
+ const send = ({ fallbacks, quiet, withThinking = true }) => {
+  const params = build(request, quiet, withThinking);
   const betas = [...(fallbacks ? FALLBACK.betas : []), ...(params.speed === 'fast' && request.fastBeta ? [request.fastBeta] : [])];
   const live = betas.length ? api.beta.messages.stream({ ...params, ...(fallbacks ? { fallbacks: FALLBACK.fallbacks } : {}), betas: [...new Set(betas)] }, { signal }) : api.messages.stream(params, { signal });
   live.on('streamEvent', event => {
@@ -215,10 +215,12 @@ async function stream(request, { signal, onEvent = () => {}, baseURL, defaultHea
  };
  // The request goes with the extras the model is not known to turn down. Turned down, it goes again without one of them,
  // the fallback first; the extra dropped last before it went through is the one the model doesn't take.
- const extras = { fallbacks: allowFallbacks && !request.once && !refuses.fallbacks.has(model), quiet: !refuses.quiet.has(model) };
+ const single = request.retries === false;
+ const extras = { fallbacks: allowFallbacks && !request.once && !refuses.fallbacks.has(model), quiet: !refuses.quiet.has(model), withThinking: true };
  const asksQuiet = request.thinking === 'adaptive' && request.effort === 'none';
- let message, dropped = '', unbound = false;
+ let message, dropped = '', unbound = false, attempts = 0;
  for (;;) {
+  attempts++;
   try {
    message = await send(extras);
    break;
@@ -228,8 +230,20 @@ async function stream(request, { signal, onEvent = () => {}, baseURL, defaultHea
    // A signed thinking block the API holds bound to a history that has since changed: the history goes once more with
    // the thinking taken out of every earlier reply (their text and tool calls stay), as the API's own docs recover it.
    if (!began && !unbound && /bound to a different conversation/i.test(detail)) {
+    if (single && attempts >= 2) throw problem(cause);
     unbound = true;
     request = { ...request, messages: request.messages.map(unthought) };
+    continue;
+   }
+   // A single-attempt job allows one more send only after a 400 about an optional reasoning option, and that second
+   // send carries no optional thinking parameters at all. No refusal is remembered, so the chat keeps its levels.
+   const thinkingOption = cause instanceof SDK.APIError && cause.status === 400 && /think|reason|effort|adaptive|budget|quiet/i.test(detail)
+    && Object.keys(thinking(request, extras.quiet)).length > 0;
+   if (single) {
+    if (attempts >= 2 || began || !thinkingOption) throw problem(cause);
+    extras.fallbacks = false;
+    extras.quiet = false;
+    extras.withThinking = false;
     continue;
    }
    const extra = began || !declined(cause) ? '' : fastRequest
@@ -240,7 +254,7 @@ async function stream(request, { signal, onEvent = () => {}, baseURL, defaultHea
    dropped = extra;
   }
  }
- if (dropped) refuses[dropped].add(model);
+ if (dropped && !single) refuses[dropped].add(model);
  let kept = echo(message.content || []);
  // A tool input cut off at max_tokens or by a refusal is never run, and never echoed back.
  if (message.stop_reason === 'max_tokens' || message.stop_reason === 'refusal') kept = kept.filter(block => block.type !== 'tool_use');
