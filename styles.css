@@ -12725,6 +12725,13 @@ html[data-field="own"] .composer {
   transform: scale(1.12) !important;
 }
 
+.model-row-star:focus-visible {
+  opacity: 1;
+  transform: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
 .model-row.is-favorite .model-row-star {
   color: var(--star);
 }

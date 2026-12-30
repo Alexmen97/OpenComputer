@@ -92,6 +92,12 @@ class SearchSky {
   // Whole now, the dust draws together into the computer, and it is off to the chats.
   else if (from === 'load') { this.solid = 0; this.share = 1; }
   else { this.solid = 1; g.tall = TALL; if (from !== 'read') { g.x = this.door ?? this.w * 0.8; g.y = -40; g.vx = 0; g.vy = 1.5; } }
+  // With reduced motion the computer stays where it is, whole and still: it does not shrink or fly about while the
+  // chats are read, nor on the way into the magnifier. The count and the line above carry the progress.
+  if (reduced() && (scene === 'read' || scene === 'end')) {
+   this.solid = 1; g.tall = TALL; g.x = this.w / 2; g.y = this.h / 2 - 12; g.vx = g.vy = 0;
+   if (scene === 'read') { this.queue = []; this.hand = []; }
+  }
   this.wake();
  }
 
@@ -293,6 +299,16 @@ class SearchSky {
 
  readScene(f, now, passed) {
   const g = this.ghost, { pen } = this;
+  if (reduced()) {
+   // The picture is still: the pages lie in their places, the pile grows as each chat is done and the computer rests.
+   g.x = this.w / 2; g.y = this.h / 2 - 12; g.vx = g.vy = 0; g.job = ''; g.side = 0;
+   const list = [...this.stars.values()].filter(star => star.at === 'air').sort((a, b) => a.s - b.s);
+   for (const star of list) this.drawStar(star, now, 1);
+   this.heap(passed, 1);
+   this.lantern(now);
+   this.drawGhost(now, 1, 0);
+   return;
+  }
   if (this.solid < 1) {
    // Not before the last grain has come to its place.
    this.stream(f);
@@ -666,6 +682,14 @@ class SearchSky {
  // ---- End: into the magnifier
 
  endScene(f, now, passed) {
+  if (reduced()) {
+   const g = this.ghost;
+   g.x = this.w / 2; g.y = this.h / 2 - 12; g.vx = g.vy = 0; g.job = ''; g.side = 0;
+   this.heap(passed, 1);
+   this.drawGhost(now, 1, 0);
+   if (this.after) { const done = this.after; this.after = null; done(); }
+   return;
+  }
   const { lens } = this, t = this.time - this.wait;
   if (t < 0) this.heap(passed, 1);
   else {

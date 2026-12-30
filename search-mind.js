@@ -22,8 +22,8 @@ class SearchMind {
     <div class="mind-row">
      <span class="mind-words"><span class="mind-title"></span><span class="mind-hint"></span></span>
      <span class="mind-count" hidden><b></b><i></i></span>
-     <button type="button" class="mind-button is-quiet" tabindex="-1"></button>
-     <button type="button" class="mind-button is-main" tabindex="-1"></button>
+     <button type="button" class="mind-button is-quiet"></button>
+     <button type="button" class="mind-button is-main"></button>
     </div>
    </div>`;
   const $ = name => root.querySelector(name);
@@ -109,6 +109,7 @@ class SearchMind {
   this.lens.classList.toggle('has-mind', !!state.on && stage === 'ready' || stage === 'done');
   let later = false;
   try { later = localStorage.getItem(LATER) === '1'; } catch {}
+  const heldMain = document.activeElement === this.main, heldQuiet = document.activeElement === this.quiet;
   const busy = stage === 'loading' || stage === 'reading' || stage === 'done', offer = stage === 'off';
   // A few new messages are read in a blink: only a real reading is worth a picture.
   const small = stage === 'reading' && read && read.left < 24 && !this.shown;
@@ -119,7 +120,7 @@ class SearchMind {
   // The ghost sitting on the panel is the one that flies in the picture: it is in one place at a time.
   const inside = scene && scene !== 'offer';
   if (this.open && !!inside !== !!this.inside) { this.inside = !!inside; this.ghost?.dive(!!inside); }
-  if (!shown) { this.sky?.stop(); this.panel.classList.remove('is-watching'); return; }
+  if (!shown) { this.holdFocus(heldMain, heldQuiet); this.sky?.stop(); this.panel.classList.remove('is-watching'); return; }
   this.root.dataset.stage = stage;
   this.root.classList.toggle('is-tight', tight);
   this.root.classList.toggle('has-sky', !!scene);
@@ -135,6 +136,7 @@ class SearchMind {
   this.main.hidden = busy;
   this.say(this.quiet, stage === 'loading' ? t('.cancel') : t('.later'));
   this.quiet.hidden = !(stage === 'loading' || (offer && !this.asked));
+  this.holdFocus(heldMain, heldQuiet);
   if (!scene) { this.sky?.stop(); return; }
   this.sky ||= new SearchSky(this.canvas);
   this.sky.door = this.canvas.clientWidth - 78;
@@ -147,6 +149,16 @@ class SearchMind {
    this.sky.at(read.now || null, step?.event === 'chat' ? step.words : null);
   }
   this.sky.wake();
+ }
+
+ // A button that becomes hidden while it holds the focus gives it back to the panel: the other action, or the field.
+ // The flag says it held the focus just before its `hidden` was set, as the browser may already have let it go.
+ holdFocus(heldMain, heldQuiet) {
+  if (!this.open) return;
+  const active = document.activeElement, input = this.panel.querySelector('.spotlight-input');
+  if (this.root.hidden) { if (heldMain || heldQuiet) input?.focus({ preventScroll: true }); return; }
+  if ((heldMain || active === this.main) && this.main.hidden) (this.quiet.hidden ? input : this.quiet)?.focus({ preventScroll: true });
+  else if ((heldQuiet || active === this.quiet) && this.quiet.hidden) (this.main.hidden ? input : this.main)?.focus({ preventScroll: true });
  }
 
  // A line gives way to the next: the old one goes up into nothing, the new one comes from below.

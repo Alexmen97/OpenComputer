@@ -194,6 +194,10 @@ class ModelStage {
    this.activeColumn = 'models';
    this.focus(row);
   });
+  this.list.addEventListener('focusin', event => {
+   const row = event.target.closest('.model-row');
+   if (row && row.dataset.model && this.state === 'open') { this.activeColumn = 'models'; this.focus(row); }
+  });
   this.list.addEventListener('click', event => {
    const star = event.target.closest('.model-row-star');
    if (star && this.state === 'open') {
@@ -270,9 +274,10 @@ class ModelStage {
 
  modelRow(model, company = null) {
   const name = model.name || model.id, info = meta(model), kept = this.kept.has(model.id), among = this.activeProvider === FAVORITES;
-  const row = document.createElement('button');
-  row.type = 'button';
+  // A div with role option, so the star inside can be a button of its own in the tab order without nesting two buttons.
+  const row = document.createElement('div');
   row.className = company ? 'model-row is-sub' : 'model-row';
+  row.tabIndex = 0;
   row.dataset.model = model.id;
   row.dataset.provider = model.provider;
   row.dataset.find = name.toLowerCase();
@@ -295,7 +300,7 @@ class ModelStage {
    ? `<span class="model-row-add${inMulti ? ' is-picked' : ''}" role="button" tabindex="-1" title="${escapeHtml(I18n.t(inMulti ? 'multi.remove' : 'multi.add.row'))}" aria-label="${escapeHtml(I18n.t(inMulti ? 'multi.remove' : 'multi.add.row'))}">${inMulti ? window.MultiChat.ICONS.check : window.MultiChat.ICONS.plus}</span>`
    : '';
   const starLabel = escapeHtml(I18n.t(kept ? 'model.favorite.remove' : 'model.favorite.add'));
-  const starBtn = `<span class="model-row-star" role="button" tabindex="-1" aria-pressed="${kept}" title="${starLabel}" aria-label="${starLabel}">${STAR}</span>`;
+  const starBtn = `<span class="model-row-star" role="button" tabindex="0" aria-pressed="${kept}" title="${starLabel}" aria-label="${starLabel}">${STAR}</span>`;
   // Among the favorites each says whose it is; in the list of a service that goes without saying.
   const from = among ? `<span class="model-from">${providerMarkHtml(model.provider)}${escapeHtml(this.providerLabel(model.provider))}</span> · ` : '';
   row.innerHTML = `<span class="model-text"><span class="model-head"><span class="model-name" aria-hidden="true">${escapeHtml(name)}</span>${starBtn}${toggleBtn}<span class="model-mark" aria-hidden="true"></span></span><span class="model-meta" aria-hidden="true">${from}${escapeHtml(info)}</span></span>`;
@@ -728,7 +733,7 @@ class ModelStage {
  toggleFavorite(row) {
   const id = row?.dataset.model, model = id && this.settings.find(id);
   if (!model) return;
-  const on = !this.kept.has(id), star = row.querySelector('.model-row-star');
+  const on = !this.kept.has(id), star = row.querySelector('.model-row-star'), inside = row.contains(document.activeElement);
   this.settings.setFavorite(id, on);
   if (on) this.kept.add(id); else this.kept.delete(id);
   this.dressStar(row, on);
@@ -757,7 +762,10 @@ class ModelStage {
   this.providerRows = this.providerRows.filter(item => item !== gone);
   const wasFavorites = this.activeProvider === FAVORITES;
   this.shiftProviders(() => gone?.remove());
-  if (wasFavorites) this.selectProvider(this.providerModels.has(model.provider) ? model.provider : this.providerList[0], { animate: true });
+  if (wasFavorites) {
+   this.selectProvider(this.providerModels.has(model.provider) ? model.provider : this.providerList[0], { animate: true });
+   if (inside) (this.rows.find(other => other.dataset.model === id) || this.providerRows.find(other => other.dataset.provider === this.activeProvider))?.focus({ preventScroll: true });
+  }
  }
 
  dressStar(row, on) {
@@ -771,9 +779,10 @@ class ModelStage {
 
  // A model let go while its list is looked at: its row closes, and the ones under it come up.
  leaveFavorites(row) {
-  const box = row.closest('.model-slot'), next = this.rows[this.rows.indexOf(row) + 1] || this.rows[this.rows.indexOf(row) - 1];
+  const box = row.closest('.model-slot'), next = this.rows[this.rows.indexOf(row) + 1] || this.rows[this.rows.indexOf(row) - 1], inside = row.contains(document.activeElement);
   this.rows = this.rows.filter(other => other !== row);
   if (this.focused === row) this.focus(next);
+  if (inside) next?.focus({ preventScroll: true });
   if (this.marked === row) this.positionModelArrow(null);
   box.inert = true;
   box.classList.add('is-shut');
@@ -1238,6 +1247,12 @@ class ModelStage {
  }
 
  onKey(event) {
+  const star = event.target?.closest?.('.model-row-star');
+  if (star && this.state === 'open' && (event.key === 'Enter' || event.key === ' ')) {
+   event.preventDefault(); event.stopPropagation();
+   this.toggleFavorite(star.closest('.model-row'));
+   return;
+  }
   if (event.key === 'Escape') {
    event.preventDefault();
    this.cancel();
@@ -1253,6 +1268,12 @@ class ModelStage {
   if (this.state !== 'open') return;
 
   if (this.type(event)) return;
+
+  if (event.key === ' ' && event.target?.closest?.('.model-row[data-model]')) {
+   event.preventDefault();
+   this.pick(event.target.closest('.model-row[data-model]'));
+   return;
+  }
 
   if (event.key === 'ArrowLeft') {
    event.preventDefault();

@@ -66,7 +66,8 @@
     "test:folder-move-ui": "electron tests/folder-move-ui.cjs",
     "test:chat-drag-ui": "electron tests/chat-drag-ui.cjs",
     "test:answer-signs-ui": "electron tests/answer-signs-ui.cjs",
-    "test:grok-ui": "electron tests/grok-ui.cjs"
+    "test:grok-ui": "electron tests/grok-ui.cjs",
+    "test:a11y-1610-ui": "electron --use-mock-keychain --force-prefers-reduced-motion tests/a11y-1610-ui.cjs"
   },
   "devDependencies": {
     "electron": "^44.13.4",

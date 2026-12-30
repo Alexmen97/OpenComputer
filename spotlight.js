@@ -88,6 +88,8 @@ class Spotlight {
   this.input = root.querySelector('.spotlight-input');
   this.box = root.querySelector('.spotlight-box');
   this.results = root.querySelector('.spotlight-results');
+  // The list scrolls by itself, not with Tab: the field walks its rows with the arrows and Tab stays on the actions.
+  this.results.tabIndex = -1;
   this.list = root.querySelector('.spotlight-list');
   this.none = root.querySelector('.spotlight-none');
   this.glider = root.querySelector('.spotlight-glide');
@@ -121,6 +123,17 @@ class Spotlight {
   button.addEventListener('search-open', () => this.toggle());
   this.input.addEventListener('input', () => this.search());
   this.input.addEventListener('keydown', event => this.onKey(event));
+  // Keyboard while the panel is open: Tab cycles inside the panel and never falls behind it; Escape closes from any
+  // of its controls, not only from the field.
+  this.root.addEventListener('keydown', event => {
+   if (!this.open) return;
+   if (event.key === 'Tab') { this.tab(event); return; }
+   if (event.key === 'Escape' && event.target !== this.input) {
+    event.preventDefault(); event.stopPropagation();
+    if (this.input.value) { this.input.value = ''; this.search(); }
+    else this.close();
+   }
+  });
   this.list.addEventListener('pointermove', event => {
    const row = event.target.closest('.spotlight-row');
    const at = row ? this.found.findIndex(chat => chat.id === row.dataset.id) : -1;
@@ -227,6 +240,16 @@ class Spotlight {
   this.back = null;
   // From wherever the panel is: closed while still coming, it turns back from there.
   this.panel.animate(reducedMotion() ? { opacity: 0 } : AWAY, CLOSE).finished.then(done, done);
+ }
+
+ // The focusable controls of the panel in order (field, visible actions): Tab wraps from the last to the first and
+ // Shift+Tab from the first to the last, so the focus stays in the panel while it is open.
+ tab(event) {
+  const items = [...this.panel.querySelectorAll('input, button, [tabindex="0"]')].filter(el => el.tabIndex >= 0 && !el.hidden && !el.disabled && el.getClientRects().length);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1], active = document.activeElement;
+  if (!event.shiftKey && (active === last || !this.panel.contains(active))) { event.preventDefault(); first.focus({ preventScroll: true }); }
+  else if (event.shiftKey && (active === first || !this.panel.contains(active))) { event.preventDefault(); last.focus({ preventScroll: true }); }
  }
 
  onKey(event) {
