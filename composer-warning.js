@@ -10,7 +10,8 @@ class ComposerWarning {
   if (!tray) return null;
   const stack = tray.querySelector(':scope > .attachments-stack') || tray;
   const items = attachments?.items || [];
-  const hasPicture = items.some(item => item.image || item.video || (item.payload?.pictures?.length > 0));
+  // Pictures only: a video is looked at frame by frame even by a model that does not watch the file itself.
+  const hasPicture = items.some(item => item.image && !item.video);
   let textOnly = false;
   if (hasPicture && chat && conv) {
    const slots = typeof chat.slotsOf === 'function' ? chat.slotsOf(conv) : [];

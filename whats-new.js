@@ -9,7 +9,25 @@
 // A version's entry: `features` with a picture of each (whats-new/<version>/<picture>-<theme>.png), `changes` with the
 // sign of each. Their words are in the languages' files, as news.<version>.<key>.title and .text.
 const RELEASES = {
+ '1.6.10': {
+  features: [
+   { key: 'search', picture: 'search' },
+   { key: 'grok', picture: 'grok' },
+   { key: 'move', picture: 'move' },
+   { key: 'usage', picture: 'usage' },
+  ],
+  changes: [
+   { key: 'favorites', icon: 'model' },
+   { key: 'video', icon: 'vision' },
+   { key: 'steps', icon: 'agent' },
+   { key: 'switch', icon: 'speed' },
+   { key: 'signs', icon: 'look' },
+   { key: 'cache', icon: 'cost' },
+   { key: 'fixes', icon: 'fix' },
+  ],
+ },
  '1.6.8': {
+
   features: [
    { key: 'theme', picture: 'theme' },
    { key: 'begin', picture: 'begin' },
@@ -196,7 +214,7 @@ class WhatsNew {
   // A picture in each theme, the theme's own showing (styles.css), so a theme changed while the window is open is
   // followed; with its words in the app's language. A language with no captures of its own falls back to English.
   // 1.6.7 has captures in ru, it, fr and en; pt, uk and zh read the English captures directly. Older cards keep their base rule.
-  const shots = ['1.6.7', '1.6.8'].includes(version) ? ['ru', 'it', 'fr'] : ['ru', 'it', 'fr', 'pt', 'zh'];
+  const shots = ['1.6.7', '1.6.8', '1.6.10'].includes(version) ? ['ru', 'it', 'fr'] : ['ru', 'it', 'fr', 'pt', 'zh'];
   const lang = shots.includes(I18n.lang) ? I18n.lang : 'en';
   const shot = (v, feature, theme, code) => `whats-new/${v}/${feature}-${theme}-${code}.png`;
   const dialog = this.el = element('dialog', 'news');

@@ -146,8 +146,14 @@ class ComputerThinking extends HTMLElement {
   this.frame = 0;
  }
 
+ // It is not seen any more (agent-line.js): nothing of it is drawn from here on, wherever it is moved to.
+ rest() {
+  this.resting = true;
+  this.disconnectedCallback();
+ }
+
  start() {
-  if (this.frame || !this.isConnected || this.motion.matches) return;
+  if (this.frame || !this.isConnected || this.motion.matches || this.resting) return;
   const now = performance.now();
   this.startAt = now;
   this.last = now;

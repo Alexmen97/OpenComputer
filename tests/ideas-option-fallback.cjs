@@ -85,6 +85,25 @@ async function testLocal() {
   check('local: repeated option refusals stop at 2 requests and no third', error?.status === 400 && bodies.length === 2 && bodies[0].reasoning_effort === 'none' && bodies[1].reasoning_effort === undefined);
  } finally { await server.close(); }
 
+ server = await localServer((body, res) => {
+  const carriesEcho = body.messages.some(m => m.role === 'assistant' && m.reasoning_content);
+  if (carriesEcho) return json(res, 400, { error: { message: 'reasoning_content is not supported' } });
+  if (body.reasoning_effort !== undefined) return bad(res);
+  return sseChat(res);
+ });
+ try {
+  const echoIdea = base => ({ ...idea(base, 'm-echo'), messages: [{ role: 'user', content: 'The records' }, { role: 'assistant', content: 'Bozza', native: { provider: 'local', at: base, model: 'm-echo', field: 'reasoning_content', reasoning: 'pensiero' } }, { role: 'user', content: 'Ancora' }] });
+  const answer = await local.stream(echoIdea(server.base));
+  const bodies = server.posts.map(entry => entry.body), secondAssistant = bodies[1].messages.find(m => m.role === 'assistant');
+  check('local D7: echo refused on an idea makes 2 requests and drops echo and reasoning together', answer.content === 'OK' && bodies.length === 2 && !!bodies[0].messages.find(m => m.reasoning_content) && !secondAssistant?.reasoning_content && bodies[1].reasoning_effort === undefined);
+ } finally { await server.close(); }
+ server = await localServer((_body, res) => json(res, 400, { error: { message: 'reasoning_content is not supported' } }));
+ try {
+  const echoIdea = base => ({ ...idea(base, 'm-echo-bad'), messages: [{ role: 'user', content: 'The records' }, { role: 'assistant', content: 'Bozza', native: { provider: 'local', at: base, model: 'm-echo-bad', field: 'reasoning_content', reasoning: 'pensiero' } }, { role: 'user', content: 'Ancora' }] });
+  const error = await rejected(local.stream(echoIdea(server.base)));
+  check('local D7: echo and reasoning refusals together stop at 2 requests and no third', error?.status === 400 && server.posts.length === 2 && server.posts[1].body.reasoning_effort === undefined);
+ } finally { await server.close(); }
+
  server = await localServer((body, res) => body.reasoning_effort === 'none' ? bad(res) : sseChat(res));
  try {
   const answer = await local.stream(chat(server.base, 'm-chat-none'));
@@ -114,6 +133,13 @@ async function testOpenRouter() {
    if (body.reasoning) return bad(res, 'reasoning is not supported');
    return sseChat(res);
   }
+  if (body.model === '~anthropic/single-ttl' || body.model === '~anthropic/single-ttl-bad') {
+   if (body.model.endsWith('-bad')) return bad(res, 'cache_control ttl is not supported');
+   const marked = !!body.cache_control || JSON.stringify(body.messages).includes('cache_control');
+   if (marked) return bad(res, 'cache_control is not supported');
+   if (body.reasoning) return bad(res, 'reasoning is not supported');
+   return sseChat(res);
+  }
   if (body.reasoning && reject) return bad(res, 'Reasoning is not supported');
   return sseChat(res);
  });
@@ -136,9 +162,18 @@ async function testOpenRouter() {
   check('openrouter: a single-attempt 400 for cache marks removes marks and reasoning together on the second send', multi.content === 'OK' && server.posts.length === 2 && (first.cache_control || JSON.stringify(first.messages).includes('cache_control')) && !second.reasoning && !second.cache_control && !JSON.stringify(second.messages).includes('cache_control'));
 
   server.posts.length = 0;
+  const ttlIdea = model => ({ key: 'k', model, messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }], maxTokens: 40, thinking: 'levels', effort: 'low', once: false, retries: false });
+  const ttlMulti = await OpenRouter.stream(ttlIdea('~anthropic/single-ttl'), { apiUrl: server.base + '/api/v1' });
+  const ttlBodies = server.posts.map(entry => entry.body);
+  check('openrouter D7: ttl refused on a single-attempt job makes 2 requests and the second drops ttl, marks and reasoning', ttlMulti.content === 'OK' && ttlBodies.length === 2 && JSON.stringify(ttlBodies[0]).includes('"ttl":"1h"') && !JSON.stringify(ttlBodies[1]).includes('"ttl"') && !JSON.stringify(ttlBodies[1]).includes('cache_control') && !ttlBodies[1].reasoning);
+  server.posts.length = 0;
+  const ttlBad = await rejected(OpenRouter.stream(ttlIdea('~anthropic/single-ttl-bad'), { apiUrl: server.base + '/api/v1' }));
+  check('openrouter D7: ttl refusals together stop at 2 requests and no third', ttlBad?.status === 400 && server.posts.length === 2);
+
+  server.posts.length = 0;
   const chat = await OpenRouter.stream({ key: 'k', model: '~anthropic/chat', messages: [{ role: 'system', content: 'sys' }, { role: 'user', content: 'hi' }], maxTokens: 40, thinking: 'levels', effort: 'low' }, { apiUrl: server.base + '/api/v1' });
   const chatBodies = server.posts.map(entry => entry.body);
-  check('openrouter: chat keeps today\'s separate marks-then-thinking fallback', chat.content === 'OK' && chatBodies.length === 3 && !!chatBodies[0].reasoning && !!chatBodies[1].reasoning && !chatBodies[2].reasoning && !chatBodies[2].cache_control);
+  check('openrouter: chat keeps the upstream ttl-then-marks-then-thinking fallback', chat.content === 'OK' && chatBodies.length === 4 && !!chatBodies[0].reasoning && !!chatBodies[1].reasoning && !!chatBodies[2].reasoning && !chatBodies[3].reasoning && !chatBodies[3].cache_control);
  } finally { await server.close(); }
 }
 
@@ -255,6 +290,13 @@ async function testAnthropic() {
   if (body.model === 'claude-bad') return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'thinking is not supported' } });
   if (body.model === 'claude-chat' && body.thinking?.type === 'disabled') return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'thinking is not supported' } });
   if (body.model === 'claude-idea' && reject && body.thinking) return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'thinking is not supported' } });
+  if (body.model === 'claude-ttl' || body.model === 'claude-ttl-bad') {
+   const text = JSON.stringify(body);
+   if (body.model.endsWith('-bad')) return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'cache_control ttl is not supported' } });
+   if (text.includes('"ttl":"1h"')) return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'cache_control ttl is not supported' } });
+   if (body.thinking) return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', message: 'thinking is not supported' } });
+   return sseAnthropic(res, body.model);
+  }
   return sseAnthropic(res, body.model);
  });
  try {
@@ -270,6 +312,15 @@ async function testAnthropic() {
   server.posts.length = 0;
   const persistent = await rejected(Anthropic.stream(idea('claude-bad'), { baseURL }));
   check('anthropic: repeated option refusals stop at 2 requests and no third', persistent?.status === 400 && server.posts.length === 2 && server.posts[0].body.thinking?.type === 'disabled' && server.posts[1].body.thinking === undefined && server.posts[1].body.output_config === undefined);
+
+  server.posts.length = 0;
+  const ttlIdea = model => ({ key: 'k', model, effort: 'none', thinking: 'adaptive', messages: [{ role: 'user', content: 'The records' }], maxTokens: 40, retries: false });
+  const ttlAnswer = await Anthropic.stream(ttlIdea('claude-ttl'), { baseURL });
+  const ttlBodies = server.posts.map(entry => entry.body);
+  check('anthropic D7: ttl refused on a single-attempt job makes 2 requests and the second drops ttl and thinking', ttlAnswer.content === 'OK' && ttlBodies.length === 2 && JSON.stringify(ttlBodies[0]).includes('"ttl":"1h"') && !JSON.stringify(ttlBodies[1]).includes('"ttl"') && ttlBodies[1].thinking === undefined);
+  server.posts.length = 0;
+  const ttlBad = await rejected(Anthropic.stream(ttlIdea('claude-ttl-bad'), { baseURL }));
+  check('anthropic D7: ttl refusals together stop at 2 requests and no third', ttlBad?.status === 400 && server.posts.length === 2);
 
   server.posts.length = 0;
   const chat = await Anthropic.stream({ key: 'k', model: 'claude-chat', effort: 'none', thinking: 'adaptive', messages: [{ role: 'user', content: 'hi' }], maxTokens: 40 }, { baseURL, allowFallbacks: false });
