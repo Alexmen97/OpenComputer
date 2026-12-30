@@ -102,14 +102,29 @@ const reasoning = ({ effort, thinking }) => thinking === 'none' || !effort ? nul
 async function stream(request, context) {
  let begun = false;
  const onEvent = event => { begun = true; context.onEvent?.(event); };
- return withToken(request, context, async token => {
+ const budget = { used: 0 };
+ const ask = async (wanted, token, finalSend = false) => {
   const service = {
    name: 'xAI', native: 'xai', reasoning,
    target: () => ({ url: `${API}/responses`, headers: { Authorization: `Bearer ${token}`, 'User-Agent': agent() } }),
    problem: cause => problem(cause, request.provider),
   };
-  try { return await OpenAI.stream(request, { ...context, onEvent, service }); } catch (cause) { throw begun ? Object.assign(cause, { begun }) : cause; }
- });
+  try { return await OpenAI.stream(wanted, { ...context, onEvent, service, budget, ...(finalSend ? { finalSend: true } : {}) }); }
+  catch (cause) { throw begun ? Object.assign(cause, { begun }) : cause; }
+ };
+ if (request.retries !== false) return withToken(request, context, token => ask(request, token));
+ // Personal ideas (`retries: false`): at most two sends in all. A refused token (401), renewed once, and a refused optional
+ // option count together; the second send carries no optional reasoning options (the token renewal changes only the token).
+ let sends = 0, token = await bearer(request, context);
+ for (;;) {
+  const last = sends > 0;
+  sends++;
+  try { return await ask(last ? { ...request, thinking: 'none' } : request, token, last); }
+  catch (cause) {
+   if (sends >= 2 || budget.used >= 2 || request.provider !== 'grok' || cause.status !== 401 || cause.begun) throw cause;
+   token = await bearer(request, context, token);
+  }
+ }
 }
 
 module.exports = { models, stream, problem, describe };

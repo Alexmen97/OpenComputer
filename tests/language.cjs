@@ -73,7 +73,10 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
  check('The English plan says one step when one is done', count('en', 1), '1 of 3 step');
  check('The Portuguese plan says one step when one is done', count('pt', 1), '1 de 3 passo');
  check('The French plan says steps when more are done', count('fr', 2), '2 étapes sur 3');
- check('A language without its own one form keeps the general count', count('ru', 1), '1 из 3 шагов');
+ check('The Russian plan says one step when one is done', count('ru', 1), '1 из 3 шага');
+ check('The Russian plan says steps when more are done', count('ru', 2), '2 из 3 шагов');
+ check('The Ukrainian plan says one step when one is done', count('uk', 1), '1 з 3 кроку');
+ check('The Chinese plan keeps its one wording', count('zh', 1), '已完成 1 / 3 步');
 }
 
 // The generic names of file kinds speak the app's language; a format's own name stays as it is.
@@ -182,9 +185,10 @@ check('Outside the app the browser\'s languages are asked', start({ desktop: fal
   return vm.runInContext(`(() => { ${source}\nreturn t; })()`, context);
  };
  const say = (lang, key, numbers) => numbers.map(n => counts(lang)(key, { n }));
- check('Russian counts the entries of a calendar in Russian', say('ru', 'cal.feeds.read', [1, 2, 21]), ['Записей: 1', 'Записей: 2', 'Записей: 21']);
- check('Ukrainian counts the entries copied in Ukrainian', say('uk', 'cal.feeds.copied', [1, 21]), ['Скопійовано записів: 1', 'Скопійовано записів: 21']);
- check('French counts the entries of a calendar in French', say('fr', 'cal.feeds.read', [1, 5]), ['Entrées : 1', 'Entrées : 5']);
+ check('Russian counts the entries of a calendar in Russian', say('ru', 'cal.feeds.read', [1, 2, 21, 5]), ['Запись: 1', 'Записи: 2', 'Запись: 21', 'Записей: 5']);
+ check('Ukrainian counts the entries copied in Ukrainian', say('uk', 'cal.feeds.copied', [1, 2, 21, 5]), ['Скопійовано запис: 1', 'Скопійовано записи: 2', 'Скопійовано запис: 21', 'Скопійовано записів: 5']);
+ check('French counts the entries of a calendar in French', say('fr', 'cal.feeds.read', [1, 5]), ['Entrée : 1', 'Entrées : 5']);
+ check('Italian counts the entries of a calendar in Italian', say('it', 'cal.feeds.read', [1, 5]), ['Voce: 1', 'Voci: 5']);
  check('Italian counts the tasks of a day in Italian', say('it', 'cal.brief.tasks', [1, 5]), ['1 attività', '5 attività']);
  check('A language with forms of its own still takes them', say('ru', 'cal.brief.events', [1, 2, 5]), ['1 событие', '2 события', '5 событий']);
  check('English still takes its own', say('en', 'cal.feeds.read', [1, 2]), ['1 entry', '2 entries']);

@@ -224,6 +224,9 @@ function register(fromApp) {
  ipcMain.handle('search:on', guardCall(turnOn));
  ipcMain.handle('search:off', guardCall(turnOff));
  ipcMain.handle('search:cancel', guardCall(async () => { taking?.abort(); return state; }));
+ // At once at startup: a chat that got a password (or was deleted) before the app closed must not keep its readable
+ // index on disk while waiting for the first search or the delayed wake-up; the UI is not needed for this.
+ guard().catch(() => {});
  setTimeout(() => { wokenOnce = true; waiting.set('', true); flush().then(guard, () => {}); if (settings?.wanted && !settings.on) turnOn(); }, AFTER_START).unref?.();
  app.on('will-quit', stop);
 }

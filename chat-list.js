@@ -26,7 +26,7 @@ const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, WEEK = 7 * DAY;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key = path => Library.pathKey(path);
-// Whether a chat of a list can go to a folder at all: only a Ghost chat has one, and a routine's or a locked one stays.
+// Whether a chat of a list can go to a folder at all: only an Agent chat has one, and a routine's or a locked one stays.
 function folderBound(list, id) {
  const record = list.library.chat?.(id);
  return !!(list.onMoveFolder && record && record.kind !== 'chat' && !record.routine && !list.library.isLocked(id));

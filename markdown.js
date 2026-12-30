@@ -594,7 +594,7 @@ function renderCode(block, state, live) {
   }
   if (data && typeof data === 'object' && Blocks.known(data.kind)) return `<og-block kind="${escapeHtml(data.kind)}" data-json="${escapeHtml(JSON.stringify(data))}" data-static data-nowave></og-block>`;
  }
- // A mode-switch recommendation card (mode-switch-card.js): Chat <-> Ghost one-click move inside a reply.
+ // A mode-switch recommendation card (mode-switch-card.js): Chat <-> Agent one-click move inside a reply.
  if ((lang === 'switch' || lang === 'mode-switch' || lang === 'mode') && window.ModeSwitchCard) {
   if (!block.closed && live) return '<div class="md-mode-wait" data-static aria-hidden="true"></div>';
   const card = ModeSwitchCard.parse(block.body);

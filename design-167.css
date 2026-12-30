@@ -363,3 +363,104 @@ html[data-workspace="chat"]:not(.is-quick) .composer:not(.is-asking):not(.has-mu
 
 /* Apertura in finestra stretta: nome sotto la mascotte, lettere gia visibili. */
 .splash.is-stacked .splash-word span { opacity: 1; }
+
+/* ======================================================================================================================
+   Capitolo 2 · Parti nuove (design/spec.md). Va tutto in fondo a design-167.css, che si carica per ultimo.
+   Contrasti misurati in parti/contrasti.md. */
+
+/* ---- 5. Ricerca ------------------------------------------------------------------------------------------------------- */
+/* Il pannello ora porta frasi delle chat, non solo titoli: il vetro si fa quasi pieno, così si legge anche sopra una foto. */
+html .spotlight.spotlight { --spot-fill: rgba(27, 28, 34, 0.94); --found: 240, 207, 157; }
+html[data-theme="light"] .spotlight.spotlight { --spot-fill: rgba(255, 255, 255, 0.94); --found: 133, 82, 20; }
+
+.spotlight-input::placeholder,
+.spotlight-lens,
+.spotlight-folder,
+.spotlight-row-sign,
+.spotlight-row-said,
+.spotlight-row-place,
+.spotlight-row-time,
+.spotlight-none,
+.mind-hint,
+.mind-count { color: var(--fg-secondary); }
+.spotlight-row-said b { color: var(--fg-primary); }
+.mind-button.is-quiet { color: var(--fg-secondary); }
+.mind-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Le stelle: miele sullo scuro, più fonde sul chiaro. */
+[data-theme="light"] .spotlight-lens-stars,
+[data-theme="light"] .spotlight-row.is-sense .spotlight-row-sign .mind-star { color: rgb(150, 98, 34); }
+
+/* ---- 6. Consumi ------------------------------------------------------------------------------------------------------- */
+.usage-say span,
+.peek-day-say,
+.peek-fact-label,
+.peek-limit-reset,
+.peek-note,
+.peek-bar em { color: var(--fg-secondary); }
+.usage-ring { color: var(--fg-secondary); }
+
+/* Sul chiaro i toni degli anelli e delle colonne scendono finché staccano 3:1. */
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-turquoise { --tone: 0, 116, 102; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-green { --tone: 22, 116, 54; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-yellow { --tone: 146, 96, 0; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-orange { --tone: 184, 76, 6; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-lilac { --tone: 112, 68, 208; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-blue { --tone: 28, 96, 204; }
+[data-theme="light"] :is(.sidebar, .usage-peek) .t-pink { --tone: 196, 36, 108; }
+
+/* Sullo scuro il riquadro prende il fondo dei menu: il velo bianco a monte lo ingrigiva e il rosso scendeva a 3,3:1. */
+:root:not([data-theme="light"]):not([data-scene]) .usage-peek { --glass-fill: rgba(27, 28, 34, 0.94); }
+:root[data-theme="light"]:not([data-scene]) .usage-peek { --glass-fill: rgba(255, 255, 255, 0.7); }
+
+/* Quasi esaurito e finito: i nostri colori di avviso e di errore. */
+.usage-ring.is-high,
+[data-theme="light"] .usage-ring.is-high { --ring: rgb(var(--warn-rgb)); }
+.usage-peek .peek-limit.is-high,
+[data-theme="light"] .usage-peek .peek-limit.is-high { --tone: var(--warn-rgb); }
+
+/* Sfondi animati. Pulsante e riquadro posano su un velo più pieno; il riquadro sta fuori dalla barra, quindi gli servono i
+   colori che la barra ha già lì. Con il tema chiaro e uno sfondo scuro i toni tornano quelli dello scuro. */
+html[data-scene]:not([data-tone="light"]) .usage-strip { background: rgba(16, 18, 26, 0.5); }
+html[data-scene]:not([data-tone="light"]) .usage-strip:hover,
+html[data-scene]:not([data-tone="light"]) .sidebar-usage[active] .usage-strip { background: rgba(16, 18, 26, 0.62); }
+html[data-tone="light"] .usage-strip { background: rgba(255, 255, 255, 0.55); }
+html[data-tone="light"] .usage-strip:hover,
+html[data-tone="light"] .sidebar-usage[active] .usage-strip { background: rgba(255, 255, 255, 0.7); }
+html[data-scene]:not([data-tone="light"]) .usage-peek { --fg-secondary-opacity: 0.86; --danger-rgb: 255, 190, 181; --glass-fill: rgba(16, 18, 26, 0.5); }
+html[data-tone="light"] .usage-peek { --fg-secondary-opacity: 0.86; --danger-rgb: 122, 16, 28; }
+html[data-tone="light"] :is(.sidebar, .usage-peek) { --warn-rgb: 110, 52, 0; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-turquoise { --tone: 72, 222, 200; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-green { --tone: 128, 218, 134; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-yellow { --tone: 255, 212, 96; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-orange { --tone: 255, 162, 98; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-lilac { --tone: 190, 160, 255; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-blue { --tone: 112, 172, 255; }
+html[data-scene]:not([data-tone="light"]) :is(.sidebar, .usage-peek) .t-pink { --tone: 255, 134, 192; }
+
+/* ---- 7. Preferiti ----------------------------------------------------------------------------------------------------- */
+[data-theme="light"] .model-stage { --star: #8A5A14; }
+.model-row-star { color: var(--fg-primary); }
+.model-row.is-selected .model-row-star { opacity: 0.6; }
+.model-row.is-selected.is-favorite .model-row-star { opacity: 1; }
+
+/* ---- 8. Trascinamento ------------------------------------------------------------------------------------------------- */
+.chat-carry-to,
+.chat-carry-mark { color: var(--fg-secondary); }
+/* Dove cade: indaco del tema, con un bordo che si vede da solo. */
+.is-carrying .chats-glide { background: rgba(var(--selection-rgb), 0.14); box-shadow: inset 0 0 0 1.5px rgba(var(--selection-rgb), 0.85); }
+.split-drop-zone.is-over { box-shadow: inset 0 0 0 2px rgba(var(--selection-rgb), 0.85), 0 28px 72px rgba(0, 0, 0, calc(0.32 * var(--shadow))); }
+
+/* ---- 9. Suggerimenti -------------------------------------------------------------------------------------------------- */
+.tip { background: #2A2B33; color: rgb(233, 231, 225); }
+.tip small { color: rgba(233, 231, 225, 0.72); }
+[data-theme="light"] .tip { background: #FFFFFF; color: rgb(26, 26, 31); }
+[data-theme="light"] .tip small { color: rgba(26, 26, 31, 0.72); }
+
+/* ---- 10. Passi ---------------------------------------------------------------------------------------------------------- */
+.message-deed-sign { color: var(--fg-secondary); }
+/* Il rosso della pillola: fondo più leggero, così il numero resta leggibile a 12 px. */
+.message-deed-failed { background: rgba(var(--danger-rgb), 0.1); }
+
+/* ---- 11. Il punto trovato nella chat -------------------------------------------------------------------------------------- */
+:root:not([data-theme="light"]) ::highlight(search-said) { background-color: rgba(214, 172, 108, 0.3); }

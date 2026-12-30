@@ -168,21 +168,23 @@ class Words {
  }
 
  // What each word of the question stands for: [[term, weight]…] for each. The last word may be still being typed.
- expand(query, typing = true) {
+ // `calm`: the groups that named a day («ieri»): they are looked for as they are written, never mended as slips,
+ // or «verrà» would answer for «ieri».
+ expand(query, typing = true, calm = null) {
   const asked = words(query);
   return asked.map(({ word, stem }, k) => {
    const own = new Map();
    if (this.posts.has(FORM + word)) own.set(FORM + word, 1);
    if (this.posts.has(stem)) own.set(stem, KIN);
    if (typing && k === asked.length - 1 && word.length >= PREFIX.least && !HAN.test(word)) for (const term of this.begun(FORM + word)) if (!own.has(term)) own.set(term, PREFIX.weight);
-   if (!own.size && word.length >= FUZZY.least && !HAN.test(word) && !/\d/.test(word)) for (const [term, weight] of this.near(stem)) own.set(term, weight);
+   if (!own.size && !calm?.has(k) && word.length >= FUZZY.least && !HAN.test(word) && !/\d/.test(word)) for (const [term, weight] of this.near(stem)) own.set(term, weight);
    return own;
   });
  }
 
  // → Map(id → { score, hits }): `hits` is how many of the question's words the passage holds.
  find(query, typing = true, light = null) {
-  const out = new Map(), count = this.docs.size, usual = count ? this.long / count || 1 : 1, groups = this.expand(query, typing);
+  const out = new Map(), count = this.docs.size, usual = count ? this.long / count || 1 : 1, groups = this.expand(query, typing, light);
   // What a passage with every word of the question would come to: against that each is measured, so «от» found alone, for
   // want of anything better, is no answer.
   let ideal = 0;

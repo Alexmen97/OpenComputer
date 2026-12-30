@@ -7,6 +7,7 @@ const OpenRouter = require('../desktop/openrouter.js');
 const OpenCode = require('../desktop/opencode.js');
 const OpenAI = require('../desktop/openai.js');
 const Anthropic = require('../desktop/anthropic.js');
+const Xai = require('../desktop/xai.js');
 let count = 0;
 const check = (name, pass) => { assert.ok(pass, name); count++; console.log('ok  ' + name); };
 const rejected = async work => { try { await work; return null; } catch (error) { return error; } };
@@ -329,11 +330,56 @@ async function testAnthropic() {
  } finally { await server.close(); }
 }
 
+async function testXaiGrok() {
+ // Grok (xAI Responses behind OpenAI.stream): an idea whose token is refused (401) and whose reasoning option would be
+ // refused too gets at most two sends, the second with no optional options; ordinary chat keeps its usual token renewal.
+ let expireOnce = true, rejectReasoning = true, expireAt = 0, seen = 0;
+ const server = await serve((req, res, body) => {
+  if (req.url.endsWith('/responses')) {
+   seen++;
+   if (expireOnce || (expireAt && seen === expireAt)) { expireOnce = false; return json(res, 401, { code: 'unauthenticated', error: 'Token expired' }); }
+   if (rejectReasoning && body.reasoning !== undefined) return json(res, 400, { error: { type: 'invalid_request_error', message: 'Unsupported parameter: reasoning effort is not supported' } });
+   return sseResponses(res);
+  }
+  return json(res, 404, { error: { message: 'unexpected' } });
+ });
+ const realFetch = globalThis.fetch, API = 'https://api.x.ai/v1';
+ globalThis.fetch = (url, init) => { const text = String(url?.url || url); return text.startsWith(API) ? realFetch(server.base + text.slice(API.length), init) : realFetch(url, init); };
+ try {
+  const messages = [{ role: 'system', content: 'sys' }, { role: 'user', content: 'The records' }];
+  const tokens = [];
+  const context = { signal: AbortSignal.timeout(8000), version: '1.6.10', grok: async stale => { tokens.push(stale || ''); return { access: stale ? 'qa-new' : 'qa-old' }; } };
+  const idea = await Xai.stream({ provider: 'grok', model: 'grok-9', thinking: 'levels', effort: 'low', messages, maxTokens: 64, once: true, retries: false }, context);
+  const ideaBodies = server.posts.map(entry => entry.body);
+  check('grok D7: 401 and a refused reasoning option together make 2 sends, the second without reasoning or include', idea.content === 'OK' && ideaBodies.length === 2 && ideaBodies[0].reasoning?.effort === 'low' && ideaBodies[0].include !== undefined && ideaBodies[1].reasoning === undefined && ideaBodies[1].include === undefined);
+  check('grok D7: the second send is the renewed token', tokens.length === 2 && tokens[1] === 'qa-old');
+
+  server.posts.length = 0;
+  rejectReasoning = false;
+  const chat = await Xai.stream({ provider: 'grok', model: 'grok-9', thinking: 'levels', effort: 'low', messages, maxTokens: 64 }, context);
+  const chatBody = server.posts[0]?.body || {};
+  check('grok D7: ordinary Chat works as usual after the idea, with its reasoning level', chat.content === 'OK' && server.posts.length === 1 && chatBody.reasoning?.effort === 'low');
+
+  server.posts.length = 0;
+  expireOnce = true;
+  const renew = await Xai.stream({ provider: 'grok', model: 'grok-9', thinking: 'levels', effort: 'low', messages, maxTokens: 64 }, context);
+  check('grok D7: ordinary Chat still renews a refused token and keeps its reasoning level', renew.content === 'OK' && server.posts.length === 2 && server.posts[1].body.reasoning?.effort === 'low');
+
+  // A refused reasoning option first, then a refused token on the compatibility send: two sends in all, then it stops.
+  server.posts.length = 0; seen = 0; expireOnce = false; rejectReasoning = true; expireAt = 2;
+  let stopped = null;
+  try { await Xai.stream({ provider: 'grok', model: 'grok-9', thinking: 'levels', effort: 'low', messages, maxTokens: 64, once: true, retries: false }, context); }
+  catch (cause) { stopped = cause; }
+  check('grok D7: a refused option and a refused token together still stop at 2 sends', stopped?.status === 401 && server.posts.length === 2 && server.posts[0].body.reasoning?.effort === 'low' && server.posts[1].body.reasoning === undefined && server.posts[1].body.include === undefined);
+ } finally { globalThis.fetch = realFetch; await server.close(); }
+}
+
 (async () => {
  await testLocal();
  await testOpenRouter();
  await testOpenCode();
  await testOpenAI();
  await testAnthropic();
+ await testXaiGrok();
  console.log(`\n${count} checks passed`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

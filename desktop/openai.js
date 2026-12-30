@@ -124,17 +124,23 @@ function parts(content, vision) {
 }
 
 // System messages become the instructions; a reply that came from OpenAI goes back as its own items, reasoning included.
-// `native`: whose items those are, for another service that speaks the same API.
-function convert(messages, vision, native = 'openai') {
+// `native`: whose items those are, for another service that speaks the same API. `echo`: whether the model's reasoning
+// items go back too; a single-attempt job drops them on its second and last send.
+function convert(messages, vision, native = 'openai', { echo = true } = {}) {
  const instructions = [], input = [];
+ const plain = message => {
+  if (message.content) input.push({ role: 'assistant', content: [{ type: 'output_text', text: message.content }] });
+  for (const call of message.tool_calls || []) input.push({ type: 'function_call', call_id: call.id, name: call.function.name, arguments: call.function.arguments || '{}' });
+ };
  for (const message of messages) {
   if (message.role === 'system') instructions.push(text(message.content));
   else if (message.role === 'tool') input.push({ type: 'function_call_output', call_id: message.tool_call_id, output: message.content || '' });
-  else if (message.role === 'assistant' && message.native?.provider === native) input.push(...message.native.items);
-  else if (message.role === 'assistant') {
-   if (message.content) input.push({ role: 'assistant', content: [{ type: 'output_text', text: message.content }] });
-   for (const call of message.tool_calls || []) input.push({ type: 'function_call', call_id: call.id, name: call.function.name, arguments: call.function.arguments || '{}' });
-  } else input.push({ role: 'user', content: parts(message.content, vision) });
+  else if (message.role === 'assistant' && message.native?.provider === native) {
+   const items = echo ? message.native.items : (message.native.items || []).filter(item => item.type !== 'reasoning');
+   if (items.length) input.push(...items); else plain(message);
+  }
+  else if (message.role === 'assistant') plain(message);
+  else input.push({ role: 'user', content: parts(message.content, vision) });
  }
  return { instructions: instructions.join('\n\n'), input };
 }
@@ -253,8 +259,8 @@ async function stream(request, context) {
 
 async function answer(request, context) {
  const { model: api, effort, vision = true, messages, tools } = request;
- const { signal, alive, onEvent = () => {}, service } = context, name = service?.name || 'OpenAI', native = service?.native || 'openai';
- const { instructions, input } = convert(messages, vision, native);
+ const { signal, alive, onEvent = () => {}, service, finalSend = false, budget = null } = context, name = service?.name || 'OpenAI', native = service?.native || 'openai';
+ const { instructions, input } = convert(messages, vision, native, { echo: !finalSend });
  const persistent = effort === PERSISTENT;
  // Codex advertises "persistent" in the catalogue (e.g. gpt-6.3-astra), but the ChatGPT Codex backend expects
  // effort: "disabled" on the wire, while the public Responses API uses reasoning.experimental.persistent.deadline
@@ -270,8 +276,7 @@ async function answer(request, context) {
   input,
   store: false,
   stream: true,
-  include: ['reasoning.encrypted_content'],
-  ...(reasoning ? { reasoning } : {}),
+  ...(finalSend ? {} : { include: ['reasoning.encrypted_content'], ...(reasoning ? { reasoning } : {}) }),
  };
  if (request.fast === true && ['standard', 'fast'].includes(request.speed)) body.service_tier = request.speed === 'fast' ? 'priority' : 'default';
  const requestTools = tools?.length
@@ -296,6 +301,7 @@ async function answer(request, context) {
  if (sameTurn) headers['x-codex-turn-state'] = savedTurn.token;
  else if (savedTurn) turnStates.delete(request.session);
  const post = async () => {
+  if (budget) budget.used++;
   try {
    return await fetch(url, { method: 'POST', signal, headers: { ...headers, 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify(body) });
   } catch (cause) {
@@ -309,9 +315,11 @@ async function answer(request, context) {
   if (sameTurn) turnStates.delete(request.session);
   if (request.retries === false) {
    // Personal ideas: one compatibility send only, without any optional reasoning/cache option; a second refusal ends it.
-   if (attempts >= 2 || !optionProblem(body, problem)) throw problem;
+   // `finalSend`: the caller (xAI/Grok) has already spent the other send on a refused token; this is the last one.
+   if (finalSend || attempts >= 2 || (budget && budget.used >= 2) || !optionProblem(body, problem)) throw problem;
    delete body.reasoning;
    delete body.include;
+   body.input = convert(messages, vision, native, { echo: false }).input;
    attempts++;
    response = await post();
    continue;

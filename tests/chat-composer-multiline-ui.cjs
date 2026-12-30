@@ -2,7 +2,7 @@
 // Real Electron UI test for Chat-mode pill composer single-row <-> multiline transitions.
 // Reproduces the exact boundary where long chrome (ECO + Compare word + long model name) makes the
 // single-row slot narrower than a static guess: verifies zero oscillation, zero overlap with + or
-// right-side controls, clean collapse when shortened, boundary predictions, and Ghost mode isolation.
+// right-side controls, clean collapse when shortened, boundary predictions, and Agent mode isolation.
 const { app, shell } = require('electron');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -303,11 +303,11 @@ app.whenReady().then(async () => {
   report.metrics.narrow = sNarrow;
   check('Narrow window (760px) has zero oscillation and zero overlap', sNarrow.toggles === 0 && !sNarrow.overlapAdd && !sNarrow.overlapPair && !sNarrow.overlapActions && !(!sNarrow.multiline && sNarrow.wrapped), sNarrow);
 
-  // Scenario 6: Switching to Ghost mode removes is-chat-multiline cleanly.
+  // Scenario 6: Switching to Agent mode removes is-chat-multiline cleanly.
   await js("workspaceMode.apply('ghost', { animate: false, restore: false }); 0");
   await wait(250);
   const sGhost = await inspect();
   report.metrics.ghost = sGhost;
-  check('Ghost mode never keeps is-chat-multiline', !sGhost.multiline, sGhost);
+  check('Agent mode never keeps is-chat-multiline', !sGhost.multiline, sGhost);
   check('Zero renderer console errors', report.errors.length === 0, report.errors);
 }).then(() => finish(), finish);

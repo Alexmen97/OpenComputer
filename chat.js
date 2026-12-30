@@ -2165,7 +2165,7 @@ class Chat {
   el.remove();
  }
 
- // An idle Ghost chat can go to another folder, or with none to the chats without one. While something in it is at work it
+ // An idle Agent chat can go to another folder, or with none to the chats without one. While something in it is at work it
  // stays: the folder would change under a running agent.
  moveFolder(id, folder) {
   if (this.library.chat(id)?.kind === 'chat' || !this.canMoveWorkspace(id).ok) return false;

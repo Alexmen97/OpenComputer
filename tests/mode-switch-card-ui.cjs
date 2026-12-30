@@ -83,7 +83,7 @@ app.whenReady().then(async () => {
  const look = sel => js(`(()=>{const c=${sel};return c&&{state:c.dataset.state,text:c.querySelector('.msc-draft-text')?.textContent||'',note:c.querySelector('.msc-note').textContent,off:c.querySelector('.msc-go').disabled,h:Math.round(c.getBoundingClientRect().height)}})()`);
  const now = () => js("({kind:chat.library.chat(chat.active.id)?.kind,mode:workspaceMode.mode,field:document.querySelector('.composer-input').value,turn:!!chat.active.turn,mini:MiniChat.all().length})");
 
- // Chat -> Ghost, while the reply is still coming and after it.
+ // Chat -> Agent, while the reply is still coming and after it.
  await ask('TO-GHOST HOLD');
  await until(`!!${last}`, 'the card');
  await wait(300);
@@ -99,7 +99,7 @@ app.whenReady().then(async () => {
  await press(`${last}.querySelector('.msc-go')`);
  await wait(1700);
  const moved = await now();
- check('The chat is in Ghost, and the message is in the field', moved.kind === '' && moved.mode === 'ghost' && moved.field === TASK, moved);
+ check('The chat is in Agent, and the message is in the field', moved.kind === '' && moved.mode === 'ghost' && moved.field === TASK, moved);
  check('Nothing was sent', !moved.turn && !asked.slice(before).some(list => list.some(text => text.startsWith(TASK))), asked.slice(before).length);
  check('The card is one quiet line', (await look(last)).state === 'done' && (await look(last)).h < 60, await look(last));
  check('No words are left in the air', !await js("document.querySelector('.msc-flight')"));
@@ -109,7 +109,7 @@ app.whenReady().then(async () => {
  check('Sent by the user, it goes as it was shown', asked.slice(before).some(list => list.some(text => text.startsWith(TASK))), asked.slice(before).length);
  await until('!chat.active.turn', 'the end of the reply');
 
- // Ghost -> Chat: nothing to put in the field.
+ // Agent -> Chat: nothing to put in the field.
  await ask('TO-CHAT');
  await until(`${last}?.dataset.state==='ready'`, 'the card to Chat');
  await press(`${last}.querySelector('.msc-go')`);

@@ -33,6 +33,14 @@ check('A slip of the hand is mended', [best('настойка поска')[0], b
 check('A slip in a number is not', best('E4013'), []);
 index.remove(0);
 check('What is gone is not found, the rest is', [best('ехал'), best('диван')], [[], [5]]);
+// A word naming a day is no slip: «ieri» must not be mended into «verrà» (and outrank the chats of yesterday).
+const days = new Core.Words();
+days.add(1, 'Questa chat verrà eliminata: onicevia.');
+days.add(0, 'Zucchine, farina di ceci, limoni e basilico.');
+check('A day word is not mended as a slip', [...days.find('ieri', true, new Set([0])).found.keys()], []);
+const slips = new Core.Words();
+slips.add(1, 'Questa chat verrà eliminata: onicevia.');
+check('A slip outside a day is still mended', [...slips.find('ierr', true).found.keys()], [1]);
 
 // ---- Meaning
 const point = (...own) => Core.small(Array.from({ length: Core.DIM }, (_, k) => (own[k] || 0) + 0.02)), near = Core.nearest(point(0.9, 0.1), new Map([[1, point(0.9, 0.12)], [2, point(0, 0, 0.9)], [3, point(0.5, 0.6)]]));

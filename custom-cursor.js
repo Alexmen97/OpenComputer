@@ -238,7 +238,15 @@ function isEditable(el) {
 
 function isInvertedSurface(el) {
  if (!el || el.nodeType !== 1) return false;
- if (el.closest?.('.message-bubble')) return true;
+// La bolla e la barra possono avere un tono diverso da quello dell'app: conta il colore delle loro parole.
+const dark = currentTheme() === 'dark';
+const bubble = el.closest?.('.message-bubble');
+if (bubble) {
+ const [r, g, b] = getComputedStyle(bubble).getPropertyValue('--bubble-fg-rgb').split(',').map(Number);
+ return (r * 0.299 + g * 0.587 + b * 0.114 > 128) !== dark;
+}
+const part = el.closest?.('[data-theme]');
+if (part && part !== document.documentElement && (part.dataset.theme !== 'light') !== dark) return true;
  const send = el.closest?.('send-button.composer-send');
  if (send && !send.hasAttribute('disabled')) return true;
  return false;

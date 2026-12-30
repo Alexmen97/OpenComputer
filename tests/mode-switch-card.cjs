@@ -1,6 +1,6 @@
 'use strict';
 // Verifies the mode-switch recommendation card (mode-switch-card.js), Markdown rendering,
-// Chat <-> Ghost intent prompts (agent-prompt.js), onModeSwitchCard click handling (chat.js),
+// Chat <-> Agent intent prompts (agent-prompt.js), onModeSwitchCard click handling (chat.js),
 // and all 7 locale files.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -107,7 +107,7 @@ async function main() {
  });
 
  check('Markdown renders ```switch and ```widget kind=switch as <og-mode-card>, with streaming shimmer', () => {
-  const mdGhost = 'Лучше перейти в Ghost:\n\n```switch\n{"to":"ghost","reason":"Создам файлы и запущу тесты","continue":"Создай проект"}\n```';
+  const mdGhost = 'Лучше перейти в Агента:\n\n```switch\n{"to":"ghost","reason":"Создам файлы и запущу тесты","continue":"Создай проект"}\n```';
   const htmlGhost = W.Markdown.render(mdGhost);
   assert.ok(htmlGhost.includes('<og-mode-card data-to="ghost"'), 'should emit og-mode-card for ghost');
   assert.ok(htmlGhost.includes('Создам файлы и запущу тесты'));
@@ -132,7 +132,7 @@ async function main() {
   assert.ok(p.includes('```switch') && p.includes('"to":"agent"') && !p.includes('"to":"ghost"'));
  });
 
- check('AgentPrompt.build (Ghost) includes # Chat mode with parallel models, fuse, hover compare, and ```switch to chat', () => {
+ check('AgentPrompt.build (Agent) includes # Chat mode with parallel models, fuse, hover compare, and ```switch to chat', () => {
   const p = W.AgentPrompt.build({ env: { shell: 'PowerShell' } });
   assert.ok(p.includes('# Chat mode'));
   assert.ok(p.includes('up to 4 models in parallel'));
@@ -155,7 +155,7 @@ async function main() {
   return { chat, conv, moved, sent, put };
  };
 
- await checkAsync('The card moves Chat -> Ghost and puts the message in the field without sending it', async () => {
+ await checkAsync('The card moves Chat -> Agent and puts the message in the field without sending it', async () => {
   const { chat, conv, moved, sent, put } = chatWith('chat');
   assert.equal(chat.modeCardState(conv, 'ghost'), 'ready');
   assert.equal(chat.onModeSwitchCard({ target: null, detail: { to: 'ghost', text: 'Удали папку Documents' } }), true);
@@ -168,7 +168,7 @@ async function main() {
   assert.equal(chat.onModeSwitchCard({ target: null, detail: { to: 'ghost', text: 'x' } }), false, 'a moved chat does not move again');
  });
 
- await checkAsync('The card moves Ghost -> Chat with nothing for the field, and tells what stands in the way', async () => {
+ await checkAsync('The card moves Agent -> Chat with nothing for the field, and tells what stands in the way', async () => {
   const { chat, conv, moved, sent, put } = chatWith('');
   chat.canMoveWorkspace = () => ({ ok: false, target: 'chat', reason: 'busy' });
   assert.equal(chat.modeCardState(conv, 'chat'), 'busy');

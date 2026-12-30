@@ -73,4 +73,67 @@ setTimeout(() => { console.log('WORKER_TIMEOUT'); process.exit(3); }, 15000);
  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
+// ---- D6: immediate startup cleanup, without opening the search UI
+{
+ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'og-search-startup-'));
+ try {
+  const profile = path.join(tmp, 'profile'), store = path.join(profile, 'store'), home = path.join(profile, 'search', 'chats');
+  fs.mkdirSync(store, { recursive: true }); fs.mkdirSync(home, { recursive: true });
+  const open = 'aaaaaaaaaaaa', locked = 'bbbbbbbbbbbb', gone = 'cccccccccccc';
+  fs.writeFileSync(path.join(store, 'index.json'), JSON.stringify({ version: 1, folders: [], chats: [
+   { id: open, folder: '/x', title: 'Aperta', updated: 1 },
+   { id: locked, folder: '/x', title: '', updated: 2, lock: { title: 'sigillata' } },
+  ] }));
+  for (const id of [open, locked, gone]) {
+   fs.writeFileSync(path.join(home, `${id}.json`), JSON.stringify({ v: 3, sig: 'x', list: [{ m: 0, at: 1, w: 'u', t: 'testo', x: 0, h: 'h' }] }));
+   fs.writeFileSync(path.join(home, `${id}.vec`), Buffer.alloc(8));
+  }
+  const boot = `
+const Module = require('node:module');
+const electron = { app: { getPath: () => process.env.OC_PROFILE, on() {} }, BrowserWindow: { getAllWindows: () => [] }, ipcMain: { handle() {} }, net: {}, utilityProcess: { fork() { throw Error('search process must not start at registration'); } } };
+const load = Module._load;
+Module._load = function (name, ...rest) { return name === 'electron' ? electron : load.call(this, name, ...rest); };
+const Search = require(process.env.OC_SEARCH);
+Search.register(() => true); // the app starts; the UI never opens the search
+setTimeout(() => process.exit(0), 700);
+`;
+  const run = cp.spawnSync(process.execPath, ['-e', boot], { env: { ...process.env, OC_PROFILE: profile, OC_SEARCH: path.join(root, 'desktop', 'search.js') }, encoding: 'utf8', timeout: 8000 });
+  const left = fs.readdirSync(home).sort();
+  check('D6: startup cleanup runs before the UI or the delayed wake-up', run.status === 0 && !/search process must not start/.test(run.stderr || ''), (run.stderr || '').slice(0, 300));
+  check('D6: at startup the index of a locked chat is removed at once', !left.some(name => name.startsWith(locked)), left.join(', '));
+  check('D6: at startup a deleted chat index goes too; the open chat stays', !left.some(name => name.startsWith(gone)) && left.includes(`${open}.json`) && left.includes(`${open}.vec`), left.join(', '));
+ } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+// ---- D10: the picture warning is for pictures only, never for a video alone
+{
+ const vm = require('node:vm');
+ let note = null;
+ const words = { textContent: '' };
+ const stack = {
+  querySelector: sel => sel === ':scope > .composer-warning' ? note : null,
+  append: el => { el.remove = () => { if (note === el) note = null; }; note = el; },
+ };
+ const tray = { querySelector: sel => sel === ':scope > .attachments-stack' ? stack : null };
+ const composer = { querySelector: sel => sel === '.composer-attachments' ? tray : null };
+ const document = { createElement: () => ({ className: '', innerHTML: '', setAttribute() {}, querySelector: sel => sel === '.composer-warning-text' ? words : null, remove() {} }) };
+ const context = { window: {}, document, I18n: { t: key => key } };
+ vm.createContext(context);
+ vm.runInContext(read('composer-warning.js'), context);
+ const W = context.window.ComposerWarning, chat = { config: () => ({ vision: false }) }, conv = {};
+ const sync = items => W.sync(composer, { chat, conv, attachments: { items } });
+ check('D10: an image with a text-only model shows the warning', !!sync([{ image: true }]));
+ sync([]);
+ check('D10: a video alone shows no warning, even when it carries a thumbnail', sync([{ video: true, image: true, payload: { type: 'video' } }]) === null && sync([{ video: true, payload: { type: 'video' } }]) === null);
+ check('D10: an image beside a video still warns', !!sync([{ video: true, image: true }, { image: true }]));
+}
+
+// ---- The age of a chat in the spotlight says weeks in the page's language, not a bare «w»
+{
+ const spotlight = read('spotlight.js');
+ check('spotlight: weeks are said through the translations', spotlight.includes("I18n.t('time.weeks', { n: Math.floor(d / WEEK) })") && !/\$\{[^}]*\}\s*w`/.test(spotlight));
+ const weeks = ['i18n.js', 'i18n-it.js', 'i18n-fr.js', 'i18n-pt.js', 'i18n-ru.js', 'i18n-uk.js', 'i18n-zh.js'].map(file => read(file).match(/^\s*'time\.weeks':\s*'([^']+)'/m)?.[1] || '');
+ check('spotlight: every language has its own word for weeks', weeks.every(text => text.includes('{n}')) && weeks[1] === '{n} sett' && weeks[2] === '{n} sem', weeks.join(' | '));
+}
+
 console.log(`\nintegration-1610: all ${count} checks passed`);

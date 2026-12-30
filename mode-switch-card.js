@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 
-// A card inside a reply that offers to move this chat between Chat and Ghost. The model writes it as a ```switch block:
+// A card inside a reply that offers to move this chat between Chat and Agent. The model writes it as a ```switch block:
 //   {"to":"ghost","reason":"...","continue":"..."}
 //   {"to":"chat","reason":"..."}
 // "continue" is the message the model suggests to go on with. The model may have read it off a web page, so it is never
