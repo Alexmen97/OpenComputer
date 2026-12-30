@@ -4,29 +4,31 @@
 
 # OpenComputer
 
-![Versione 1.6.9](https://img.shields.io/badge/versione-1.6.9-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione 1.6.10](https://img.shields.io/badge/versione-1.6.10-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.9 beta**
+**v1.6.10 beta**
 
-[Windows versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
+[Windows versione 1.6.10](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.10/OpenComputer-1.6.10-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
 
-[Windows ARM versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-arm64-Setup.exe), per Windows 11 con processore ARM
+[Windows ARM versione 1.6.10](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.10/OpenComputer-1.6.10-arm64-Setup.exe), per Windows 11 con processore ARM
 
-[macOS versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
+[macOS versione 1.6.10](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.10/OpenComputer-1.6.10-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
 
 Su Linux puoi preparare il pacchetto dal codice seguendo [Compilalo tu](#compilalo-tu).
 
 ### Novità di questa versione
 
-- **Immagini.** Se alleghi una foto a un modello che non legge le immagini, un avviso sopra il campo te lo dice prima dell’invio. Puoi comunque inviare; l’avviso sparisce cambiando modello o togliendo la foto. I modelli che leggono le immagini ricevono il file intatto.
-- **File dell’agente.** Nella scheda dei file, una cartella scritta in modo relativo, come `allegati`, ora apre il documento dalla cartella di lavoro della chat, con le stesse protezioni. Se il file non esiste, l’app lo dice.
-- **Rifiniture.** Il quadratino del pulsante «Ferma» è alto esattamente quanto la lettera di riferimento.
+- **Cerca dentro le chat.** Trovi una chat dalle parole dette lì o dall’argomento, anche se lo dici in un altro modo. Tutto viene letto sul tuo computer.
+- **Grok, con abbonamento o con chiave.** Accedi con SuperGrok, X Plus o X Premium (in beta), oppure aggiungi una chiave API di xAI.
+- **Una chat va dove la porti.** Prendila dalla sua riga e lasciala su un’altra cartella. Si sposta solo la chat, i file restano dove sono.
+- **I consumi a colpo d’occhio.** Il pulsante sotto l’elenco delle chat mostra il tuo servizio, il limite più vicino e quando riparte.
+- **Il lavoro dell’agente in parole semplici,** modelli preferiti, video ai modelli che li guardano e meno token pagati due volte nelle chat lunghe.
 
-L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.9).
+L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.10).
 
 Le versioni precedenti sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases). Visita la stessa pagina per scaricare gli aggiornamenti, che l’app non cerca in automatico.
 
-Gli installer Windows sono privi di firma di distribuzione e il DMG macOS è privo di notarizzazione. Windows può mostrare un avviso SmartScreen e Gatekeeper può bloccare l’apertura su macOS. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.9.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/SHA256SUMS-1.6.9.txt).
+Gli installer Windows sono privi di firma di distribuzione e il DMG macOS è privo di notarizzazione. Windows può mostrare un avviso SmartScreen e Gatekeeper può bloccare l’apertura su macOS. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.10.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.10/SHA256SUMS-1.6.10.txt).
 
 OpenComputer è un agente desktop aperto per Windows, macOS e Linux. Esegue comandi, modifica file, usa Git e lavora sul web in un browser tutto suo. Mostra quello che spiega con grafici, schemi, foto e video accanto al testo.
 
@@ -92,7 +94,7 @@ OpenComputer implementa in JavaScript e CSS l’interfaccia, la formattazione Ma
 - **Il testo.** Il renderer Markdown che disegna una risposta mentre viene ancora scritta, l’evidenziatore del codice e la matematica.
 - **L’interfaccia.** Ogni controllo, il suo movimento e il suo vetro.
 
-Per avviare il codice servono Electron, che dà all’app una finestra, e l’SDK ufficiale di Anthropic, che parla con Claude. Il visualizzatore PDF e l’evidenziatore del codice usano librerie incluse nell’app.
+L’app poggia su tre cose. Electron le dà una finestra, l’SDK ufficiale di Anthropic parla con Claude, e ONNX Runtime, con un tokenizer di Hugging Face, fa girare il piccolo modello che trova le chat dal loro significato. Il visualizzatore PDF e l’evidenziatore del codice usano librerie incluse nell’app.
 
 ## Mostra quello che spiega
 
@@ -168,11 +170,15 @@ Una skill è un insieme di istruzioni riutilizzabili. OpenComputer capisce il fo
 
 ## Trova o biforca una chat
 
-La lente, o `Ctrl+K` (`⌘K` su Mac), apre una ricerca in mezzo alla chat. Digita, e le chat trovate compaiono sotto, ciascuna nella sua cartella. In modalità Chat, quando le conversazioni sono più di quindici, «Tutte le chat» apre l’elenco completo con una ricerca sua.
+La lente, o `Ctrl+K` (`⌘K` su Mac), apre una ricerca in mezzo alla chat. Scrivi quello che ricordi, e la ricerca guarda nei nomi delle chat e dentro le chat. Quello che trova si apre nel punto giusto. In modalità Chat, quando le conversazioni sono più di quindici, «Tutte le chat» apre l’elenco completo con una ricerca sua.
 
-![La ricerca delle chat con i risultati raggruppati per cartella](images/readme-search.png)
+La ricerca per significato si accende proprio lì. Per esempio, «tornavo a casa» può trovare una chat in cui avevi scritto «ho preso l’ultimo treno». Il piccolo modello che serve, [Granite Embedding 97M Multilingual R2](https://huggingface.co/ibm-granite/granite-embedding-97m-multilingual-r2), si scarica da Hugging Face una volta sola, 124 MB, solo quando premi «Attiva», e lavora sul tuo computer. La ricerca avviene sul computer ed esclude le chat protette da password.
 
-Per esplorare un’altra direzione, biforca una conversazione da un messaggio («Biforca da qui») o dal suo menu («Biforca la chat»). La nuova chat continua da quel punto e conserva note, mini chat, cartella e password. L’originale resta disponibile. Dallo stesso menu, «Passa ad Agente» e «Passa a Chat» cambiano modalità senza perdere la conversazione.
+![La ricerca delle chat con le righe in cui è stata trovata una parola](images/readme-search.png)
+
+Per esplorare un’altra direzione, biforca una conversazione da un messaggio («Biforca da qui») o dal suo menu («Biforca la chat»). La nuova chat continua da quel punto e conserva note, mini chat, cartella e password. L’originale resta disponibile. Dallo stesso menu, «Passa ad Agente» e «Passa a Chat» cambiano modalità senza perdere la conversazione. Quando per un compito va meglio l’altra modalità, una scheda nella chat può proporti di cambiarla; il messaggio lo invii tu.
+
+Una chat può anche cambiare cartella. Portala lì dalla sua riga, oppure premi «In una cartella…» nel suo menu. Si sposta solo la chat. I file restano dove sono, e il suo agente viene a sapere in quale cartella lavora adesso.
 
 ## Chat rapida, da qualsiasi punto
 
@@ -190,11 +196,13 @@ Apri la mini chat sopra la conversazione e fai la seconda domanda che hai in men
 
 ## Quanto costa una chat
 
-«Statistiche della chat», nel menu **+**, mostra quanti token ha usato la chat. Vedi il conteggio per risposta e per modello, quanti token sono stati riutilizzati dalla cache e quanto spazio resta nella finestra di contesto. «Compatta la chat», accanto, libera il contesto di una conversazione lunga, e l’app lo fa da sola prima che la finestra del modello si riempia. I consumi di oggi, di 7 e di 30 giorni sono in **Impostazioni → Utilizzo**, e il conteggio resta su questo computer.
+Il pulsante sotto l’elenco delle chat mostra il servizio in uso. Quando il servizio comunica il limite, vedi quanto ne hai consumato e quando si rinnova. Premilo per vedere gli altri servizi e gli ultimi sette giorni. «Statistiche della chat», nel menu **+**, mostra quanti token ha usato la chat. Vedi il conteggio per risposta e per modello, quanti token sono stati riutilizzati dalla cache e quanto spazio resta nella finestra di contesto. «Compatta la chat», accanto, libera il contesto di una conversazione lunga, e l’app lo fa da sola prima che la finestra del modello si riempia. I consumi di oggi, di 7 e di 30 giorni sono in **Impostazioni → Utilizzo**, e il conteggio resta su questo computer.
+
+![Il riquadro dei consumi aperto sopra il suo pulsante, con ChatGPT, Anthropic e Grok](images/readme-usage.png)
 
 ## Mostragli una foto, un video, un PDF
 
-Foto, video e file si allegano dal menu **+** o con un trascinamento. Un video arriva come una foto, e l’agente lo guarda fotogramma per fotogramma. Un PDF è letto come testo, e le sue pagine con foto, grafici, formule o scansioni sono guardate come immagini. L’agente legge e scrive anche documenti Word (`.docx`), fogli Excel (`.xlsx`) e presentazioni PowerPoint (`.pptx`), senza Microsoft Office installato.
+Foto, video e file si allegano dal menu **+** o con un trascinamento. Un video arriva come una foto. Un modello che accetta i video riceve il file stesso, fino a 20 MB; con gli altri l’agente lo guarda fotogramma per fotogramma. Un PDF è letto come testo, e le sue pagine con foto, grafici, formule o scansioni sono guardate come immagini. L’agente legge e scrive anche documenti Word (`.docx`), fogli Excel (`.xlsx`) e presentazioni PowerPoint (`.pptx`), senza Microsoft Office installato.
 
 Per segnare una foto prima di inviarla, premi «Annota», cerchia un punto e scrivi che cosa farne. Puoi segnarne più di uno e rivederli prima di premere «Fatto». Il modello riceve la foto con i segni e il testo delle note. Se scegli un modello che non legge le immagini, un avviso sopra il campo te lo dice prima dell’invio.
 
@@ -204,7 +212,7 @@ Per segnare una foto prima di inviarla, premi «Annota», cerchia un punto e scr
 
 L’app parla italiano, inglese, francese, portoghese, russo, ucraino e cinese, e la lingua si sceglie in **Impostazioni → Generali**. Lì scrivi anche come vuoi ricevere le risposte e che cosa l’app deve sapere di te. Puoi aggiungere file da tenere a portata di mano, per esempio appunti, una guida di stile o un CV. Ogni chat li riceve, e una chat lunga li conserva anche dopo essere stata compattata.
 
-La memoria è l’altro lato della stessa cosa. In **Impostazioni → Memoria** c’è tutto quello che OpenComputer ha ricordato di te, da leggere e da cambiare, da aggiungere o togliere, o da spegnere.
+In **Impostazioni → Memoria** c’è tutto quello che OpenComputer ha ricordato di te, da leggere e da cambiare, da aggiungere o togliere, o da spegnere.
 
 ![Le impostazioni generali con la lingua, le istruzioni e i file per tutte le chat](images/readme-general.png)
 
@@ -246,7 +254,7 @@ Auto non riconosce ogni rischio. Per acquisti, invii e dati delicati scegli **Ch
 
 ## Scegli il modello
 
-Scegli tra i modelli disponibili tramite i provider collegati. Nel selettore i servizi stanno a sinistra e i loro modelli a destra. Puoi anche collegare un server di modelli locale come Ollama, LM Studio o llama.cpp, o un’API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server. I modelli locali che possono leggere immagini le ricevono anche quando il loro server omette di dichiarare la capacità. Se non hai ancora collegato niente, «Collega un modello per iniziare» ti porta alla configurazione.
+Scegli tra i modelli disponibili tramite i provider collegati. Nel selettore i servizi stanno a sinistra e i loro modelli a destra. La stella accanto a un nome tiene il modello tra i preferiti, in un elenco a parte sopra tutti i servizi. Puoi anche collegare un server di modelli locale come Ollama, LM Studio o llama.cpp, o un’API compatibile con OpenAI. I modelli mostrati dipendono da quello che offre il provider o il server. I modelli locali che possono leggere immagini le ricevono anche quando il loro server omette di dichiarare la capacità. Se non hai ancora collegato niente, «Collega un modello per iniziare» ti porta alla configurazione.
 
 ![Il selettore a due colonne con i servizi a sinistra e i modelli a destra](images/readme-model-picker.png)
 
@@ -256,7 +264,7 @@ Quando qualcosa ferma la risposta, una riga dice che cosa è successo e offre la
 
 ## La chiave resta su questo computer
 
-Accedi con il tuo account ChatGPT oppure collega OpenAI, Claude (Anthropic), DeepSeek e OpenRouter con una chiave API. Puoi collegare anche gli altri servizi della griglia.
+OpenComputer lavora con ChatGPT, OpenAI, Claude, Grok, DeepSeek e OpenRouter. Accedi con il tuo account ChatGPT o Grok, oppure collega OpenAI, Claude (Anthropic), xAI, DeepSeek e OpenRouter con una chiave API. L’accesso a Grok è in beta, ed è xAI a decidere quali piani funzionano in altre app. Puoi collegare anche gli altri servizi della griglia.
 
 - **OpenCode Go, OpenCode, Hugging Face, fal.ai, Replicate, Google Gemini, ElevenLabs e Suno** si collegano con una chiave o un token. Per Suno puoi indicare anche l’indirizzo del gateway.
 - **GitHub Copilot** usa la CLI ufficiale. Puoi accedere con `copilot login` o usare un token GitHub.
@@ -264,17 +272,17 @@ Accedi con il tuo account ChatGPT oppure collega OpenAI, Claude (Anthropic), Dee
 
 ![Le prime righe della griglia dei servizi che si possono collegare](images/readme-providers.png)
 
-Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo quando la cifratura è disponibile, e l’elenco dei modelli arriva da ogni provider. Puoi proteggere qualsiasi chat con una password. Il suo contenuto viene cifrato sul tuo computer. Se dimentichi la password, la chat non si può recuperare.
+Chiavi e accessi restano solo sulla tua macchina, cifrati dal sistema operativo quando la cifratura è disponibile, e l’elenco dei modelli arriva da ogni provider. Puoi proteggere qualsiasi chat con una password. Il contenuto viene cifrato sul tuo computer. Il titolo rimane leggibile nei dati locali dell’app. Se dimentichi la password, la chat non si può recuperare.
 
-## Statistiche d’uso
+## Che cosa conta OpenComputer
 
 I contatori di token e costo sono locali. Li trovi nel menu della chat e in **Impostazioni → Utilizzo**. OpenComputer non invia statistiche d’uso.
 
 ## Si apre con il computer
 
-All’avvio compare una di sette frasi su un’idea, un modello e un computer. I marchi fra le parole si raccolgono nella mascotte. Il computer prende il nome OpenComputer e raggiunge la chat. Con la riduzione del movimento attiva l’app apre direttamente la chat.
+All’avvio compare una di sette frasi su un’idea, un modello e un computer. I segni fra le parole si raccolgono nella mascotte. Il computer prende il nome OpenComputer e raggiunge la chat. Con la riduzione del movimento attiva l’app apre direttamente la chat.
 
-Hugging Face, Claude e Anthropic sono marchi dei rispettivi titolari. OpenComputer non è affiliato a questi servizi. Le fonti dei marchi sono elencate in [`brands/SOURCES.txt`](brands/SOURCES.txt).
+Hugging Face, Claude, Anthropic, Grok e xAI sono marchi dei rispettivi titolari. OpenComputer non è affiliato a questi servizi. Le fonti dei marchi sono elencate in [`brands/SOURCES.txt`](brands/SOURCES.txt).
 
 ![La mascotte computer e il campo del messaggio in una nuova chat](images/readme-welcome.png)
 
@@ -282,14 +290,25 @@ Hugging Face, Claude e Anthropic sono marchi dei rispettivi titolari. OpenComput
 
 Lo stesso codice gira su Windows, macOS e Linux. Serve Node.js 22.12 o più recente.
 
+Su macOS e Linux:
+
+```sh
+export ONNXRUNTIME_NODE_INSTALL=skip
+npm ci
+npm start
 ```
+
+Su Windows, in PowerShell:
+
+```powershell
+$env:ONNXRUNTIME_NODE_INSTALL = 'skip'
 npm ci
 npm start
 ```
 
 `npm start` avvia l’app direttamente dal codice. Per creare un installer, esegui sul tuo sistema il comando corrispondente.
 
-- Su **Windows**, `npm run dist` crea `dist/OpenComputer-<versione>-Setup.exe`
+- Su **Windows x64**, `npm run dist` crea `dist/OpenComputer-<versione>-Setup.exe`
 - Su **macOS**, `npm run dist:mac` crea `dist/OpenComputer-<versione>-mac.dmg`
 - Su **Linux**, `npm run dist:linux` crea `dist/OpenComputer-<versione>-linux.tar.gz`
 
