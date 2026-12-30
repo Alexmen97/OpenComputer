@@ -832,6 +832,7 @@
  'composer.stop': '停止智能体',
  'composer.stopping': '正在停止智能体',
  'composer.label': '消息',
+ 'composer.image.textOnly': '此模型无法查看图片：所附图片不会发送给它。',
  'button.add': '添加',
  'button.send': '发送',
  'button.close': '关闭',

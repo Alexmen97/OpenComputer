@@ -273,19 +273,26 @@ const fromApp = event => event.sender.getType() === 'window' && event.senderFram
 // A press on a file or a folder in a list the agent has drawn (reveal.js says what is opened and what is only shown).
 // The user's own folders where the system really keeps them, for paths the agent wrote by their usual names.
 const knownFolders = () => Object.fromEntries([['Desktop', 'desktop'], ['Documents', 'documents'], ['Downloads', 'downloads'], ['Pictures', 'pictures'], ['Music', 'music'], ['Videos', 'videos']].map(([name, key]) => { try { return [name, app.getPath(key)]; } catch { return [name, '']; } }));
-ipcMain.handle('path:open', (event, target) => fromApp(event) ? Reveal.open(target, shell, process.platform, knownFolders()) : 'missing');
+ipcMain.handle('path:open', (event, target, folder) => {
+ if (!fromApp(event)) return 'missing';
+ const place = Tools.placePath(folder, target);
+ return place ? Reveal.open(place, shell, process.platform, knownFolders()) : 'missing';
+});
 // What stands at a place named in such a list: 'folder', 'file' or 'missing'.
-ipcMain.handle('path:kind', async (event, target) => {
- const found = fromApp(event) ? await Reveal.locate(target, knownFolders()) : null;
+ipcMain.handle('path:kind', async (event, target, folder) => {
+ const place = fromApp(event) ? Tools.placePath(folder, target) : null;
+ const found = place ? await Reveal.locate(place, knownFolders()) : null;
  return !found ? 'missing' : found.stat.isDirectory() ? 'folder' : 'file';
 });
 // A file the agent named in a list, or one the user sent in a chat, read again for the file viewer (file-viewer.js) once its chat was opened anew: its
 // bytes, or what keeps them from coming ('missing' when it is no longer there, 'big' past what the viewer holds).
 const VIEWED = 200 * 1024 * 1024;
-ipcMain.handle('file:bytes', async (event, target) => {
+ipcMain.handle('file:bytes', async (event, target, folder) => {
  if (!fromApp(event)) return { error: 'missing' };
+ const place = Tools.placePath(folder, target);
+ if (!place) return { error: 'missing' };
  try {
-  const { full, stat } = await Reveal.locate(target, knownFolders()) || {};
+  const { full, stat } = await Reveal.locate(place, knownFolders()) || {};
   if (!stat?.isFile()) return { error: 'missing' };
   if (stat.size > VIEWED) return { error: 'big', size: stat.size };
   return { bytes: await fs.promises.readFile(full), size: stat.size };
@@ -307,10 +314,16 @@ ipcMain.handle('image:save', async (event, name, bytes) => {
  await fs.promises.writeFile(choice.filePath, Buffer.from(bytes));
  return true;
 });
-ipcMain.handle('path:terminal', (event, target) => fromApp(event) ? Reveal.terminal(target, process.platform, knownFolders()) : 'missing');
-ipcMain.handle('path:copy', async (event, target) => {
+ipcMain.handle('path:terminal', (event, target, folder) => {
+ if (!fromApp(event)) return 'missing';
+ const place = Tools.placePath(folder, target);
+ return place ? Reveal.terminal(place, process.platform, knownFolders()) : 'missing';
+});
+ipcMain.handle('path:copy', async (event, target, folder) => {
  if (!fromApp(event) || typeof target !== 'string') return false;
- clipboard.writeText((await Reveal.locate(target, knownFolders()))?.full || target);
+ const place = Tools.placePath(folder, target);
+ if (!place) return false;
+ clipboard.writeText((await Reveal.locate(place, knownFolders()))?.full || (path.isAbsolute(target) ? target : place));
  return true;
 });
 // macOS asks the user before an app first opens Desktop, Documents, Downloads or another disk, whatever the agent's own

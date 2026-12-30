@@ -121,7 +121,8 @@ app.whenReady().then(async () => {
  }
  const recovered = await start('tools', 'Автоматическое продолжение');
  await wait(`chat.active.turn?.reconnecting&&!!chat.active.list.querySelector('.message-status > .notice')`);
- check('After a real SSE failure the turn stays busy and shows reconnecting, not manual Retry', await js(`chat.busy&&composerSend.hasAttribute('stop')&&chat.active.list.textContent.includes('Связь восстанавливается')&&!chat.active.list.querySelector('.message-error,.message-actions')`));
+ // The window speaks its own first language; compare against the same translated notice the app renders.
+ check('After a real SSE failure the turn stays busy and shows reconnecting, not manual Retry', await js(`chat.busy&&composerSend.hasAttribute('stop')&&chat.active.list.textContent.includes(I18n.t('chat.reconnecting'))&&!chat.active.list.querySelector('.message-error,.message-actions')`));
  await shot('real-reconnecting-light');
  await wait(`chat.active.turn===checkedTurn&&checkedTurn.parts.length===2`);
  for (let n = 0; !recovered.release && n < 300; n++) await pause(10);

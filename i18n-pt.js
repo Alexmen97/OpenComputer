@@ -833,6 +833,7 @@ window.I18nMore.pt = {
  'composer.stop': 'Parar agente',
  'composer.stopping': 'Parando agente',
  'composer.label': 'Mensagem',
+ 'composer.image.textOnly': 'Este modelo não vê imagens: as anexadas não chegarão até ele.',
  'button.add': 'Adicionar',
  'button.send': 'Enviar',
  'button.close': 'Fechar',

@@ -216,6 +216,17 @@ function resolvePath(cwd, file) {
  return full;
 }
 
+// A place written in a list the agent has drawn: a full path keeps the rules it always had, while a relative one is
+// joined to the chat's working folder under the guard of the agent's own file tools (private store, other chats,
+// symlinks leading there). Anything else that cannot be resolved is null, so the row can say the file is missing.
+function placePath(folder, target) {
+ if (typeof target !== 'string' || !target.trim()) return null;
+ const clean = target.trim();
+ if (path.isAbsolute(clean)) return path.resolve(clean);
+ if (typeof folder !== 'string' || !path.isAbsolute(folder)) return null;
+ try { return resolvePath(folder, clean); } catch { return null; }
+}
+
 // A chat without a project folder keeps to its own folder among the chats: another such chat's folder is not its own.
 function ownChat(cwd, full) {
  const cCwd = chatName(cwd);
@@ -712,4 +723,4 @@ async function release(dir) {
  return fs.promises.rmdir(dir).then(() => true, () => false);
 }
 
-module.exports = { runTool, cancel, background, cancelAll, environment, guide, release, mark, changed, changes, ports, CHATS, pageRequest };
+module.exports = { runTool, cancel, background, cancelAll, environment, guide, release, mark, changed, changes, ports, CHATS, pageRequest, placePath };

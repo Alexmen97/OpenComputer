@@ -39,9 +39,9 @@ class PlaceMenu extends RowMenu {
   PlaceMenu.one.call(options);
  }
 
- call({ place, row, x, y, folder, gone }) {
+ call({ place, row, x, y, folder, gone, base = '' }) {
   if (this.left.row === row && performance.now() - this.left.at < AGAIN) return;
-  this.current = { place, x, y, folder, gone };
+  this.current = { place, x, y, folder, gone, base };
   this.scrolled = new Map();
   for (let box = row.parentElement; box; box = box.parentElement) if (box.scrollHeight > box.clientHeight) this.scrolled.set(box, box.scrollTop);
   this.open(place, row, row);
@@ -61,10 +61,10 @@ class PlaceMenu extends RowMenu {
  }
 
  run(name) {
-  const { place, gone } = this.current, api = window.opencomputer;
-  if (name === 'open') api.openPath(place).then(gone).catch(() => {});
-  else if (name === 'copy') (api?.copyPath ? api.copyPath(place) : navigator.clipboard?.writeText?.(place) || Promise.resolve()).catch(() => {});
-  else if (name === 'terminal') api?.terminalAt?.(place).then(gone).catch(() => {});
+  const { place, gone, base } = this.current, api = window.opencomputer;
+  if (name === 'open') api.openPath(place, base).then(gone).catch(() => {});
+  else if (name === 'copy') (api?.copyPath ? api.copyPath(place, base) : navigator.clipboard?.writeText?.(place) || Promise.resolve()).catch(() => {});
+  else if (name === 'terminal') api?.terminalAt?.(place, base).then(gone).catch(() => {});
  }
 }
 

@@ -832,6 +832,7 @@
  'composer.stop': 'Зупинити агента',
  'composer.stopping': 'Зупинка агента',
  'composer.label': 'Повідомлення',
+ 'composer.image.textOnly': 'Ця модель не бачить зображення: прикріплені зображення до неї не дійдуть.',
  'button.add': 'Додати',
  'button.send': 'Надіслати',
  'button.close': 'Закрити',

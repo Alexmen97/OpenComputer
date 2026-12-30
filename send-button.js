@@ -21,7 +21,7 @@ class SendButton extends IconButton {
    button{position:absolute;right:0;top:0;place-items:center end;padding-right:calc((var(--icon-button-size,32px) - var(--icon-size,22px))/2);border-radius:calc(var(--icon-button-size,32px)/2);background:rgb(var(--send-bg,250,250,250));font:inherit;transition:opacity .18s ease}
    button:focus-visible::after{inset:-4px}
    .arrow,.stop-mark{transition:opacity .16s ease}
-   .stop-mark{--end-cap:round(up,1cap,1px);position:absolute;left:calc((var(--icon-button-size,32px) - var(--end-cap))/2);top:50%;translate:0 -50%;width:var(--end-cap);height:var(--end-cap);border-radius:2px;background:currentColor;font-size:15px;font-weight:600;pointer-events:none;opacity:0}
+   .stop-mark{--end-cap:1cap;position:absolute;left:calc((var(--icon-button-size,32px) - var(--end-cap))/2);top:50%;translate:0 -50%;width:var(--end-cap);height:var(--end-cap);border-radius:2px;background:currentColor;font-size:15px;font-weight:600;pointer-events:none;opacity:0}
    :host([stop]) button{place-items:center start;padding-left:calc((var(--icon-button-size,32px) - 20px)/2);padding-right:0;background:rgb(var(--send-end-bg,196,43,58));color:rgb(var(--send-end-ink,255,255,255));transition:background-color .18s ease,color .18s ease,opacity .18s ease}
    :host([stop]) .icon{opacity:0}
    :host([stop]) .arrow{opacity:0}

@@ -430,6 +430,7 @@ class MiniChat {
   MiniChat.signal();
   this.send.configure({ busy: this.chat.busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!this.chat.active?.turn?.controller.signal.aborted });
   this.field.classList.toggle('has-value', this.input.value !== '');
+  window.ComposerWarning?.sync(this.composer, { chat: this.chat, conv: this.chat?.active, attachments: this.attachments });
   const kept = !!this.chat?.hasMessages;
   this.clearButton.classList.toggle('is-shown', kept);
   if (!kept) this.disarm();

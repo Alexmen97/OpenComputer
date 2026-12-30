@@ -829,6 +829,7 @@
  'composer.stop': 'Interrompi l’agente',
  'composer.stopping': 'Interruzione dell’agente',
  'composer.label': 'Messaggio',
+ 'composer.image.textOnly': 'Questo modello non vede le immagini: quelle allegate non gli arriveranno.',
  'button.add': 'Aggiungi',
  'button.send': 'Invia',
  'button.close': 'Chiudi',

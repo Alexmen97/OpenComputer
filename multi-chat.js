@@ -831,7 +831,8 @@ class MultiTurnView {
    this.chat.viewOf(this.conv)?.followBottom();
    this.touch();
   };
-  const stream = live ? new StreamView(content, { onChange }) : null;
+  const folder = () => this.chat.workingFolder?.(this.conv) || '';
+  const stream = live ? new StreamView(content, { onChange, folder }) : null;
 
   view = {
    el: card,
@@ -989,7 +990,7 @@ class MultiTurnView {
 
   // Initial state if restored from disk
   if (!live) {
-   if (resp.content?.trim()) StreamView.render(content, resp.content);
+   if (resp.content?.trim()) StreamView.render(content, resp.content, null, folder);
    this.syncCardState(resp.slot);
   } else {
    this.setCardLive(resp.slot, true);
@@ -1228,7 +1229,7 @@ class MultiTurnView {
   view.lastTop = 0;
   view.followPos = 0;
   this.stopCardMotion(view);
-  view.stream = new StreamView(view.content, { onChange: view.onChange });
+  view.stream = new StreamView(view.content, { onChange: view.onChange, folder: () => this.chat.workingFolder?.(this.conv) || '' });
   this.setCardLive(slotId, true);
   this.queueScrollSync(view);
   return view;

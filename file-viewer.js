@@ -78,7 +78,7 @@ async function blobOf(item) {
  if (item.file && await item.file.slice(0, 1).arrayBuffer().then(() => true, () => false)) return { blob: item.file };
  if (item.text !== undefined) return { blob: new Blob([item.text], { type: 'text/plain' }) };
  if (!item.path || !window.opencomputer?.fileBytes) return { error: 'missing' };
- const answer = await window.opencomputer.fileBytes(item.path);
+ const answer = await window.opencomputer.fileBytes(item.path, item.base);
  if (!answer?.bytes) return { error: answer?.error || 'missing' };
  return { blob: new File([answer.bytes], item.name || 'file', { type: mime(item) }) };
 }
@@ -194,7 +194,7 @@ class FileViewer {
  // The file's place on the disk, opened by the system with its own app (reveal.js: a program is only shown in its folder).
  openInApp() {
   const place = this.item.path || window.opencomputer?.pathOf?.(this.item.file);
-  if (place) window.opencomputer?.openPath?.(place).catch(() => {});
+  if (place) window.opencomputer?.openPath?.(place, this.item.base).catch(() => {});
  }
 
  url(blob) {

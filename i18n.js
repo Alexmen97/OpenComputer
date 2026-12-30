@@ -832,6 +832,7 @@ const STRINGS = {
   'composer.stop': 'Stop agent',
   'composer.stopping': 'Stopping agent',
   'composer.label': 'Message',
+  'composer.image.textOnly': 'This model can’t see pictures: attached images won’t reach it.',
   'button.add': 'Add',
   'button.send': 'Send',
   'button.close': 'Close',

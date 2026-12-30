@@ -521,6 +521,7 @@ class QuickChat {
   this.connect?.sync();
   this.send.configure({ busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!chat.active?.turn?.controller.signal.aborted });
   this.field.classList.toggle('has-value', this.input.value !== '');
+  window.ComposerWarning?.sync(this.composer, { chat, conv: chat.active, attachments: this.attachments });
   for (const button of [this.newButton, this.expandButton, this.clearButton]) button.classList.toggle('is-shown', has);
   // The chat goes on into the app whole: with a reply still being written it waits for it.
   this.expandButton.toggleAttribute('disabled', busy);

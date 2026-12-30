@@ -479,6 +479,7 @@ function syncComposer() {
     composerInput.setAttribute('aria-placeholder', predicted || idleText);
   }
   composerField.classList.toggle('has-value', composerInput.value !== '');
+  window.ComposerWarning?.sync(composer, { chat, conv: chat.active, attachments });
   window.mediaBar?.sync();
   if (typeof composerImprove !== 'undefined') composerImprove?.sync();
   connectCard?.sync();

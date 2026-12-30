@@ -3501,17 +3501,23 @@ function fvLines(text, max, size, weight) {
  return [text.slice(0, cut).trimEnd(), fvTail(rest, max, size, weight)];
 }
 
-// A list that names its folder by a whole path can be opened by its rows: each entry's place is that path and the
-// names of the folders above it. A path that starts nowhere (`src/app`) opens nothing.
+// A list that names its folder by a whole path or relative to the chat's working folder can be opened by its rows: each
+// entry's place is that path and the names of the folders above it. A full path keeps the rules it always had; a
+// relative one is resolved by the main process against the working folder of the chat that drew the list.
 const FV_WHOLE = /^(?:[a-z]:[\\/]|\\\\|\/)/i;
-function fvPlaces(page, rows) {
+function fvPlaces(page, rows, folder) {
  const places = new Map(), base = page.path.trim();
- if (!FV_WHOLE.test(base) || !window.opencomputer?.openPath) return places;
- const sep = base.includes('\\') ? '\\' : '/', root = base.length > 1 ? base.replace(/[\\/]+$/, '') : '', trail = [];
+ if (!base || !window.opencomputer?.openPath) return places;
+ const whole = FV_WHOLE.test(base), sep = base.includes('\\') ? '\\' : '/', root = base.length > 1 ? base.replace(/[\\/]+$/, '') : '', trail = [];
+ const cwd = (typeof folder === 'function' ? folder() : folder) || (() => {
+  const conv = window.chat?.active;
+  return conv ? (conv.record && typeof window.chat.cwd === 'function' ? window.chat.cwd(conv) : conv.folder?.path || '') : '';
+ })();
  // Which of them are folders: the menu of a row says what it opens.
  places.folders = new Set(['fv:head']);
  places.set('fv:head', base);
  places.files = [];
+ places.folder = whole ? '' : (typeof cwd === 'string' ? cwd : '');
  rows.forEach(({ entry, depth }, i) => {
   trail.length = depth;
   trail.push(entry.name);
@@ -3522,13 +3528,13 @@ function fvPlaces(page, rows) {
  return places;
 }
 
-function filesScene(page, tones, { width }) {
+function filesScene(page, tones, { width, folder }) {
  if (!page) return null;
  // The card fills the column like a code block: the scene keeps the usual margin, the card reaches into it.
  const W = clamp(width - PAD * 2, 280, FV.max), left = -PAD + FV.pad, right = W + PAD - FV.pad, items = [], tips = new Map();
  const flat = fvFlatten(page.entries), shown = flat.slice(0, FV.cap), hidden = flat.length - shown.length + page.more;
  const tree = page.view === 'tree' || (page.view !== 'list' && flat.some(row => row.depth));
- const places = fvPlaces(page, shown);
+ const places = fvPlaces(page, shown, folder);
  const files = flat.filter(row => !row.entry.folder).length, folders = flat.length - files;
  const total = page.entries.reduce((sum, entry) => sum + (fvTotal(entry) || 0), 0);
 
@@ -7332,13 +7338,14 @@ function editorFor(result) {
 /* View: one live diagram inside a message */
 
 class DiagramView {
- constructor(el, onChange, { instant = false, bare = false, enlarge = 1, mirror = null } = {}) {
+ constructor(el, onChange, { instant = false, bare = false, enlarge = 1, mirror = null, folder = null } = {}) {
   this.el = el;
   // A drawing on the editing stage: drawn larger there, and without tools of its own. It mirrors the chat's drawing,
   // laid out for the chat's room and only scaled, so the two are one picture at two sizes and fly into each other.
   this.bare = bare;
   this.enlarge = enlarge;
   this.mirror = mirror;
+  this.folder = folder ?? mirror?.folder ?? null;
   this.onChange = onChange;
   this.instant = instant;
   this.kind = el.dataset.kind || '';
@@ -7382,7 +7389,7 @@ class DiagramView {
  // A press on a file of a list opens it in the app (file-viewer.js), the other files of the list a leaf away; a page
  // opens in the browser and a folder in the file manager. The right button, or a file the viewer has nothing to show of,
  // calls a small menu by the pointer (place-menu.js): open it in its own program, copy its path, open a terminal there.
- // One that is no longer there shakes its head.
+ // One that is no longer there shakes its head and its viewer says plainly that the file is gone.
  openPlace(event) {
   const el = event.target.closest?.('[data-key]'), place = el && this.result?.places?.get(el.dataset.key);
   if (!place || String(getSelection()) || el.classList.contains('is-gone')) return;
@@ -7391,21 +7398,25 @@ class DiagramView {
    el.classList.add('is-gone');
    setTimeout(() => el.classList.remove('is-gone'), 450);
   };
-  const { places } = this.result, key = el.dataset.key, folder = !!places.folders?.has(key), name = places.files?.find(file => file.key === key)?.name || '';
-  const open = () => window.opencomputer?.openPath?.(place).then(gone).catch(() => {});
+  const { places } = this.result, key = el.dataset.key, base = places.folder || '', folder = !!places.folders?.has(key), name = places.files?.find(file => file.key === key)?.name || '';
+  const open = () => window.opencomputer?.openPath?.(place, base).then(gone).catch(() => {});
   const right = event.type === 'contextmenu', page = /\.html?$/i.test(name), shown = !folder && !!window.FileViewer?.shows(name);
   if (right) event.preventDefault();
   if (!window.PlaceMenu || (!right && (folder || page))) { open(); return; }
-  if (right || !shown) { PlaceMenu.show({ place, row: el, x: event.clientX, y: event.clientY, folder, gone }); return; }
+  if (right || !shown) { PlaceMenu.show({ place, row: el, x: event.clientX, y: event.clientY, folder, gone, base }); return; }
   const files = places.files.filter(file => FileViewer.shows(file.name));
-  Promise.resolve(window.opencomputer?.pathKind?.(place)).then(kind => {
-   if (kind === 'missing') { gone(kind); return; }
+  const itemOf = file => ({ name: file.name, path: places.get(file.key), base, info: FileKinds.describe(file.name) });
+  const show = () => FileViewer.open({ items: files.map(itemOf), index: files.findIndex(file => file.key === key), opener: el });
+  Promise.resolve(window.opencomputer?.pathKind?.(place, base)).then(kind => {
+   if (kind === 'missing') {
+    // A file that is gone still opens its viewer, which says so plainly instead of doing nothing.
+    if (window.FileViewer) show();
+    gone(kind);
+    return;
+   }
    // A folder the agent wrote down as a file.
    if (kind === 'folder') { open(); return; }
-   FileViewer.open({
-    items: files.map(file => ({ name: file.name, path: places.get(file.key), info: FileKinds.describe(file.name) })),
-    index: files.findIndex(file => file.key === key), opener: el,
-   });
+   show();
   }).catch(() => {});
  }
 
@@ -7445,7 +7456,7 @@ class DiagramView {
   // narrowest. What that layout decided, to stand a scheme on end or where its blocks go, is a guess and is not
   // kept: once the width is known, the scheme is laid out for it afresh.
   const width = this.available(), blind = !this.measured && !this.mirror;
-  const result = safeCompile(this.source, this.tones, { width, column: this.column().width, zoom: this.zoom(), hints: this.hints, sideways: this.sideways, kind: this.kind });
+  const result = safeCompile(this.source, this.tones, { width, column: this.column().width, zoom: this.zoom(), hints: this.hints, sideways: this.sideways, kind: this.kind, folder: typeof this.folder === 'function' ? this.folder() : this.folder });
   if (!result) {
    if (!this.live && !this.result) this.fallback();
    return false;

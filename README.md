@@ -4,31 +4,29 @@
 
 # OpenComputer
 
-![Versione 1.6.8](https://img.shields.io/badge/versione-1.6.8-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
+![Versione 1.6.9](https://img.shields.io/badge/versione-1.6.9-6C7BFF) ![Licenza MIT](https://img.shields.io/badge/licenza-MIT-2E7D32)
 
-**v1.6.8 beta**
+**v1.6.9 beta**
 
-[Windows versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
+[Windows versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-Setup.exe), per Windows 10 e 11 (x64, la maggior parte dei PC)
 
-[Windows ARM versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-arm64-Setup.exe), per Windows 11 con processore ARM
+[Windows ARM versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-arm64-Setup.exe), per Windows 11 con processore ARM
 
-[macOS versione 1.6.8](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/OpenComputer-1.6.8-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
+[macOS versione 1.6.9](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/OpenComputer-1.6.9-mac.dmg), per macOS 13 o successivo con chip Apple o Intel
 
 Su Linux puoi preparare il pacchetto dal codice seguendo [Compilalo tu](#compilalo-tu).
 
 ### Novità di questa versione
 
-- **OpenComputer, il tema dell’app.** Segue l’aspetto chiaro o scuro del sistema. Fondo, trama e tessuto della barra laterale cambiano insieme. Il tema resta disponibile anche dopo una personalizzazione.
-- **Idee per cominciare.** Una chat vuota propone idee diverse in Chat e in Agente. Scegline una, sostituisci l’esempio e invia.
-- **Una risposta da più modelli.** Chiedi a un massimo di quattro modelli in parallelo e unisci il meglio. Le risposte diventano polvere, la polvere forma un computer e lascia spazio alla risposta riunita.
-- **I file dell’agente si aprono nell’app.** Con Ctrl+Invio, o Comando+Invio su Mac, il nuovo messaggio entra subito nel lavoro in corso. Quando la risposta è pronta, l’attività dell’agente si richiude con una transizione più morbida.
-- **Chat più fluida.** I modelli locali in grado di leggere immagini le ricevono anche quando il server locale omette di dichiararlo. Le settimane, il pulsante che ferma il lavoro e i nomi dei tipi di file seguono la lingua dell’app, e il testo della chat selezionata risalta meglio su Aurora.
+- **Immagini.** Se alleghi una foto a un modello che non legge le immagini, un avviso sopra il campo te lo dice prima dell’invio. Puoi comunque inviare; l’avviso sparisce cambiando modello o togliendo la foto. I modelli che leggono le immagini ricevono il file intatto.
+- **File dell’agente.** Nella scheda dei file, una cartella scritta in modo relativo, come `allegati`, ora apre il documento dalla cartella di lavoro della chat, con le stesse protezioni. Se il file non esiste, l’app lo dice.
+- **Rifiniture.** Il quadratino del pulsante «Ferma» è alto esattamente quanto la lettera di riferimento.
 
-L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.8).
+L’elenco completo è nelle [note della versione](https://github.com/Alexmen97/OpenComputer/releases/tag/v1.6.9).
 
 Le versioni precedenti sono nella pagina [Releases](https://github.com/Alexmen97/OpenComputer/releases). Visita la stessa pagina per scaricare gli aggiornamenti, che l’app non cerca in automatico.
 
-Gli installer Windows sono privi di firma di distribuzione e il DMG macOS è privo di notarizzazione. Windows può mostrare un avviso SmartScreen e Gatekeeper può bloccare l’apertura su macOS. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.8.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.8/SHA256SUMS-1.6.8.txt).
+Gli installer Windows sono privi di firma di distribuzione e il DMG macOS è privo di notarizzazione. Windows può mostrare un avviso SmartScreen e Gatekeeper può bloccare l’apertura su macOS. Puoi confrontare le impronte SHA-256 dei file scaricati con quelle in [`SHA256SUMS-1.6.9.txt`](https://github.com/Alexmen97/OpenComputer/releases/download/v1.6.9/SHA256SUMS-1.6.9.txt).
 
 OpenComputer è un agente desktop aperto per Windows, macOS e Linux. Esegue comandi, modifica file, usa Git e lavora sul web in un browser tutto suo. Mostra quello che spiega con grafici, schemi, foto e video accanto al testo.
 
@@ -80,7 +78,7 @@ A riscrivere è il modello della chat, con una breve richiesta che consuma token
 
 ## I file si aprono nell’app
 
-Premi un documento creato dall’agente per aprirlo in OpenComputer. I link si aprono nel browser, le cartelle nel gestore dei file. Sfoglia le pagine di un PDF, leggi tabelle, codice e Markdown formattati, oppure riproduci audio e video con i rispettivi comandi. Di un documento Word, Excel o PowerPoint vedi il testo e le tabelle. Le frecce passano da un file all’altro senza tornare al messaggio.
+Premi un documento creato dall’agente per aprirlo in OpenComputer. I link si aprono nel browser, le cartelle nel gestore dei file. Sfoglia le pagine di un PDF, leggi tabelle, codice e Markdown formattati, oppure riproduci audio e video con i rispettivi comandi. Di un documento Word, Excel o PowerPoint vedi il testo e le tabelle. Le frecce passano da un file all’altro senza tornare al messaggio. Nella scheda dei file, una cartella scritta in modo relativo, come `allegati`, apre il documento dalla cartella di lavoro della chat; se il file non c’è, l’app lo dice.
 
 ![Una tabella CSV aperta nel visualizzatore, con fornitore, importo e consegna](images/readme-files.png)
 
@@ -198,7 +196,7 @@ Apri la mini chat sopra la conversazione e fai la seconda domanda che hai in men
 
 Foto, video e file si allegano dal menu **+** o con un trascinamento. Un video arriva come una foto, e l’agente lo guarda fotogramma per fotogramma. Un PDF è letto come testo, e le sue pagine con foto, grafici, formule o scansioni sono guardate come immagini. L’agente legge e scrive anche documenti Word (`.docx`), fogli Excel (`.xlsx`) e presentazioni PowerPoint (`.pptx`), senza Microsoft Office installato.
 
-Per segnare una foto prima di inviarla, premi «Annota», cerchia un punto e scrivi che cosa farne. Puoi segnarne più di uno e rivederli prima di premere «Fatto». Il modello riceve la foto con i segni e il testo delle note.
+Per segnare una foto prima di inviarla, premi «Annota», cerchia un punto e scrivi che cosa farne. Puoi segnarne più di uno e rivederli prima di premere «Fatto». Il modello riceve la foto con i segni e il testo delle note. Se scegli un modello che non legge le immagini, un avviso sopra il campo te lo dice prima dell’invio.
 
 ![Due aree di una foto segnate, con le note elencate a destra](images/readme-photo-notes.png)
 

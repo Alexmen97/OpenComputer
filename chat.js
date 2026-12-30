@@ -2781,6 +2781,11 @@ class Chat {
   return conv?.record ? this.library.cwdOf(conv.record) : '';
  }
 
+ // Where a chat works even before its first message has given it a record: a new chat may already carry its folder.
+ workingFolder(conv) {
+  return conv?.record ? this.cwd(conv) : conv?.folder?.path || '';
+ }
+
  // A chat is an agent's when the app can run tools, the chat has a folder to work in, and its model calls tools at all.
  agent(conv) {
   if (this.isPlainChat(conv)) return false;
@@ -4338,7 +4343,7 @@ class Chat {
   if (tones) Object.defineProperty(canonical, '__tones', { value: tones, configurable: true });
   // One made of all the others was written where it stays (multi-chat.js): its words themselves go over into the reply.
   const written = slotId === MultiChat.FUSE && oldEl?.isConnected ? multiView?.cards?.get(slotId)?.content : null;
-  const nextEl = this.restoredMessage(canonical, true, false, !!written);
+  const nextEl = this.restoredMessage(canonical, true, false, !!written, () => this.workingFolder(conv));
   nextEl.classList.add('is-handed');
   setTimeout(() => nextEl.classList.remove('is-handed'), 1500);
   this.nodes.set(canonical, nextEl);
@@ -6657,8 +6662,9 @@ class Chat {
    view.content.before(before);
    if (first + count(answer) === drawn.length) before.append(...drawn.slice(0, first));
    else {
-    StreamView.render(before, said, entry.__tones || null);
-    StreamView.render(view.content, answer, entry.__tones || null);
+    const folder = () => this.workingFolder(conv);
+    StreamView.render(before, said, entry.__tones || null, folder);
+    StreamView.render(view.content, answer, entry.__tones || null, folder);
    }
   }
   this.applyWorkFold(conv, part.view.el, work, true);
@@ -6932,7 +6938,7 @@ class Chat {
    window.MessageDates?.mark(el, entry.at);
    return el;
   }
-  if (entry.content?.trim()) return this.restoredMessage(entry, last, later);
+  if (entry.content?.trim()) return this.restoredMessage(entry, last, later, false, () => this.workingFolder(conv));
   return null;
  }
 
@@ -6946,7 +6952,7 @@ class Chat {
  }
 
  // `bare`: without its words, which whoever asks for it brings along.
- restoredMessage(entry, last = true, later = false, bare = false) {
+ restoredMessage(entry, last = true, later = false, bare = false, folder = null) {
   const el = document.createElement('div');
   el.className = `message is-assistant${entry.chosen ? ' is-chosen-reply' : ''}`;
   const badge = entry.chosen && window.MultiChat?.MultiTurnView?.modelBadge?.(entry, this.settings);
@@ -6958,7 +6964,7 @@ class Chat {
    const work = document.createElement('div');
    work.className = 'message-work markdown';
    el.append(work);
-   StreamView.render(work, split.work, entry.__tones);
+   StreamView.render(work, split.work, entry.__tones, folder);
   }
   const shown = split ? split.answer : entry.content;
   const content = document.createElement('div');
@@ -6972,11 +6978,11 @@ class Chat {
    el.__fill = () => {
     el.__fill = null;
     content.textContent = '';
-    StreamView.render(content, shown, entry.__tones);
+    StreamView.render(content, shown, entry.__tones, folder);
     el.classList.remove('is-undrawn');
     settle(el);
    };
-  } else if (!bare) StreamView.render(content, shown, entry.__tones);
+  } else if (!bare) StreamView.render(content, shown, entry.__tones, folder);
   el.__entry = entry;
   window.MessageDates?.mark(el, entry.at);
   el.append(this.toolbar(true, entry.at, true));
@@ -7399,7 +7405,7 @@ class Chat {
   el.className = 'message is-assistant is-streaming';
   el.innerHTML = '<div class="message-status"><computer-thinking working></computer-thinking></div><div class="message-content markdown"></div>';
   const content = el.querySelector('.message-content');
-  return { el, status: el.querySelector('.message-status'), content, stream: new StreamView(content, { onChange: () => { conv.browserCard?.trackLayout?.(); this.viewOf(conv)?.followBottom(); } }),
+  return { el, status: el.querySelector('.message-status'), content, stream: new StreamView(content, { folder: () => this.workingFolder(conv), onChange: () => { conv.browserCard?.trackLayout?.(); this.viewOf(conv)?.followBottom(); } }),
    showTools: at => { if (!el.querySelector('.message-tools')) el.append(this.toolbar(true, at, true)); },
   };
  }

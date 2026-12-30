@@ -52,10 +52,10 @@ const api = {
  pickFolder: () => ipcRenderer.invoke('folder:pick'),
  revealFolder: folder => ipcRenderer.invoke('folder:reveal', folder),
  // A file or a folder of a list drawn in the chat, opened by a press on it: 'opened', 'shown' in its folder, or 'missing'.
- openPath: target => ipcRenderer.invoke('path:open', target),
- pathKind: target => ipcRenderer.invoke('path:kind', target),
+ openPath: (target, folder) => ipcRenderer.invoke('path:open', target, folder),
+ pathKind: (target, folder) => ipcRenderer.invoke('path:kind', target, folder),
  // A sent file's bytes by its place on the disk, for the file viewer: { bytes, size } or { error: 'missing' | 'big' }.
- fileBytes: target => ipcRenderer.invoke('file:bytes', target),
+ fileBytes: (target, folder) => ipcRenderer.invoke('file:bytes', target, folder),
  // A drawing of the chat saved as a picture where the user says: true once it is written.
  saveImage: (name, bytes) => ipcRenderer.invoke('image:save', name, bytes),
  // The app's font as base64, to be put into a picture of a diagram (diagram.js).
@@ -175,8 +175,8 @@ const api = {
   onChange: callback => ipcRenderer.on('rules:changed', () => callback()),
  },
  // The same place's path into the clipboard, and a terminal opened there ('opened' or 'missing').
- copyPath: target => ipcRenderer.invoke('path:copy', target),
- terminalAt: target => ipcRenderer.invoke('path:terminal', target),
+ copyPath: (target, folder) => ipcRenderer.invoke('path:copy', target, folder),
+ terminalAt: (target, folder) => ipcRenderer.invoke('path:terminal', target, folder),
  // Where chats started without a project folder keep their own folders, and letting go of one that stayed empty.
  chatsFolder: () => ipcRenderer.invoke('folder:chats'),
  releaseFolder: folder => ipcRenderer.invoke('folder:release', folder),

@@ -211,6 +211,7 @@ class SplitPane {
    this.input.setAttribute('aria-placeholder', predicted || idleText);
   }
   this.field.classList.toggle('has-value', this.input.value !== '');
+  window.ComposerWarning?.sync(this.composer, { chat, conv: chat.active, attachments: this.attachments });
   this.improve?.sync();
   this.folder.sync(); this.settings.show(chat.model); this.models?.sync(); this.economy?.sync(); this.multiRoster?.sync(); this.effort?.follow(); this.effort?.lock(chat.busy);
   this.notepad?.sync(); this.routines?.sync(); this.plan.sync(); this.helpers.sync(); chat.syncAsk(); chat.syncForks();

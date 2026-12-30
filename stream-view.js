@@ -39,7 +39,7 @@ function seeded(text) {
 
 class StreamView {
  // `tones`: the order of colours to draw the headings in, when the words were already seen drawn in it.
- static render(root, source, tones = null) {
+ static render(root, source, tones = null, folder = null) {
   tones ||= shuffle(Markdown.TONES, seeded(source));
   root.innerHTML = Markdown.blocks(source, { live: false, tones, cache: new Map() }).join('');
   if (window.MediaEmbed) for (const el of root.querySelectorAll('.md-media')) MediaEmbed.mount(el);
@@ -47,14 +47,15 @@ class StreamView {
   for (const el of root.querySelectorAll('.md-diagram')) {
    el.__source = el.dataset.diagram || '';
    el.__live = false;
-   el.__view = Diagram.view(el, null, { instant: true });
+   el.__view = Diagram.view(el, null, { instant: true, folder });
    el.__view.update(el.__source, false);
   }
  }
 
- constructor(root, { onChange } = {}) {
+ constructor(root, { onChange, folder = null } = {}) {
   this.root = root;
   this.onChange = onChange;
+  this.folder = folder;
   this.tones = shuffle(Markdown.TONES);
   this.cache = new Map();
   this.template = document.createElement('template');
@@ -190,7 +191,7 @@ class StreamView {
     if (el.__source === source && el.__live === live) continue;
     el.__source = source;
     el.__live = live;
-    el.__view ||= Diagram.view(el, this.onChange);
+    el.__view ||= Diagram.view(el, this.onChange, { folder: this.folder });
     el.__view.update(source, live);
    }
   }

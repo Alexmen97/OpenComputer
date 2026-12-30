@@ -1,7 +1,8 @@
 'use strict';
 // A list of files the agent has drawn (diagram.js), with real files on the disk: a press opens one in the app's viewer
 // with the others a leaf away, a page opens in the browser and a folder in the file manager, the right button and a file
-// of no kind the viewer knows call the menu, and a file that is gone only shakes. Run: npm run test:files-open-ui
+// of no kind the viewer knows call the menu, and a file that is gone opens its viewer with a plain message.
+// A folder written relative to the chat working folder opens the same documents. Run: npm run test:files-open-ui
 const {app,shell}=require('electron'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
 const root=process.env.OPENCOMPUTER_ROOT||path.resolve(__dirname,'..'),output=process.env.OUT||fs.mkdtempSync(path.join(os.tmpdir(),'og-files-')),report={checks:[],failed:[],errors:[]};let finished=false;
 for(const flag of ['disable-backgrounding-occluded-windows','disable-background-timer-throttling','disable-renderer-backgrounding'])app.commandLine.appendSwitch(flag);
@@ -41,6 +42,12 @@ app.whenReady().then(async()=>{
  await press('sub');check('A folder opens in the file manager',[await view(),opened.splice(0)],[null,['sub']]);
  await press('all.zip');check('A file of no kind the viewer knows calls the menu',[await view(),await menu()],[null,3]);await js("PlaceMenu.one.close(true);0");await wait(500);
  await press('plan.md','right');check('So does the right button on any',[await view(),await menu()],[null,3]);await js("PlaceMenu.one.close(true);0");await wait(500);
- await press('gone.txt');check('A file that is gone opens nothing',[await view(),await menu(),opened],[null,0,[]]);
+ await press('gone.txt');const missingNote=await js("I18n.t('viewer.missing')"),goneView=await view(),goneNote=await js("document.querySelector('dialog.file-viewer .file-viewer-note-text')?.textContent||null");check('A file that is gone opens the viewer with a plain message',[goneView?.[0],goneNote,await menu(),opened],['gone.txt',missingNote,0,[]]);await shut();
+ // A folder written relative to the chat working folder opens the same file as its full path.
+ fs.mkdirSync(path.join(dir,'allegati'),{recursive:true});fs.writeFileSync(path.join(dir,'allegati','prova con spazi.txt'),'CONTENUTO FILE SINTETICO');
+ await js(`chat.newChat({path:${JSON.stringify(dir)},name:'Made'});syncAll();0`);await wait(250);
+ const relCode='files\ntitle Allegati\npath allegati\nprova con spazi.txt | 1 KB';
+ await js(`(()=>{document.querySelector('#files-test')?.remove();const host=document.createElement('div');host.id='files-test';host.style.cssText='position:fixed;z-index:50;left:260px;top:60px;width:700px;height:640px;background:var(--chat-bg)';const el=document.createElement('div');el.className='diagram';host.append(el);document.body.append(host);window.testView=Diagram.view(el,null,{instant:true});testView.update(${JSON.stringify(relCode)});return 0})()`);await wait(900);
+ await press('prova con spazi.txt');check('A folder relative to the chat working folder opens the same document',(await view())?.[2].includes('CONTENUTO FILE SINTETICO'));await shut();
  check('No errors',report.errors,[]);assert.deepEqual(report.failed,[]);
 }).then(()=>finish(),finish);

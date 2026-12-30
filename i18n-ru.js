@@ -832,6 +832,7 @@
  'composer.stop': 'Остановить агента',
  'composer.stopping': 'Остановка агента',
  'composer.label': 'Сообщение',
+ 'composer.image.textOnly': 'Эта модель не видит изображения: прикреплённые картинки до неё не дойдут.',
  'button.add': 'Добавить',
  'button.send': 'Отправить',
  'button.close': 'Закрыть',

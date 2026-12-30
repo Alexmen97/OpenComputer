@@ -57,6 +57,10 @@ class Attachments {
   this.plainPaste = false;
   this.tray = tray;
   this.row = tray.querySelector('.attachments-row');
+  // The tray's height follows one child that holds both the row of files and any note under it (composer-warning.js).
+  this.stack = element('div', 'attachments-stack');
+  tray.insertBefore(this.stack, this.row);
+  this.stack.append(this.row);
   this.picker = picker;
   this.panel = panel;
   this.main = main;
@@ -73,7 +77,7 @@ class Attachments {
   this.noteInput = panel.querySelector('.note-input');
   this.noteTitle = panel.querySelector('.note-title');
   this.noteThumb = panel.querySelector('.note-thumb');
-  this.height = new SmoothHeight(tray, this.row);
+  this.height = new SmoothHeight(tray, this.stack);
   new ResizeObserver(() => this.syncFade()).observe(this.row);
   this.row.addEventListener('scroll', () => this.syncFade(), { passive: true });
   this.row.addEventListener('wheel', e => this.onWheel(e), { passive: false });
