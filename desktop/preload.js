@@ -218,6 +218,35 @@ const api = {
   cancel: () => ipcRenderer.invoke('search:cancel'),
   watch: callback => ipcRenderer.on('search:state', (event, state) => callback(state)),
  },
+ // Offline dictation (desktop/asr.js): the local model, its one download, the language, the microphone's OS permission.
+ asr: {
+  state: () => ipcRenderer.invoke('asr:state'),
+  prepare: () => ipcRenderer.invoke('asr:prepare'),
+  cancel: () => ipcRenderer.invoke('asr:cancel'),
+  remove: () => ipcRenderer.invoke('asr:remove'),
+  setLanguage: code => ipcRenderer.invoke('asr:set-language', code),
+  openMicSettings: () => ipcRenderer.invoke('asr:open-mic-settings'),
+  micAccess: () => ipcRenderer.invoke('asr:mic-access'),
+  transcribe: (pcm, language) => ipcRenderer.invoke('asr:transcribe', { pcm, language }),
+  warm: () => ipcRenderer.invoke('asr:warm'),
+  onState: callback => ipcRenderer.on('asr:state', (event, state) => callback(state)),
+ },
+ // The one dictation session of the app, shared by every window (desktop/asr.js).
+ dictation: {
+  claim: token => ipcRenderer.invoke('dictation:claim', token),
+  release: token => ipcRenderer.invoke('dictation:release', token),
+  status: () => ipcRenderer.invoke('dictation:status'),
+  onOwner: callback => ipcRenderer.on('dictation:owner', (event, state) => callback(state)),
+ },
+ // Files produced by agents (desktop/produced.js): lists and opaque actions, authorized again on this side.
+ files: {
+  list: request => ipcRenderer.invoke('files:list', request || {}),
+  preview: id => ipcRenderer.invoke('files:preview', id),
+  launch: id => ipcRenderer.invoke('files:launch', id),
+  reveal: id => ipcRenderer.invoke('files:reveal', id),
+  locate: id => ipcRenderer.invoke('files:locate', id),
+  onChange: callback => ipcRenderer.on('files:changed', () => callback()),
+ },
  store: {
   read: key => ipcRenderer.invoke('store:read', key),
   write: (key, value) => ipcRenderer.invoke('store:write', key, value),
@@ -240,7 +269,7 @@ const api = {
  // Cut, copy, paste or select all, done by the window where its keyboard is (the menu of a right click).
  edit: action => ipcRenderer.invoke('edit:do', action),
  tools: {
-  run: (id, name, args, cwd) => ipcRenderer.invoke('tool:run', id, name, args, cwd),
+  run: (id, name, args, cwd, meta) => ipcRenderer.invoke('tool:run', id, name, args, cwd, meta || null),
   cancel: id => ipcRenderer.invoke('tool:cancel', id),
   background: id => ipcRenderer.invoke('tool:background', id),
   environment: () => ipcRenderer.invoke('tool:environment'),

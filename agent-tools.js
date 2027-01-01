@@ -1522,14 +1522,14 @@ window.AgentTools = {
  },
  ports: () => bridge?.ports ? bridge.ports().catch(() => []) : Promise.resolve([]),
  // `apart`: the agent works in a browser tab of its own (a mini chat's).
- async run(name, args, { id, cwd, apart = null, panel = null }) {
+ async run(name, args, { id, cwd, apart = null, panel = null, chatId = '', callId = '' }) {
   if (window.MCP?.isTool?.(name)) return window.MCP.call(id, name, args);
   if (!bridge) return 'Error: tools are only available in the desktop app';
   if (name.startsWith('browser_')) return browser(name, args, id, cwd, apart, panel);
   if (name === 'web_search') return search(args.query, id, cwd);
   if (name === 'find_media') return media(args, id, cwd);
   const payload = name === 'write_office' ? { ...(args || {}), lang: args?.lang || window.I18n?.lang || 'en' } : args;
-  const result = await bridge.run(id, name, payload, cwd);
+  const result = await bridge.run(id, name, payload, cwd, chatId && callId ? { chat: chatId, call: callId } : null);
   return name === 'fetch_url' ? page(result, args.start) : format(name, args, result);
  },
  // The agent does not wait for this command any more: its time to wait no longer ends it (desktop/tools.js).

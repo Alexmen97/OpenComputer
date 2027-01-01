@@ -2302,6 +2302,9 @@ class Chat {
    if (conv.record && !conv.record.effort && this.settings.legacyEffort) this.library.update(conv.id, { effort: this.settings.legacyEffort });
    this.hydrateSlotStates(conv);
    this.restore(conv);
+   // The files this turn made or carried, under the messages (files-panel.js), once the turn is drawn.
+   const decorate = () => window.FilesPanel?.decorate?.(this, conv);
+   if (window.requestAnimationFrame) window.requestAnimationFrame(decorate); else setTimeout(decorate, 0);
   });
  }
 
@@ -2338,6 +2341,8 @@ class Chat {
   if (!conv || conv.locked || !this.library.isProtected(id)) return;
   if (conv === this.active) this.onLeave?.(conv);
   this.seal(conv, conv === this.active ? LOCK_FADE : 0);
+  // Any dictation or file card of this chat is let go at once (dictation.js, files-panel.js).
+  document.dispatchEvent(new CustomEvent('opencomputer:chat-locked', { detail: { id } }));
   this.onChange();
  }
 
@@ -5149,7 +5154,7 @@ class Chat {
   try {
    if (shared) return await this.runShared(conv, turn, view, { name, args, id, cwd, apart, shared, stopped });
    if (!handed) {
-    const running = AgentTools.run(name, args, { id, cwd, apart, panel });
+    const running = AgentTools.run(name, args, { id, cwd, apart, panel, chatId: conv.id, callId: call.id });
     const done = await Promise.race([running, stopped]);
     if (done === TOOL_NOTES.cut && goesOn(name)) return this.keepRunning(conv, { id, name, args, running });
     // A change made to a file is shown a moment under the mascot's line, then folds away (agent-line.js).

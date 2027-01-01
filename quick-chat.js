@@ -41,10 +41,11 @@ if (!bridge.quick) {
   }
  });
  // What the quick chat has no room for is shown in the settings here.
- quick.onSettings(({ reason = '', provider = '', page = '', service = '' } = {}) => {
+ quick.onSettings(({ reason = '', provider = '', page = '', service = '', section = '' } = {}) => {
   settings.open(reason, provider);
   if (page) settings.page(page);
   if (service) settings.service(service, true);
+  if (page === 'composer' && section === 'dictation') window.composerSettings?.focusDictation?.();
  });
  return;
 }
@@ -301,6 +302,13 @@ class QuickChat {
   this.input.addEventListener('keydown', event => this.onKey(event));
   this.send.addEventListener('composer-send', () => this.submit());
   this.send.addEventListener('composer-stop', () => { this.chat.stop(); this.sync(); });
+  // Offline dictation and the quick chat's own files (dictation.js, files-panel.js).
+  this.dictation = window.Dictation?.attach({
+   composer: this.composer, input: this.input, sendButton: this.send,
+   getDestination: () => { const conv = this.chat.active; if (!conv || conv.locked || this.away) return ''; return conv.record ? conv.id : 'draft'; },
+   onChange: () => this.sync(),
+  }) || null;
+  this.filesPanel = window.FilesPanel?.bind(this.chat, { host: dialog, buttonContainer: $('.mini-tools'), buttonBefore: $('.mini-close'), kind: 'quick' }) || null;
   this.composer.addEventListener('mousedown', event => {
    if (event.target === this.composer || event.target.classList.contains('composer-toolbar')) {
     event.preventDefault();
@@ -393,7 +401,8 @@ class QuickChat {
   const coming = !this.open;
   if (coming) this.dialog.showPopover();
   this.over = null;
-  this.input.focus({ preventScroll: true });
+  if (window.Dictation?.restoreSettingsFocus?.()) { /* the dictation trigger that opened Settings is back */ }
+  else this.input.focus({ preventScroll: true });
   this.sync();
   // Last, when the field has its words and its height.
   if (coming) this.arrive();
@@ -401,6 +410,8 @@ class QuickChat {
 
  // The window is going: the card goes first, the way the mini chat closes, and then says so.
  onAway() {
+  this.dictation?.cancelForLifecycle();
+  this.filesPanel?.close?.({ focus: false });
   this.away = true;
   this.disarm();
   // The window goes only once the page has drawn itself empty. What a window shows in its first instant, when it is
@@ -521,10 +532,16 @@ class QuickChat {
  }
 
  sync() {
+  this.dictation?.onDestinationMayChange();
+  this.filesPanel?.sync?.();
+  if (typeof clearTimeout === 'function' && typeof setTimeout === 'function') {
+   clearTimeout(this.decorateTimer);
+   this.decorateTimer = setTimeout(() => { if (window.FilesPanel && this.chat?.active && !this.away) window.FilesPanel.decorate(this.chat, this.chat.active).catch(() => {}); }, 160);
+  }
   const chat = this.chat, busy = chat.busy, has = this.has, ended = this.was && !busy;
   this.was = busy;
   this.connect?.sync();
-  this.send.configure({ busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!chat.active?.turn?.controller.signal.aborted });
+  this.send.configure({ busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!chat.active?.turn?.controller.signal.aborted, suspended: !!this.dictation?.blocksSend() });
   this.field.classList.toggle('has-value', this.input.value !== '');
   window.ComposerWarning?.sync(this.composer, { chat, conv: chat.active, attachments: this.attachments });
   for (const button of [this.newButton, this.expandButton, this.clearButton]) button.classList.toggle('is-shown', has);
@@ -567,6 +584,7 @@ class QuickChat {
  }
 
  submit(now = false) {
+  if (window.Dictation?.blocksSend(this.composer)) return;
   const text = this.text.text().trim();
   if (!text && !this.attachments.count) return;
   if (!this.chat.send(text, this.attachments.items, { now })) return;
@@ -578,6 +596,10 @@ class QuickChat {
 
  // Enter sends; Ctrl+Enter (Cmd+Enter on a Mac) sends now, to be read by the agent at once.
  onKey(event) {
+  if (window.Dictation?.blocksSend(this.composer)) {
+   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) event.preventDefault();
+   return;
+  }
   const enter = QueuedRing.enter(event);
   if (!enter) return;
   event.preventDefault();

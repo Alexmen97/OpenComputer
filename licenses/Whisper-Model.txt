@@ -1,0 +1,30 @@
+OpenComputer 1.7.0 — speech model of offline dictation
+
+The dictation model is not bundled in the installer. It is downloaded once, only when the user presses
+"Scarica modello" / "Download model" in Settings → Composer → Offline dictation, from one pinned revision, and each
+file is checked against its size and SHA-256 before it is used. Audio and text never leave the computer.
+
+Model: Whisper Small, multilingual, ONNX 8-bit weights (encoder_model_quantized.onnx,
+decoder_model_merged_quantized.onnx) with its tokenizer and configuration.
+Upstream model: openai/whisper-small — https://huggingface.co/openai/whisper-small
+  revision 973afd24965f72e36ca33b3055d56a652f456b4d
+ONNX conversion: Xenova/whisper-small — https://huggingface.co/Xenova/whisper-small
+  revision 2d67713f236afa48a18992566e7647f6ca848e13
+License: Apache License 2.0 (model cards of both repositories). Full license text: Apache-2.0.txt in this folder.
+Engine: ONNX Runtime 1.31.1 (onnxruntime-node / onnxruntime-web, MIT) — see THIRD-PARTY-LICENSES.txt.
+
+Files and integrity:
+  config.json 2232 bytes
+    sha256 5a6429d21d7a3379dd0861b74510f9f7076f32b563bffc9fcb072482d55ab3be
+  generation_config.json 3837 bytes
+    sha256 0b7407a4e53a677f826e03c75d409e6f830663932bf43dda3b08c5efa2223279
+  preprocessor_config.json 339 bytes
+    sha256 a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d
+  tokenizer.json 2480466 bytes
+    sha256 27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566
+  onnx/encoder_model_quantized.onnx 92324809 bytes
+    sha256 969f5ac12974340386bf7a02ea6626003e5e2dee396ffc6ab0eec282bf55ba06
+  onnx/decoder_model_merged_quantized.onnx 156780950 bytes
+    sha256 fcfc6100dc7339e7507e10f8b274350be7c4f8d8b575f0293f94cc0e156d6d24
+
+Where it is kept: <app user data>/asr/models/whisper-small-q8/ (per profile). Removing the model in Settings deletes it.

@@ -2228,6 +2228,11 @@ const STRINGS = {
 const NAMES = { en: 'English', it: 'Italiano', fr: 'Français', pt: 'Português', ru: 'Русский', uk: 'Українська', zh: '简体中文' };
 const KEY = 'opencomputer.lang';
 Object.assign(STRINGS, window.I18nMore);
+// OpenComputer 1.7.0 (offline dictation and File prodotti), in every language the app speaks.
+if (window.I18n170) {
+ Object.assign(STRINGS.en, window.I18n170.en || {});
+ for (const code of Object.keys(STRINGS)) if (window.I18n170[code]) Object.assign(STRINGS[code], window.I18n170[code]);
+}
 const saved = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
 // The first of the computer's own languages the app knows, in the order the computer prefers them (desktop/main.js
 // passes them; a page outside the app asks the browser).

@@ -6,7 +6,7 @@ const HOVER_LIFT = 6;
 const CAPTION_PAD = 15, CAPTION_FROM = .45;
 
 class SendButton extends IconButton {
- static get observedAttributes(){return [...super.observedAttributes,'caption','stop']}
+ static get observedAttributes(){return [...super.observedAttributes,'caption','stop','suggest-compact']}
  constructor(){
   super(`
    <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="30 30 60 60" fill="none" aria-hidden="true">
@@ -40,29 +40,67 @@ class SendButton extends IconButton {
    .caption span{position:absolute;left:${CAPTION_PAD}px;top:0;height:100%;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;opacity:0}`);
   this.arrow=this.shadowRoot.querySelector('.arrow');this.words=this.shadowRoot.querySelector('.caption span');this.ink=this.shadowRoot.querySelector('.stop-ink');this.long=0;
   this.endBitmap=null;this.endFrame='';this.refreshEnd=()=>{this.endBitmap=null;this.wake()};
+  this.config=null;this.compact=false;this.configured=false;
  }
  connectedCallback(){
   super.connectedCallback();
   window.addEventListener('resize',this.refreshEnd);document.fonts?.addEventListener('loadingdone',this.refreshEnd);
   this.endObserver=new ResizeObserver(this.refreshEnd);this.endObserver.observe(this);
+  // A narrow composer field (< 300 px, e.g. the 280 px mini chat) shows "Send suggestion" as the plain 34 px arrow:
+  // the caption would not fit beside the microphone and the tools. The accessible name is kept.
+  const composer=this.closest?.('.composer'),field=composer?.querySelector('.composer-field');
+  this.compactObserver=new ResizeObserver(()=>this.syncCompact());
+  if(composer)this.compactObserver.observe(composer);
+  if(field)this.compactObserver.observe(field);
+  this.syncCompact();
  }
  disconnectedCallback(){
-  this.endObserver?.disconnect();window.removeEventListener('resize',this.refreshEnd);document.fonts?.removeEventListener('loadingdone',this.refreshEnd);
+  this.endObserver?.disconnect();this.compactObserver?.disconnect();window.removeEventListener('resize',this.refreshEnd);document.fonts?.removeEventListener('loadingdone',this.refreshEnd);
   super.disconnectedCallback();
+ }
+ measureCompact(){
+  if(!this.classList?.contains('composer-send')){this.compact=false;return false;}
+  const composer=this.closest?.('.composer'),field=composer?.querySelector('.composer-field');
+  // Collapse under 300 px of field, and also when the composer is too narrow for the wide caption together with the
+  // microphone, the tools and a readable model name (quick chat, split pane at its 470 px minimum): no state may push
+  // the controls out of the composer or squeeze the model name away.
+  const compact=!!composer&&(composer.clientWidth>0&&composer.clientWidth<490||!!field&&field.clientWidth>0&&field.clientWidth<300);
+  if(compact===this.compact)return false;
+  this.compact=compact;return true;
+ }
+ syncCompact(){
+  if(this.measureCompact()&&this.configured)this.configure(this.config||{});
  }
  // The same slot sends a message or stops work. Typing during work still sends a suggestion, never a stop; `suggest`:
  // whether words are a suggestion to an agent at work now, or a plain message (only its helpers work).
- configure({busy=false,empty=true,stopping=false,suggest=busy}={}){
-  const stop=!!busy&&!!empty,caption=stop?I18n.t('composer.end'):suggest&&!empty?I18n.t('composer.suggest'):'';
+ configure({busy=false,empty=true,stopping=false,suggest=busy,suspended=false}={}){
+  this.config={busy,empty,stopping,suggest,suspended};this.configured=true;
+  // Read the field width again on every configure: a hidden window or a background tab may not have delivered its
+  // ResizeObserver yet, and the compact suggestion must be right the first time the composer appears.
+  this.measureCompact();
+  const stop=!!busy&&!!empty,held=!!suspended&&!stop,suggesting=!!suggest&&!empty&&!stop;
+  const compactSuggest=suggesting&&this.compact&&this.classList?.contains('composer-send');
+  const caption=stop?I18n.t('composer.end'):suggesting&&!compactSuggest?I18n.t('composer.suggest'):'';
   this.toggleAttribute('working',!!busy);
   this.toggleAttribute('stop',stop);
-  this.toggleAttribute('disabled',stop?!!stopping:!!empty);
+  // Dictation suspends Send/Queue: the control is disabled, dimmed and its name says why. Stop is never held back.
+  this.toggleAttribute('suspended',held);
+  this.toggleAttribute('suggest-compact',compactSuggest);
+  this.toggleAttribute('disabled',stop?!!stopping:(!!empty||held));
   if(caption){if(this.getAttribute('caption')!==caption)this.setAttribute('caption',caption)}
   else this.removeAttribute('caption');
   // A compact composer may have been measured while hidden; refresh its size and language even with unchanged mode.
   this.attributeChangedCallback();
  }
- defaultLabel(){const label=this.getAttribute('caption')||I18n.t('composer.end');return this.hasAttribute('stop')?`${label} · ${I18n.t(this.hasAttribute('disabled')?'composer.stopping':'composer.stop')}`:this.getAttribute('caption')||I18n.t('button.send')}
+ defaultLabel(){
+  const label=this.getAttribute('caption')||I18n.t('composer.end');
+  const base=this.hasAttribute('stop')?`${label} · ${I18n.t(this.hasAttribute('disabled')?'composer.stopping':'composer.stop')}`:this.getAttribute('caption')||(this.hasAttribute('suggest-compact')?I18n.t('composer.suggest'):I18n.t('button.send'));
+  return this.hasAttribute('suspended')?`${base} · ${I18n.t('dictation.sendSuspended')}`:base;
+ }
+ attributeChangedCallback(){
+  super.attributeChangedCallback();
+  if(this.button)this.button.title=this.hasAttribute('suspended')?I18n.t('dictation.sendSuspended'):'';
+ }
  // The very same 190/24 spring as the suggestion. Measure its travel in pixels so changing caption lengths is smooth too.
  sync(){
   this.endBitmap=null;
@@ -138,7 +176,11 @@ class SendButton extends IconButton {
  targets(hover,reduced){const size=this.sized();return {lift:reduced||this.hasAttribute('stop')?0:hover,wide:this.hasAttribute('caption')?Math.max(0,this.long-size):0}}
  render(v){
   const size=this.sized(),progress=v.wide/Math.max(1,this.long-size),ink=Math.max(0,Math.min(1,(progress-CAPTION_FROM)/(1-CAPTION_FROM)));
-  this.button.style.width=v.wide>.001?`${size+Math.max(0,v.wide)}px`:'';
+  const width=v.wide>.001?`${size+Math.max(0,v.wide)}px`:'';
+  this.button.style.width=width;
+  // In a composer the host takes the real width of its pill, so flex keeps the microphone 4 px left of its border in
+  // every state (Stop and Send suggestion included) instead of letting the pill grow over the microphone.
+  if(this.classList?.contains('composer-send'))this.style.width=width;
   this.words.style.opacity=String(ink);
   this.words.style.transform=`translateX(${(1-ink)*8}px)`;
   if(this.hasAttribute('stop'))this.paintEnd(size,ink,v.wide);

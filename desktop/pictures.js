@@ -195,4 +195,4 @@ function forget(chat) {
  return Promise.resolve();
 }
 
-module.exports = { SCHEME, register, serve, keep, decode, fromWeb, fromFile, forget, unlock, lock, reseal, copy };
+module.exports = { SCHEME, register, serve, keep, decode, fromWeb, fromFile, forget, unlock, lock, reseal, copy, unlocked: chat => keys.has(String(chat || '')) };

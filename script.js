@@ -74,8 +74,15 @@ const threadBottom = document.querySelector('.thread-bottom');
 const topTools = document.querySelector('.top-tools');
 const notesToggle = document.querySelector('.notes-toggle');
 const miniToggle = document.querySelector('.mini-toggle');
-const fitTopTools = () => topTools.parentElement.style.setProperty('--top-count', 1 + (miniToggle.hidden ? 0 : 1));
-new MutationObserver(fitTopTools).observe(miniToggle, { attributes: true, attributeFilter: ['hidden'] });
+// The capsule is as wide as the tools it really holds: the sidebar's, a parked mini's ghost and the chat's files, each
+// shown or hidden by its own state. Notes stand right after the capsule, so it moves with every tool that joins or goes.
+const fitTopTools = () => {
+ const shown = [...topTools.children].filter(el => !el.hidden).length;
+ const count = String(Math.max(1, shown));
+ if (topTools.parentElement.style.getPropertyValue('--top-count') !== count) topTools.parentElement.style.setProperty('--top-count', count);
+};
+new MutationObserver(fitTopTools).observe(topTools, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+fitTopTools();
 miniToggle.innerHTML = `${Glyphs.ghost}<span class="mini-toggle-dot"></span>`;
 const library = new Library(ChatStore, syncAll);
 window.addEventListener('pagehide', () => {
@@ -94,6 +101,20 @@ const chat = window.chat = new Chat({
   onPredict: conv => { if (conv === chat.active) syncComposer(); splitView?.pane?.sync(); },
   onPlan: conv => { if (conv === chat.active) planIsland?.sync(); chat.syncAsk(); splitView?.pane?.sync(); },
 });
+// Offline dictation in the app's own message field (dictation.js): its destination is the chat or draft on screen.
+var composerDictation = null;
+if (MAIN_WINDOW && window.Dictation) {
+ composerDictation = window.composerDictation = window.Dictation.attach({
+  composer, input: composerInput, sendButton: composerSend,
+  getDestination: () => { const conv = chat.active; if (!conv || conv.locked) return ''; return conv.record ? conv.id : 'draft'; },
+  onChange: () => { try { syncComposer(); } catch {} },
+ });
+ window.Dictation.setSettingsOpener(() => {
+  settings.open();
+  settings.page('composer');
+  window.composerSettings?.focusDictation?.();
+ });
+}
 if (MAIN_WINDOW) planIsland = window.planIsland = new PlanIsland({ main, chat });
 // Settings → Rules (settings-rules.js): words become rules with the chat's model; trying one reads the chats.
 new RulesSettings({ root: document.querySelector('#settings-rules'), chat: () => chat, settings });
@@ -287,7 +308,7 @@ if (MAIN_WINDOW) {
   });
   settings.watch(() => scenarios.sync());
 }
-new ComposerSettings({ root: document.querySelector('#settings-composer'), predictions: Predictions, scenarios });
+window.composerSettings = new ComposerSettings({ root: document.querySelector('#settings-composer'), predictions: Predictions, scenarios });
 effortSlider = new EffortSlider({
   button: document.querySelector('.composer-effort'),
   panel: document.querySelector('.effort-panel'),
@@ -371,12 +392,20 @@ if (MAIN_WINDOW) {
     onBrowsers: panel => { browserPanel = window.browserPanel = panel; },
     changed: syncAll, notes: (conv, change) => { notepad?.onNotes(conv, change); splitView?.pane?.notepad?.onNotes(conv, change); },
   });
+  window.splitView = splitView;
+  window.library = library;
   chatList.chat = new Proxy(chat, { get(_target, name) {
     const owner = splitView.currentChat, value = owner[name];
     return typeof value === 'function' ? value.bind(owner) : value;
   } });
 }
 
+// File della chat in the main header, and the blocks under messages (files-panel.js).
+let mainFilesPanel = null;
+if (MAIN_WINDOW && window.FilesPanel) {
+ mainFilesPanel = window.mainFilesPanel = window.FilesPanel.bind(chat, { host: main, buttonContainer: document.querySelector('.main .top-tools'), kind: 'main', sidebar: false });
+ mainFilesPanel?.sync?.();
+}
 // Search opens over the middle of the chat; the sidebar's list stays as it is.
 const spotlight = new Spotlight({ button: searchButton, anchor: main, library, ghost: welcomeComputer, chat: chatList.chat, onSkill: name => {
   if (splitView?.currentChat !== chat && splitView?.pane) { splitView.pane.text.insertSkill(name); splitView.pane.sync(); }
@@ -457,11 +486,17 @@ composer.addEventListener('mousedown', (event) => {
 });
 
 function syncComposer() {
+  window.composerDictation?.onDestinationMayChange();
+  window.mainFilesPanel?.sync?.();
+  if (typeof clearTimeout === 'function' && typeof setTimeout === 'function') {
+   clearTimeout(window.__filesDecorateTimer);
+   window.__filesDecorateTimer = setTimeout(() => { if (window.FilesPanel && chat.active) window.FilesPanel.decorate(chat, chat.active).catch(() => {}); }, 140);
+  }
   const empty = !composerText.text().trim() && !attachments.count;
   const multiRunning = !!chat.active?.turn?.multi;
   // An empty field offers End while work runs, the helpers' too; words or attachments send a suggestion while the agent
   // itself works, and a plain message while only its helpers do. Multi-model turns wait for winning-reply selection.
-  composerSend.configure({ busy: chat.working, suggest: chat.busy && !multiRunning, empty, stopping: !!chat.active?.turn?.controller.signal.aborted });
+  composerSend.configure({ busy: chat.working, suggest: chat.busy && !multiRunning, empty, stopping: !!chat.active?.turn?.controller.signal.aborted, suspended: !!window.composerDictation?.blocksSend() });
   const suggesting = chat.busy && !multiRunning && !empty;
   composerActions.classList.toggle('is-suggesting', suggesting);
   // The likely next message waits in the empty field as grey words (predictions.js). Words in the field hide it, and it
@@ -603,6 +638,7 @@ miniToggle.addEventListener('click', () => { if (chat.active?.record) MiniChat.o
 
 // `now`: Ctrl+Enter, the message is read by the agent at once (Chat.sendNow); plain Enter only sends it.
 function send(now = false) {
+  if (window.Dictation?.blocksSend(composer)) return;
   if (typeof composerImprove !== 'undefined' && composerImprove?.busy) return;
   const text = composerText.text().trim();
   if ((!text && !attachments.count) || !chat.send(text, attachments.items, { now })) return;
@@ -643,6 +679,11 @@ composerInput.addEventListener('keydown', (event) => {
 // Enter sends the message. Ctrl+Enter (Cmd+Enter on a Mac) sends it now: while the agent works, the message is read at
 // once as an edit of the request under way, as the "Send now" button under a waiting message does.
 composerInput.addEventListener('keydown', (event) => {
+  if (window.Dictation?.blocksSend(composer)) {
+    // Enter, Ctrl+Enter and Cmd+Enter wait for the end of the dictation; Shift+Enter still writes a new line.
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) event.preventDefault();
+    return;
+  }
   const enter = QueuedRing.enter(event);
   if (!enter) return;
   event.preventDefault();

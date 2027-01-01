@@ -120,6 +120,10 @@ class SplitPane {
   this.input.addEventListener('input', () => { this.sync(); clearTimeout(this.timer); this.timer = setTimeout(() => this.keep(), 300); });
   this.input.addEventListener('keydown', event => {
    if (event.isComposing || event.altKey || event.shiftKey) return;
+   if (window.Dictation?.blocksSend(this.composer)) {
+    if (event.key === 'Enter') event.preventDefault();
+    return;
+   }
    const enter = QueuedRing.enter(event);
    if (enter) {
     // Ctrl+Enter (Cmd+Enter on a Mac) sends now, to be read by the agent at once; Enter only sends.
@@ -130,6 +134,26 @@ class SplitPane {
   });
   this.sendButton.addEventListener('composer-send', () => this.send());
   this.sendButton.addEventListener('composer-stop', () => { this.chat.stop(); this.sync(); });
+  // Offline dictation and the chat's own files (dictation.js, files-panel.js) belong to this pane's field and header.
+  this.dictation = window.Dictation?.attach({
+   composer: this.composer, input: this.input, sendButton: this.sendButton,
+   getDestination: () => { const conv = this.chat.active; if (!conv || conv.locked) return ''; return conv.record ? conv.id : 'draft'; },
+   onChange: () => this.sync(),
+  }) || null;
+  this.filesPanel = window.FilesPanel?.bind(this.chat, { host: main, buttonContainer: main.querySelector('.top-tools'), kind: 'split' }) || null;
+  // The secondary pane's capsule holds the files button and, when parked, the mini's ghost: it is shown and measured
+  // from the tools really visible, and Notes follows it through the same --top-count the main chat uses.
+  this.fitTopTools = () => {
+   if (!this.miniTool) return;
+   const shown = [...this.miniTool.children].filter(el => !el.hidden).length;
+   this.main.style.setProperty('--top-count', Math.max(1, shown));
+   // Only a real change is written: this element is watched by the observer below, and assigning the same value again
+   // would make the observer run for ever and freeze the page (QA-170-07 / VIS-170-07).
+   const hide = shown === 0;
+   if (this.miniTool.hidden !== hide) this.miniTool.hidden = hide;
+  };
+  new MutationObserver(() => this.fitTopTools()).observe(this.miniTool, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+  this.fitTopTools();
   this.composer.addEventListener('mousedown', event => {
    if (event.target === this.composer || event.target.classList.contains('composer-toolbar')) { event.preventDefault(); this.input.focus(); }
   });
@@ -161,16 +185,23 @@ class SplitPane {
  }
 
  putAway(conv) {
-  if (this.written !== conv) return;
-  this.keep();
-  const text = this.text.text(), files = this.attachments.take(), sealed = conv.record && this.owner.library.isProtected(conv.id);
-  conv.unsent = (!sealed && text.trim()) || files.length ? { text: sealed ? null : text, files } : null;
-  this.written = null; this.input.value = ''; this.text.refresh(); this.improve?.reset(); this.inputBar.update();
+  if (this.puttingAway || this.written !== conv) return;
+  this.puttingAway = true;
+  try {
+   this.keep();
+   const text = this.text.text(), files = this.attachments.take(), sealed = conv.record && this.owner.library.isProtected(conv.id);
+   conv.unsent = (!sealed && text.trim()) || files.length ? { text: sealed ? null : text, files } : null;
+   this.written = null; this.input.value = ''; this.text.refresh(); this.improve?.reset(); this.inputBar.update();
+  } finally { this.puttingAway = false; }
  }
 
  sync() {
   this.connect?.sync();
   if (!this.chat || !this.attachments || !this.owner.opened) return;
+  this.dictation?.onDestinationMayChange();
+  this.filesPanel?.sync?.();
+  clearTimeout(this.decorateTimer);
+  this.decorateTimer = setTimeout(() => { if (window.FilesPanel && this.chat.active) window.FilesPanel.decorate(this.chat, this.chat.active).catch(() => {}); }, 160);
   const chat = this.chat, now = chat.active && !chat.active.locked ? chat.active : null;
   this.lock.sync();
   this.main.classList.toggle('is-empty', !chat.active?.locked && !chat.active?.list.childElementCount);
@@ -195,7 +226,7 @@ class SplitPane {
   this.composer?.__syncChatMultiline?.();
   const empty = !this.text.text().trim() && !this.attachments.count;
   const multiRunning = !!chat.active?.turn?.multi;
-  this.sendButton.configure({ busy: chat.working, suggest: chat.busy && !multiRunning, empty, stopping: !!chat.active?.turn?.controller.signal.aborted });
+  this.sendButton.configure({ busy: chat.working, suggest: chat.busy && !multiRunning, empty, stopping: !!chat.active?.turn?.controller.signal.aborted, suspended: !!this.dictation?.blocksSend() });
   const suggesting = chat.busy && !multiRunning && !empty;
   this.sendButton.parentElement.classList.toggle('is-suggesting', suggesting);
   // Words in the field hide the prediction; wiped out, it is back (it goes for good when a message is sent).
@@ -225,8 +256,9 @@ class SplitPane {
 
  signalMini() {
   const state = this.chat?.active ? MiniChat.state(this.chat.active) : '';
-  this.miniTool.hidden = this.miniButton.hidden = !state;
+  this.miniButton.hidden = !state;
   this.main.classList.toggle('has-split-mini', !!state);
+  this.fitTopTools?.();
   if (!state) return;
   this.miniButton.dataset.state = state;
   this.miniButton.setAttribute('aria-label', I18n.t(`mini.${state}`));
@@ -234,6 +266,7 @@ class SplitPane {
  }
 
  send(now = false) {
+  if (window.Dictation?.blocksSend(this.composer)) return;
   if (this.improve?.busy) return;
   const text = this.text.text().trim();
   if ((!text && !this.attachments.count) || !this.chat.send(text, this.attachments.items, { now })) return;
@@ -571,6 +604,8 @@ class SplitView {
   this.cancelMotion();
   this.switching = true;
   this.endDrag();
+  this.pane?.dictation?.cancelForLifecycle();
+  this.pane?.filesPanel?.close?.({ focus: false });
   this.pane.models.close();
   this.pane.effort?.close();
   this.pane.addMenu?.dock.close();

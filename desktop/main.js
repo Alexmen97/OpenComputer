@@ -27,6 +27,8 @@ const Plugins = require('./plugins');
 const Focus = require('./focus');
 const Identity = require('./identity');
 const Search = require('./search');
+const Asr = require('./asr');
+const Produced = require('./produced');
 
 const APP_ID = 'com.opencomputer.app';
 const ROOT = path.join(__dirname, '..');
@@ -154,6 +156,7 @@ async function removeStore(key) {
  if (chat) {
   await Pictures.forget(chat);
   await GenMedia.forget(chat);
+  if (Produced.ready) await Produced.chatRemoved(chat).catch(() => {});
  }
 }
 
@@ -254,8 +257,8 @@ ipcMain.handle('folder:release', (event, folder) => fromApp(event) && Tools.rele
 ipcMain.handle('store:read', (event, key) => readStore(key));
 // With the quick chat there are two windows over one store: each is told what the other has written.
 const told = (event, key) => { for (const other of BrowserWindow.getAllWindows()) if (other.webContents !== event.sender && !other.isDestroyed()) other.webContents.send('store:changed', key); };
-ipcMain.handle('store:write', (event, key, value) => writeStore(key, value).then(() => { told(event, key); Search.written(key); }));
-ipcMain.handle('store:remove', (event, key) => removeStore(key).then(() => { told(event, key); Search.written(key); }));
+ipcMain.handle('store:write', (event, key, value) => writeStore(key, value).then(() => { told(event, key); Search.written(key); }).then(() => { Produced.written(key); }));
+ipcMain.handle('store:remove', (event, key) => removeStore(key).then(() => { told(event, key); Search.written(key); }).then(() => { Produced.written(key); }));
 // The page sends its background once it opens and whenever the theme changes: the title bar buttons sit on it,
 // and the window shows it wherever the page has not painted yet, as while resizing.
 ipcMain.on('window:titlebar', (event, color, symbols) => {
@@ -380,7 +383,10 @@ ipcMain.handle('theme:set', (event, choice) => {
  }
  return nativeTheme.shouldUseDarkColors;
 });
-ipcMain.handle('tool:run', (event, id, name, args, cwd) => fromApp(event) ? Tools.runTool(id, name, args, cwd, event.sender) : { error: 'Not allowed' });
+ipcMain.handle('tool:run', (event, id, name, args, cwd, meta) => {
+ if (!fromApp(event)) return { error: 'Not allowed' };
+ return Produced.observeTool({ id, name, args, cwd, meta, run: () => Tools.runTool(id, name, args, cwd, event.sender) });
+});
 ipcMain.on('browser:shown', (event, value) => { if (fromApp(event)) Browser.setShown(value); });
 ipcMain.handle('browser:frame', (event, id, options) => fromApp(event) ? Browser.frame(id, event.sender, options) : null);
 ipcMain.handle('tool:cancel', (event, id) => { if (fromApp(event)) Tools.cancel(id); });
@@ -419,8 +425,8 @@ const picture = work => work.catch(error => ({ error: error.plain ? error.messag
 ipcMain.handle('pictures:web', (event, chat, url, page, sealed) => fromApp(event) ? picture(Pictures.fromWeb(chat, url, page, undefined, !!sealed)) : { error: 'Not allowed' });
 ipcMain.handle('pictures:file', (event, chat, file, sealed) => fromApp(event) ? picture(Pictures.fromFile(chat, file, undefined, !!sealed)) : { error: 'Not allowed' });
 // A chat with a password: its key for pictures while it is open, sealing or opening them all, and a fork's copies.
-ipcMain.handle('pictures:unlock', (event, chat, raw) => { if (fromApp(event)) Pictures.unlock(chat, raw); });
-ipcMain.handle('pictures:lock', (event, chat) => { if (fromApp(event)) Pictures.lock(chat); });
+ipcMain.handle('pictures:unlock', (event, chat, raw) => { if (fromApp(event)) { Pictures.unlock(chat, raw); Produced.changed(); } });
+ipcMain.handle('pictures:lock', (event, chat) => { if (fromApp(event)) { Pictures.lock(chat); Produced.chatLocked(chat); Produced.changed(); } });
 ipcMain.handle('pictures:reseal', (event, chat, raw, sealing) => fromApp(event) ? Pictures.reseal(chat, raw, !!sealing) : null);
 ipcMain.handle('pictures:copy', (event, from, to) => fromApp(event) ? Pictures.copy(from, to) : null);
 // The menu of a right click (edit-menu.js): what it chose is done by the window to where its keyboard is, as the keys would.
@@ -562,6 +568,18 @@ if (process.argv.includes('--create-shortcut')) {
   Identity.setup(session.defaultSession);
   // The search in the chats, by words and by meaning (desktop/search.js).
   Search.register(fromApp);
+  // Files the chats record as made by their agent, and the actions on them (desktop/produced.js).
+  Produced.ready = true;
+  Produced.setup({ fromApp, store: { read: readStore, write: writeStore, remove: removeStore } });
+  // Offline dictation: the local speech model, its explicit download and transcription (desktop/asr.js).
+  Asr.register(fromApp);
+  // The page may ask for the microphone (never at start: only when the user presses dictation). The built-in browser's
+  // webviews keep their own rules (desktop/browser.js); this one holds the app's window and the quick chat.
+  session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
+   const ok = permission === 'media' && /^file:/.test(contents?.getURL?.() || '') && Array.isArray(details?.mediaTypes) && details.mediaTypes.length > 0 && details.mediaTypes.every(type => type === 'audio');
+   callback(ok);
+  });
+  session.defaultSession.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => permission === 'media' && details?.mediaType === 'audio' && /^file:/.test(String(requestingOrigin || contents?.getURL?.() || '')));
   // A new version of the app (desktop/update.js), put in only while no agent works, here or in the quick chat.
   Update.setup({ fromApp, window: () => win, busy: () => working || Quick.working });
  });

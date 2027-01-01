@@ -25460,11 +25460,10 @@ html:not([data-theme="light"]) .skill-page-key {
 }
 .is-split-secondary > .top-tools[hidden] { display: none; }
 .is-split-secondary > .notes-pill {
-  left: 12px;
-  /* The ghost appears at once: Notes must not slide across it while a working mini is parked. */
+  /* The ghost appears at once: Notes must not slide across it while a working mini is parked. Its place follows the
+     capsule through --top-count, as in the main chat and without the move. */
   transition: opacity 0.3s ease, scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
 }
-.is-split-secondary.has-split-mini > .notes-pill { left: 58px; }
 
 /* The agent's helpers (helper-island.js): a second black island beside the plan's, as an iPhone shows two things under
    way at once. Each opens only into its own panel; while one is open the other steps out of sight. */

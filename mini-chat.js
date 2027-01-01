@@ -181,6 +181,13 @@ class MiniChat {
   this.input.addEventListener('keydown', event => this.onKey(event));
   this.send.addEventListener('composer-send', () => this.submit());
   this.send.addEventListener('composer-stop', () => { this.chat.stop(); this.sync(); });
+  // The mini chat's own dictation and its files (dictation.js, files-panel.js), bound to this window and chat.
+  this.dictation = window.Dictation?.attach({
+   composer: this.composer, input: this.input, sendButton: this.send,
+   getDestination: () => (this.origin && !this.origin.locked && !this.closing ? this.origin.id : ''),
+   onChange: () => this.sync(),
+  }) || null;
+  this.filesPanel = window.FilesPanel?.bind(this.chat, { host: dialog, buttonContainer: $('.mini-tools'), buttonBefore: $('.mini-close'), kind: 'mini', originHost: this }) || null;
   this.composer.addEventListener('mousedown', event => {
    if (event.target === this.composer || event.target.classList.contains('composer-toolbar')) {
     event.preventDefault();
@@ -426,11 +433,18 @@ class MiniChat {
  }
 
  sync() {
+  this.dictation?.onDestinationMayChange();
+  this.filesPanel?.sync?.();
+  if (typeof clearTimeout === 'function' && typeof setTimeout === 'function') {
+   clearTimeout(this.decorateTimer);
+   this.decorateTimer = setTimeout(() => { if (window.FilesPanel && this.chat?.active && !this.closing) window.FilesPanel.decorate(this.chat, this.chat.active).catch(() => {}); }, 160);
+  }
   this.mode?.sync();
   this.chat?.syncAsk?.();
   this.composer?.__syncChatMultiline?.(false);
   MiniChat.signal();
-  this.send.configure({ busy: this.chat.busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!this.chat.active?.turn?.controller.signal.aborted });
+  this.send.configure({ busy: this.chat.busy, empty: !this.text.text().trim() && !this.attachments?.count, stopping: !!this.chat.active?.turn?.controller.signal.aborted, suspended: !!this.dictation?.blocksSend() });
+  this.main?.classList.toggle('is-dictating', !!this.dictation?.blocksSend());
   this.field.classList.toggle('has-value', this.input.value !== '');
   window.ComposerWarning?.sync(this.composer, { chat: this.chat, conv: this.chat?.active, attachments: this.attachments });
   const kept = !!this.chat?.hasMessages;
@@ -472,6 +486,7 @@ class MiniChat {
  }
 
  submit(now = false) {
+  if (window.Dictation?.blocksSend(this.composer)) return;
   const text = this.text.text().trim();
   if (!text && !this.attachments.count) return;
   if (!this.chat.send(text, this.attachments.items, { now })) return;
@@ -483,6 +498,10 @@ class MiniChat {
 
  // Enter sends; Ctrl+Enter (Cmd+Enter on a Mac) sends now, to be read by the agent at once.
  onKey(event) {
+  if (window.Dictation?.blocksSend(this.composer)) {
+   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) event.preventDefault();
+   return;
+  }
   const enter = QueuedRing.enter(event);
   if (!enter) return;
   event.preventDefault();
@@ -492,6 +511,8 @@ class MiniChat {
  // Closing does not stop an agent at work: the mini chat goes out of sight and the agent goes on. `stop` ends it for good.
  close({ stop = false } = {}) {
   if (!this.open || this.closing) return;
+  this.dictation?.cancelForLifecycle();
+  this.filesPanel?.close?.({ focus: false });
   this.closing = true;
   const keep = !stop && this.chat.busy;
   if (!keep) this.chat.stop();
@@ -508,6 +529,8 @@ class MiniChat {
  }
 
  park() {
+  this.dictation?.cancelForLifecycle();
+  this.filesPanel?.close?.({ focus: false });
   this.closing = false;
   if (this.open) this.dialog.hidePopover();
   this.dialog.classList.remove('is-closing');
@@ -551,6 +574,9 @@ class MiniChat {
   });
   clearTimeout(this.closeTimer);
   clearTimeout(this.disarmTimer);
+  this.dictation?.destroy();
+  this.filesPanel?.close?.({ focus: false });
+  if (this.chat) window.FilesPanel?.unbind?.(this.chat);
   this.text.destroy();
   this.addMenu.destroy();
   this.attachments.destroy();
